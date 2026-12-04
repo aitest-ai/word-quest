@@ -13,7 +13,7 @@ const css=`
 #selbox.is3d.pan{outline:2px dashed #2b7cd3;outline-offset:2px}
 body.m3dpan .wobj.m3d{cursor:move}
 .m3dgal{display:flex;gap:12px;height:430px}
-.m3dgal .cats{width:150px;flex:none;display:flex;flex-direction:column;gap:2px}
+.m3dgal .cats{width:150px;flex:none;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
 .m3dgal .cats button{text-align:left;padding:8px 10px;border-left:3px solid transparent}
 .m3dgal .cats button.on{background:#edebe9;border-left-color:#185abd;font-weight:700}
 .m3dgal .grid{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;overflow:auto;align-content:start;padding:2px}
@@ -29,7 +29,7 @@ const loadScript=src=>new Promise((ok,no)=>{if([...document.scripts].some(s=>s.s
 let threeP=null;const ensure=()=>threeP||(threeP=loadScript(THREE_URL).then(()=>window.THREE));
 
 /* ---------- 模型庫 ---------- */
-const LIB=[];const W3D=window.W3D={add(id,name,cat,build){LIB.push({id,name,cat,build})},lib:LIB};
+const LIB=[];const W3D=window.W3D={add(id,name,cat,build){const m={id,name,cat,build};const i=LIB.findIndex(x=>x.id===id);if(i>=0)LIB[i]=m;else LIB.push(m)},lib:LIB};
 const mat=(T,c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.04,flatShading:false},o));
 /* 進階造型小工具：圓角方塊、旋轉體、管子、膠囊 */
 function rbox(T,w,h,d,r=.06,seg=4){r=Math.max(.001,Math.min(r,w/2-.001,h/2-.001,d/2-.001));const x=w/2-r,y=h/2-r;const sh=new T.Shape();sh.moveTo(-x,-y-r);sh.lineTo(x,-y-r);sh.quadraticCurveTo(x+r,-y-r,x+r,-y);sh.lineTo(x+r,y);sh.quadraticCurveTo(x+r,y+r,x,y+r);sh.lineTo(-x,y+r);sh.quadraticCurveTo(-x-r,y+r,-x-r,y);sh.lineTo(-x-r,-y);sh.quadraticCurveTo(-x-r,-y-r,-x,-y-r);const g=new T.ExtrudeGeometry(sh,{depth:Math.max(.001,d-2*r),bevelEnabled:true,bevelThickness:r,bevelSize:r*.999,bevelSegments:seg,curveSegments:seg*2});g.translate(0,0,-(d-2*r)/2);g.computeVertexNormals();return g}
@@ -93,7 +93,7 @@ async function snapshot(o,w,h){const T=await setup();const model=await getModel(
   pivot.clear?pivot.clear():pivot.children.slice().forEach(c=>pivot.remove(c));pivot.add(model);pivot.rotation.set((+ds.rx||0)*D,(+ds.ry||0)*D,0,'XYZ');model.position.set(+ds.px||0,+ds.py||0,0);
   const z=+ds.zoom||1;cam.aspect=w/h;cam.position.set(0,0,(w/h<1?4.4/(w/h):4.4)/z);cam.lookAt(0,0,0);cam.updateProjectionMatrix();R.render(scene,cam);return R.domElement.toDataURL('image/png')}
 W3D.render=async function(o){const im=o.querySelector('img');const w=parseFloat(o.style.width)||o.offsetWidth,h=parseFloat(o.style.height)||o.offsetHeight;im.src=await snapshot(o,w,h)};
-W3D.thumb=async function(model,rx,ry,size=110){const fake=document.createElement('div');Object.assign(fake.dataset,typeof model==='object'?model:{model,rx,ry,zoom:1});if(rx!=null)fake.dataset.rx=rx;if(ry!=null)fake.dataset.ry=ry;fake.dataset.px=0;fake.dataset.py=0;fake.dataset.zoom=1;return snapshot(fake,size,size)};
+W3D._gen=0;W3D._tc=new Map();W3D.thumb=async function(model,rx,ry,size=110){const fake=document.createElement('div');Object.assign(fake.dataset,typeof model==='object'?model:{model,rx,ry,zoom:1});if(rx!=null)fake.dataset.rx=rx;if(ry!=null)fake.dataset.ry=ry;fake.dataset.px=0;fake.dataset.py=0;fake.dataset.zoom=1;return snapshot(fake,size,size)};
 
 /* ---------- 插入 ---------- */
 function newObj(ds){const el=document.createElement('div');el.className='wobj m3d';el.contentEditable='false';Object.assign(el.dataset,{wrap:'inline',rx:15,ry:-30,zoom:1,px:0,py:0},ds);el.style.width='190px';el.style.height='190px';el.innerHTML='<img alt="3D 模型">';return el}
@@ -104,7 +104,7 @@ W.D.model3d=a=>W.menu(a,[{h:'插入 3D 模型來源'},{l:'此裝置(D)...',ic:'f
 W.D.m3dins=W.D.model3d;
 function galleryDlg(){const cats=['全部',...new Set(LIB.map(m=>m.cat))];let cat='全部',sel=null;
   W.dialog({title:'圖庫 3D 模型',width:760,okText:'插入',html:`<div class="m3dgal"><div class="cats">${cats.map(c=>`<button data-c="${esc(c)}" class="${c==='全部'?'on':''}">${esc(c)}</button>`).join('')}</div><div class="grid"></div></div><div style="color:#605e5c;font-size:12px;margin-top:6px">這些是用 three.js 做的類 3D 模型。點一下選取，按兩下直接插入。</div>`,
-   init:d=>{const grid=$('.grid',d);const show=async()=>{grid.innerHTML=LIB.filter(m=>cat==='全部'||m.cat===cat).map(m=>`<div class="card" data-m="${m.id}"><div class="th"><span style="color:#888">載入中…</span></div>${esc(m.name)}</div>`).join('');for(const c of $$('.card',grid)){try{const src=await W3D.thumb(c.dataset.m,15,-30,220);const th=c.querySelector('.th');if(th)th.innerHTML=`<img src="${src}" alt="">`}catch(e){c.querySelector('.th').textContent=e.message;break}}};
+   init:d=>{const grid=$('.grid',d);const show=async()=>{grid.innerHTML=LIB.filter(m=>cat==='全部'||m.cat===cat).map(m=>`<div class="card" data-m="${m.id}"><div class="th"><span style="color:#888">載入中…</span></div>${esc(m.name)}</div>`).join('');const gen=++W3D._gen;const q=[];let busy=false;const pump=async()=>{if(busy)return;busy=true;while(q.length&&gen===W3D._gen){const c=q.shift();if(!c.isConnected)continue;try{const id=c.dataset.m;const src=W3D._tc.get(id)||await W3D.thumb(id,15,-30,220);W3D._tc.set(id,src);const th=c.querySelector('.th');if(th)th.innerHTML=`<img src="${src}" alt="">`}catch(e){console.warn('thumb',e);const th=c.querySelector('.th');if(th)th.textContent=e.message}}busy=false};const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){io.unobserve(en.target);q.push(en.target)}});pump()},{root:grid,rootMargin:'200px'});$$('.card',grid).forEach(c=>{const src=W3D._tc.get(c.dataset.m);if(src)c.querySelector('.th').innerHTML=`<img src="${src}" alt="">`;else io.observe(c)})};
     $('.cats',d).onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;$$('.cats button',d).forEach(x=>x.classList.toggle('on',x===b));show()};
     grid.onclick=e=>{const c=e.target.closest('.card');if(!c)return;sel=c.dataset.m;$$('.card',grid).forEach(x=>x.classList.toggle('on',x===c))};grid.ondblclick=e=>{const c=e.target.closest('.card');if(c){sel=c.dataset.m;d.querySelector('.ok').click()}};show()},
    ok:()=>{if(!sel){W.toast('請先點選一個 3D 模型。');return false}setTimeout(()=>W3D.insert({model:sel}),30)}})}

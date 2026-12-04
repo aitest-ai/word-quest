@@ -53,7 +53,7 @@ async function showLogin(){const L=document.createElement('div');L.id='wlogin';
   <div class="pw"><input id="lpw" value="thes" autocomplete="off" inputmode="latin" aria-label="密碼"><button id="lgo" title="登入">→</button></div><div class="hint">密碼是 thes 加上你的學號</div><div class="err" id="lerr"></div></div>
   <div class="clock"><b id="lclk"></b><span id="ldate"></span></div><div class="corner"><a href="teacher.html">老師後台</a></div>`;
   document.body.appendChild(L);
-  const tick=()=>{const d=new Date();$('#lclk').textContent=`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;$('#ldate').textContent=d.toLocaleDateString('zh-TW',{month:'long',day:'numeric',weekday:'long'})};tick();setInterval(tick,15000);
+  const tick=()=>{const d=new Date();if(!$('#lclk')||!$('#ldate'))return;$('#lclk').textContent=`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;$('#ldate').textContent=d.toLocaleDateString('zh-TW',{month:'long',day:'numeric',weekday:'long'})};tick();setInterval(tick,15000);
   let classes=[];try{classes=(await api('roster')).classes}catch(e){$('#lerr').textContent=e.message}
   if(!classes.length&&!$('#lerr').textContent)$('#lerr').textContent='老師還沒有建立班級名單。';
   const cls=$('#lcls'),stu=$('#lstu'),pw=$('#lpw');classes.forEach(c=>cls.insertAdjacentHTML('beforeend',`<option>${esc(c.cls)}</option>`));
