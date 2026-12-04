@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>老師後台｜Word 小作家</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect x=%271%27 y=%271%27 width=%2714%27 height=%2714%27 rx=%272%27 fill=%27%23185abd%27/%3E%3Ctext x=%273%27 y=%2712%27 font-size=%2710%27 font-weight=%27700%27 fill=%27white%27 font-family=%27Segoe UI,sans-serif%27%3EW%3C/text%3E%3C/svg%3E">
+<style>
+:root{--blue:#185abd;--blue2:#2b579a;--line:#e1dfdd;--mut:#605e5c;--bg:#f3f2f1}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:15px/1.55 "Microsoft JhengHei UI","Microsoft JhengHei","Segoe UI","Noto Sans TC",sans-serif;background:var(--bg);color:#252423}
+button{font:inherit;cursor:pointer}
+.top{height:48px;background:var(--blue);color:#fff;display:flex;align-items:center;gap:12px;padding:0 16px}
+.top .brand{font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px}.top .sp{flex:1}
+.top .chip{font-size:13px;opacity:.9}.top button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:4px;padding:5px 12px}
+.tw{display:flex;min-height:calc(100vh - 48px)}
+.menu{width:200px;flex:none;background:#fff;border-right:1px solid var(--line);padding:10px 8px}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:4px;padding:9px 12px;margin-bottom:2px;border-left:3px solid transparent}
+.menu button:hover{background:#f3f2f1}.menu button.on{background:#e8eef8;border-left-color:var(--blue);color:var(--blue);font-weight:700}
+.main{flex:1;padding:18px 24px 60px;min-width:0}
+h2{margin:0 0 10px;font-size:22px}h3{margin:0 0 8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+input,select,textarea{font:inherit;padding:6px 10px;border:1px solid #8a8886;border-radius:3px;background:#fff}
+textarea{width:100%;min-height:150px}
+.btn{border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:4px;padding:6px 16px}
+.btn.ghost{background:#fff;color:#252423;border-color:#8a8886}.btn.small{padding:3px 10px;font-size:14px}
+.btn:hover{filter:brightness(1.05)}.btn.ghost:hover{background:#f3f2f1}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}
+th,td{border-bottom:1px solid #edebe9;padding:7px 8px;text-align:left;white-space:nowrap}
+th{background:#faf9f8;color:var(--mut);font-weight:600;position:sticky;top:0}
+td.nm{font-weight:700}td.path{color:var(--mut);font-family:Consolas,"Microsoft JhengHei",monospace;font-size:13px;white-space:normal;max-width:360px}
+.tbl{overflow:auto;border:1px solid var(--line);border-radius:6px}
+tr.sub td{background:#faf9f8;font-size:13px}
+.tag{display:inline-block;border-radius:99px;padding:0 9px;font-size:12px;background:#edebe9}.tag.ok{background:#dff6dd;color:#107c10}.tag.no{background:#fde7e9;color:#a4262c}
+.sum{color:var(--mut);margin:4px 0 10px}
+.err{color:#a4262c;min-height:1.4em;margin:6px 0}
+.note{color:var(--mut);font-size:13px}
+.lg{max-width:360px;margin:70px auto}.lg input{display:block;width:100%;margin:6px 0 10px;padding:9px 12px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#323130;color:#fff;padding:9px 18px;border-radius:4px;display:none;z-index:9}
+.wd{display:inline-flex;align-items:center;gap:6px}
+</style></head><body>
+<div class="top"><span class="brand"><svg width="22" height="22" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" rx="2" fill="#fff"/><text x="3" y="12" font-size="10" font-weight="700" fill="#185abd" font-family="Segoe UI,sans-serif">W</text></svg>老師後台｜Word 小作家</span><span class="sp"></span><span class="chip" id="who"></span><button id="lo" hidden>登出</button></div>
+<div id="root"></div><div id="toast"></div>
+<script src="js/jszip.min.js"></script>
+<script src="js/teacher.js"></script>
+</body></html>

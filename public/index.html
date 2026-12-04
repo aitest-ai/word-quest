@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word 小作家</title>
+<link rel="stylesheet" href="word/word.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect x=%271%27 y=%271%27 width=%2714%27 height=%2714%27 rx=%272%27 fill=%27%23185abd%27/%3E%3Ctext x=%273%27 y=%2712%27 font-size=%2710%27 font-weight=%27700%27 fill=%27white%27 font-family=%27Segoe UI,sans-serif%27%3EW%3C/text%3E%3C/svg%3E">
+<style>
+@counter-style paren-dec{system:extends decimal;suffix:") "}
+@counter-style lalpha-paren{system:extends lower-alpha;suffix:") "}
+@counter-style zh-paren{system:extends trad-chinese-informal;prefix:"(";suffix:") "}
+@counter-style circ{system:fixed;symbols:"①" "②" "③" "④" "⑤" "⑥" "⑦" "⑧" "⑨" "⑩" "⑪" "⑫" "⑬" "⑭" "⑮" "⑯" "⑰" "⑱" "⑲" "⑳";suffix:" "}
+#body ol[data-ml=a]{list-style-type:decimal}#body ol[data-ml=a] ol{list-style-type:lower-alpha}#body ol[data-ml=a] ol ol{list-style-type:lower-roman}
+#body ul[data-ml=b]{list-style-type:disc}#body ul[data-ml=b] ul{list-style-type:circle}#body ul[data-ml=b] ul ul{list-style-type:square}
+::highlight(wfind){background:#fff100}
+body.hfedit #body{pointer-events:none}
+.fmt-blue h1,.fmt-blue .fh{color:#2f5496}.fmt-blue h2{color:#2f5496}.fmt-blue h1{border-bottom:1.5px solid #4472c4}
+.fmt-classic h1,.fmt-classic .fh{font-family:"DFKai-SB","BiauKai","標楷體",serif;text-align:center}.fmt-classic h2{font-family:"DFKai-SB","BiauKai","標楷體",serif}
+.fmt-lines h1,.fmt-lines .fh{border-bottom:3px double #000}.fmt-lines h2{border-bottom:1px solid #000}
+.fmt-bold h1,.fmt-bold .fh{background:#ed7d31;color:#fff;padding:0 6px}.fmt-bold h2{color:#c55a11}
+body.erasing #pages{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Cpath d='M2 13l8-8 7 7-6 6H6z' fill='%23f4a7b9' stroke='black'/%3E%3C/svg%3E") 3 16,auto}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="titlebar">
+    <div id="autosave" title="自動儲存要先存到 OneDrive，練習版沒有開放">自動儲存<span class="sw"><i></i><b>關</b></span></div>
+    <button class="tb" data-qat="save" title="儲存 (Ctrl+S)" id="qsave"></button>
+    <button class="tb" data-qat="undo" title="復原 (Ctrl+Z)" id="qundo"></button>
+    <button class="tb" data-qat="redo" title="取消復原 (Ctrl+Y)" id="qredo"></button>
+    <button class="tb" data-qat="custom" title="自訂快速存取工具列" id="qcust"></button>
+    <div id="doctitle">文件1 - Word</div>
+    <div id="tellme"><span id="tmic"></span><input placeholder="搜尋 (Alt+Q)" aria-label="搜尋"><div id="tellres"></div></div>
+    <div class="tbr">
+      <div id="account"><span>三年級學生</span><span class="av">學</span></div>
+      <button class="tb" title="最小化" id="wmin"></button>
+      <button class="tb" title="向下還原" id="wmax"></button>
+      <button class="tb close" title="關閉" id="wclose"></button>
+    </div>
+  </header>
+  <nav id="tabs"></nav>
+  <div id="ribbon"></div>
+  <div id="main">
+    <aside id="navpane">
+      <div class="nh">功能窗格<button class="nclose" title="關閉" style="width:28px;height:28px;display:grid;place-items:center">✕</button></div>
+      <div class="ns"><input id="navq" placeholder="搜尋文件"><span id="nsic"></span></div>
+      <div class="nt"><button data-n="headings" class="on">標題</button><button data-n="pages">頁面</button><button data-n="results">結果</button></div>
+      <div id="navlist"></div>
+    </aside>
+    <div id="docscroll">
+      <div id="rulerwrap"><div id="ruler"></div></div>
+      <div id="pages">
+        <div id="body" contenteditable="true" spellcheck="false" class="fmt-default"><p><br></p></div>
+        <div id="blayer"></div>
+        <div id="flayer"></div>
+        <div id="selbox"></div>
+        <div id="drawrect"></div>
+      </div>
+    </div>
+    <div id="mission"></div>
+  </div>
+  <footer id="status">
+    <button class="si btn" data-st="page" id="st-page">第 1 頁，共 1 頁</button>
+    <button class="si btn" data-st="words" id="st-words">0 個字</button>
+    <span class="si" id="st-lang">中文 (台灣)</span>
+    <button class="si btn" data-st="a11y" id="st-a11y"></button>
+    <span class="sp"></span>
+    <button class="si btn" data-st="focus" id="st-focus"></button>
+    <button class="vb" data-st="v" data-v="read" title="閱讀模式" id="v-read"></button>
+    <button class="vb on" data-st="v" data-v="print" title="整頁模式" id="v-print"></button>
+    <button class="vb" data-st="v" data-v="web" title="Web 版面配置" id="v-web"></button>
+    <button class="si btn" data-st="zout" title="縮小" style="padding:0 6px;font-size:16px">−</button>
+    <input type="range" id="zoomsl" min="0" max="100" value="50" title="縮放">
+    <button class="si btn" data-st="zin" title="放大" style="padding:0 6px;font-size:16px">+</button>
+    <button class="si btn" data-st="zpct" id="zoompct" title="縮放比例">100%</button>
+  </footer>
+</div>
+<div id="backstage"><nav id="bsnav"></nav><main id="bsbody"></main></div>
+<div id="modal"></div>
+<div id="ctxmini"></div>
+<div id="toast" role="status"></div>
+<script src="js/jszip.min.js"></script>
+<script src="word/icons.js"></script>
+<script src="word/core.js"></script>
+<script src="word/ui.js"></script>
+<script src="word/win.js"></script>
+<script src="word/app.js"></script>
+<script src="word/docx.js"></script>
+<script src="word/platform.js"></script>
+</body>
+</html>
