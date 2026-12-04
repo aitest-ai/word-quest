@@ -1,5 +1,5 @@
 /* 圖庫 3D 模型（Gemini 製作 120 個，Claude 檢查整合）。格式見 docs/3D-MODELS.md */
-(function(){const W3D=window.W3D;if(!W3D)return;const mk=W3D.mk,mat=W3D.mat,D=W3D.D;
+(function(){const W3D=window.W3D;if(!W3D)return;const {mk,mat,D,rbox,lathe,tube,capsule}=W3D;
 /**
  * W3D 圖庫 3D 模型 - Batch 1（動物 Part 1，共 20 個）
  *

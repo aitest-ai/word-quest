@@ -30,9 +30,14 @@ let threeP=null;const ensure=()=>threeP||(threeP=loadScript(THREE_URL).then(()=>
 
 /* ---------- 模型庫 ---------- */
 const LIB=[];const W3D=window.W3D={add(id,name,cat,build){LIB.push({id,name,cat,build})},lib:LIB};
-const mat=(T,c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.62,metalness:.05,flatShading:true},o));
+const mat=(T,c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.04,flatShading:false},o));
+/* 進階造型小工具：圓角方塊、旋轉體、管子、膠囊 */
+function rbox(T,w,h,d,r=.06,seg=4){r=Math.max(.001,Math.min(r,w/2-.001,h/2-.001,d/2-.001));const x=w/2-r,y=h/2-r;const sh=new T.Shape();sh.moveTo(-x,-y-r);sh.lineTo(x,-y-r);sh.quadraticCurveTo(x+r,-y-r,x+r,-y);sh.lineTo(x+r,y);sh.quadraticCurveTo(x+r,y+r,x,y+r);sh.lineTo(-x,y+r);sh.quadraticCurveTo(-x-r,y+r,-x-r,y);sh.lineTo(-x-r,-y);sh.quadraticCurveTo(-x-r,-y-r,-x,-y-r);const g=new T.ExtrudeGeometry(sh,{depth:Math.max(.001,d-2*r),bevelEnabled:true,bevelThickness:r,bevelSize:r*.999,bevelSegments:seg,curveSegments:seg*2});g.translate(0,0,-(d-2*r)/2);g.computeVertexNormals();return g}
+function lathe(T,pts,seg=32){return new T.LatheGeometry(pts.map(([x,y])=>new T.Vector2(x,y)),seg)}
+function tube(T,pts,r=.05,seg=48,rs=10,closed=false){return new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)),closed),seg,r,rs,closed)}
+function capsule(T,r,len,seg=20){const h=len/2;const pts=[];for(let i=0;i<=8;i++){const a=-Math.PI/2+i/8*Math.PI/2;pts.push([Math.cos(a)*r,-h+Math.sin(a)*r])}for(let i=0;i<=8;i++){const a=i/8*Math.PI/2;pts.push([Math.cos(a)*r,h+Math.sin(a)*r])}pts[0][0]=0;pts[pts.length-1][0]=0;return lathe(T,pts,seg)}
 function mk(T,g,c,p=[0,0,0],r=[0,0,0],s=[1,1,1],o){const m=new T.Mesh(g,typeof c==='object'&&c.isMaterial?c:mat(T,c,o));m.position.set(...p);m.rotation.set(...r);m.scale.set(...s);return m}
-const D=Math.PI/180;W3D.mk=mk;W3D.mat=mat;W3D.D=D;
+const D=Math.PI/180;W3D.mk=mk;W3D.mat=mat;W3D.D=D;Object.assign(W3D,{rbox,lathe,tube,capsule});
 W3D.add('dino','恐龍','動物',T=>{const g=new T.Group(),G='#6cc04a',L='#a6e07a';
   g.add(mk(T,new T.SphereGeometry(1,18,14),G,[0,1.25,0],[0,0,0],[1.35,.9,.82]));g.add(mk(T,new T.SphereGeometry(1,16,12),L,[.25,1.05,0],[0,0,0],[1,.62,.7]));
   g.add(mk(T,new T.CylinderGeometry(.42,.55,1,12),G,[1.05,1.85,0],[0,0,-35*D]));g.add(mk(T,new T.SphereGeometry(.6,16,12),G,[1.45,2.35,0],[0,0,0],[1.1,.85,.85]));g.add(mk(T,new T.BoxGeometry(.6,.38,.55),G,[1.95,2.22,0]));
@@ -73,15 +78,17 @@ W3D.add('apple','蘋果','食物',T=>{const g=new T.Group();g.add(mk(T,new T.Sph
 
 /* ---------- 共用的畫圖器 ---------- */
 let R=null,scene=null,cam=null,pivot=null;const cache=new Map();
-async function setup(){const T=await ensure();if(R)return T;R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(1);scene=new T.Scene();cam=new T.PerspectiveCamera(32,1,.1,100);
-  scene.add(new T.HemisphereLight(0xffffff,0x8a9bb0,.85));const d=new T.DirectionalLight(0xffffff,.85);d.position.set(3,6,5);scene.add(d);const d2=new T.DirectionalLight(0xffffff,.3);d2.position.set(-4,2,-3);scene.add(d2);pivot=new T.Group();scene.add(pivot);return T}
-function normalize(T,obj){const wrap=new T.Group();wrap.add(obj);const box=new T.Box3().setFromObject(obj);const c=box.getCenter(new T.Vector3()),s=box.getSize(new T.Vector3());obj.position.sub(c);const k=2/Math.max(s.x,s.y,s.z,1e-6);wrap.scale.setScalar(k);return wrap}
+async function setup(){const T=await ensure();if(R)return T;R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.physicallyCorrectLights=false;scene=new T.Scene();cam=new T.PerspectiveCamera(32,1,.1,100);
+  scene.add(new T.HemisphereLight(0xfffaf0,0x6f7f99,.75));const d=new T.DirectionalLight(0xfff4e0,1.15);d.position.set(3,6,5);d.castShadow=true;d.shadow.mapSize.set(1024,1024);Object.assign(d.shadow.camera,{left:-2.2,right:2.2,top:2.2,bottom:-2.2,near:.5,far:20});d.shadow.radius=4;d.shadow.bias=-.0015;d.shadow.normalBias=.02;scene.add(d);const d2=new T.DirectionalLight(0xcfe0ff,.45);d2.position.set(-4,2,-3);scene.add(d2);const d3=new T.DirectionalLight(0xffffff,.35);d3.position.set(0,3,-6);scene.add(d3);pivot=new T.Group();scene.add(pivot);return T}
+function normalize(T,obj,lib){const wrap=new T.Group();wrap.add(obj);const box=new T.Box3().setFromObject(obj);const c=box.getCenter(new T.Vector3()),s=box.getSize(new T.Vector3());obj.position.sub(c);const k=2/Math.max(s.x,s.y,s.z,1e-6);wrap.scale.setScalar(k);
+  const seen=new Set();obj.traverse(m=>{if(!m.isMesh)return;m.castShadow=true;m.receiveShadow=true;const ms=Array.isArray(m.material)?m.material:[m.material];ms.forEach(x=>{if(!x||seen.has(x))return;seen.add(x);if(lib){if(x.color)x.color.convertSRGBToLinear();if(x.emissive)x.emissive.convertSRGBToLinear()}if(x.map)x.map.encoding=T.sRGBEncoding;x.needsUpdate=true})});
+  const r=Math.max(s.x,s.z)*.75;const pl=new T.Mesh(new T.CircleGeometry(r,40),new T.ShadowMaterial({opacity:.18}));pl.rotation.x=-Math.PI/2;pl.position.y=-s.y/2+.002;pl.receiveShadow=true;pl.userData.ground=true;wrap.add(pl);return wrap}
 const b64ab=d=>{const s=atob(d.split(',')[1]);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer};
 async function getModel(o){const key=o.dataset.model==='upload'?'up:'+o.dataset.src.length+':'+o.dataset.src.slice(-40):o.dataset.model;if(cache.has(key))return cache.get(key);const T=await setup();let obj;
   if(o.dataset.model==='upload'){const src=o.dataset.src,ty=o.dataset.ftype;if(ty==='obj'){await loadScript(LOADERS.obj);obj=new T.OBJLoader().parse(atob(src.split(',')[1]));obj.traverse(m=>{if(m.isMesh&&(!m.material||m.material.type==='MeshPhongMaterial'))m.material=mat(T,'#b0b8c4',{flatShading:false})})}
     else{await loadScript(LOADERS.glb);obj=await new Promise((ok,no)=>new T.GLTFLoader().parse(b64ab(src),'',g=>ok(g.scene),e=>no(new Error('這個 3D 檔案打不開。'))))}}
   else{const m=LIB.find(x=>x.id===o.dataset.model);if(!m)throw new Error('找不到這個 3D 模型');obj=m.build(T)}
-  const w=normalize(T,obj);cache.set(key,w);return w}
+  const w=normalize(T,obj,o.dataset.model!=='upload');cache.set(key,w);return w}
 async function snapshot(o,w,h){const T=await setup();const model=await getModel(o);const ds=o.dataset;w=Math.max(16,Math.round(w));h=Math.max(16,Math.round(h));const k=Math.min(2,1400/Math.max(w,h));R.setSize(w*k,h*k,false);
   pivot.clear?pivot.clear():pivot.children.slice().forEach(c=>pivot.remove(c));pivot.add(model);pivot.rotation.set((+ds.rx||0)*D,(+ds.ry||0)*D,0,'XYZ');model.position.set(+ds.px||0,+ds.py||0,0);
   const z=+ds.zoom||1;cam.aspect=w/h;cam.position.set(0,0,(w/h<1?4.4/(w/h):4.4)/z);cam.lookAt(0,0,0);cam.updateProjectionMatrix();R.render(scene,cam);return R.domElement.toDataURL('image/png')}
