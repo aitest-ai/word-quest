@@ -19,12 +19,12 @@ function pbStyle(b){if(!b)return '';if(b.art){return `border:${b.w||18}px solid 
   const st={solid:'solid',dashed:'dashed',dotted:'dotted',double:'double'}[b.style]||'solid';return `border:${b.style==='double'?Math.max(3,b.w*2):b.w}px ${st} ${b.color||'#000'};${b.shadow?'box-shadow:5px 5px 0 #888':''}`}
 W.artBorder=function(k){const m={star:'<path d="M15 3l3.5 7.5 8 .9-6 5.4 1.7 8L15 20.8 7.8 24.8l1.7-8-6-5.4 8-.9z" fill="%23ffc000"/>',heart:'<path d="M15 26C6 19 3 15 3 10.5 3 7 5.5 4.5 8.8 4.5c2.6 0 4.6 1.6 6.2 4 1.6-2.4 3.6-4 6.2-4C24.5 4.5 27 7 27 10.5 27 15 24 19 15 26z" fill="%23e8467c"/>',dot:'<circle cx="15" cy="15" r="9" fill="%2370ad47"/>',flower:'<g fill="%23ed7d31"><circle cx="15" cy="7" r="5"/><circle cx="23" cy="15" r="5"/><circle cx="15" cy="23" r="5"/><circle cx="7" cy="15" r="5"/></g><circle cx="15" cy="15" r="4" fill="%23ffc000"/>',apple:'<path d="M15 9c-3-3-10-2-10 6 0 6 4 12 7 12 1.5 0 2-1 3-1s1.5 1 3 1c3 0 7-6 7-12 0-8-7-9-10-6z" fill="%23d13438"/><path d="M15 9c0-3 1-5 4-6" stroke="%23107c10" stroke-width="2" fill="none"/>'}[k]||'';
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="90" height="90"><defs><g id="u">${m.replace(/%23/g,'#')}</g></defs>${[0,30,60].map(x=>[0,30,60].map(y=>(x===30&&y===30)?'':`<use href="#u" x="${x}" y="${y}"/>`).join('')).join('')}</svg>`;return 'data:image/svg+xml,'+encodeURIComponent(svg)};
-function fillHF(html,i,n){return (html||'').replace(/<span class="pgn"[^>]*>.*?<\/span>/g,`<span class="pgn" contenteditable="false">${i+1}</span>`).replace(/<span class="pgt"[^>]*>.*?<\/span>/g,`<span class="pgt" contenteditable="false">${n}</span>`)}
+function fillHF(html,i,n){const pf=W.pgFmt||(x=>x);const st=(W.set.pgStart||1)-1;return (html||'').replace(/<span class="pgn"[^>]*>.*?<\/span>/g,`<span class="pgn" contenteditable="false">${pf(i+1+st)}</span>`).replace(/<span class="pgt"[^>]*>.*?<\/span>/g,`<span class="pgt" contenteditable="false">${n}</span>`)}
 W.renderSheets=function(n){n=n||W.npages||1;W.npages=n;$$('.sheet',pages).forEach(e=>e.remove());const d=W.dims,s=W.set,step=d.ph+W.gap;const frag=document.createDocumentFragment();
   for(let i=0;i<n;i++){const e=document.createElement('div');e.className='sheet'+(document.body.classList.contains('gridl')?' grid':'');e.style.top=(i*step)+'px';if(s.pcolor)e.style.background=s.pcolor;
     let h='';if(s.pborder)h+=`<div class="pbd"></div>`;
     if(s.wm){const wm=s.wm;h+=`<div class="wm" style="color:${wm.color||'#c0c0c0'};opacity:${wm.semi===false?1:.55};font-size:${wm.size||96}px;font-family:${wm.font||'Microsoft JhengHei'}"><span style="transform:rotate(${wm.diag===false?0:-45}deg)">${esc(wm.text)}</span></div>`}
-    h+=`<div class="hdr" data-i="${i}">${fillHF(s.hdr,i,n)}</div><div class="ftr" data-i="${i}">${fillHF(s.ftr,i,n)}</div><div class="hftag" style="top:${d.mt-18}px">頁首</div><div class="hftag" style="bottom:${d.mb-18}px">頁尾</div>`;
+    const hk=W.hfKey?W.hfKey('hdr',i):'hdr',fk=W.hfKey?W.hfKey('ftr',i):'ftr';h+=`<div class="hdr" data-i="${i}">${fillHF(s[hk],i,n)}</div><div class="ftr" data-i="${i}">${fillHF(s[fk],i,n)}</div><div class="hftag" style="top:${d.mt-18}px">頁首</div><div class="hftag" style="bottom:${d.mb-18}px">頁尾</div>`;
     e.innerHTML=h;if(s.pborder)e.querySelector('.pbd').style.cssText=pbStyle(s.pborder);frag.appendChild(e)}
   pages.insertBefore(frag,pages.firstChild);if(W.hfEditing)W.enterHF(W.hfEditing.kind,W.hfEditing.i,true)};
 const esc=W.esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -175,7 +175,7 @@ W.ncols=t=>Math.max(...W.grid(t).map(r=>r.length));
 W.fixCols=function(t){const n=W.ncols(t);let cg=t.querySelector('colgroup');if(!cg){cg=document.createElement('colgroup');t.prepend(cg)}let cs=[...cg.children];while(cs.length<n){const c=document.createElement('col');cg.appendChild(c);cs.push(c)}while(cs.length>n)cs.pop().remove();
   let tot=cs.reduce((a,c)=>a+(parseFloat(c.style.width)||0),0);if(cs.some(c=>!parseFloat(c.style.width))||tot<95||tot>105){cs.forEach(c=>c.style.width=(100/n).toFixed(3)+'%')}};
 W.tableSel=[];
-W.selCells=function(){if(W.tableSel.length)return W.tableSel;const c=W.cellOf(W.sel&&W.sel.startContainer);return c?[c]:[]};
+W.selCells=function(){W.tableSel=W.tableSel.filter(c=>c.isConnected);if(W.tableSel.length)return W.tableSel;const c=W.cellOf(W.sel&&W.sel.startContainer);return c&&c.isConnected&&c.closest('table')?[c]:[]};
 W.clearCellSel=function(){$$('td.csel,th.csel',body).forEach(c=>c.classList.remove('csel'));W.tableSel=[]};
 let cdrag=null,colRz=null;
 body.addEventListener('pointerdown',e=>{const c=e.target.closest('td,th');
