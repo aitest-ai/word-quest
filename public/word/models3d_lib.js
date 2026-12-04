@@ -1,4 +1,4 @@
-/* 圖庫 3D 模型（Gemini 製作 120 個，Claude 檢查整合）。格式見 docs/3D-MODELS.md */
+/* 圖庫 3D 模型（Gemini 製作 120 個，第二版精修，Claude 檢查整合）。格式見 docs/3D-MODELS.md */
 (function(){const W3D=window.W3D;if(!W3D)return;const {mk,mat,D,rbox,lathe,tube,capsule}=W3D;
 /**
  * W3D 圖庫 3D 模型 - Batch 1（動物 Part 1，共 20 個）
@@ -28,460 +28,586 @@
 // 1. 小貓
 W3D.add('cat', '小貓', '動物', T => {
   const g = new T.Group();
-  const fur = '#f5a64a', belly = '#fff3dc', pink = '#ff9eb5', dark = '#2a2420';
-  // 身體與胸口
-  g.add(mk(T, new T.BoxGeometry(.76, .62, 1.18), fur, [0, .68, -.05]));
-  g.add(mk(T, new T.SphereGeometry(.34, 10, 8), belly, [0, .62, .38], [0, 0, 0], [.9, .85, .7]));
-  // 四肢與肉球白襪
-  [[-.24, .34], [.24, .34], [-.24, -.44], [.24, -.44]].forEach(([x, z]) => {
-    g.add(mk(T, new T.CylinderGeometry(.1, .09, .42, 8), fur, [x, .29, z]));
-    g.add(mk(T, new T.CylinderGeometry(.105, .11, .16, 8), belly, [x, .08, z]));
+  const fur = mat(T, '#f4a24c', { roughness: .75 });
+  const stripe = mat(T, '#d67c28', { roughness: .78 });
+  const cream = mat(T, '#fff4e0', { roughness: .75 });
+  const pink = mat(T, '#ff9bb3', { roughness: .55 });
+  const eyeW = mat(T, '#ffffff', { roughness: .15 });
+  const eyeB = mat(T, '#1e1916', { roughness: .1 });
+  const gold = mat(T, '#ffd24d', { metalness: .7, roughness: .22 });
+  // 圓潤膠囊身體與胸口毛、背紋
+  g.add(mk(T, capsule(T, .38, .54, 18), fur, [0, .64, -.04], [90 * D, 0, 0], [1, 1, .94]));
+  g.add(mk(T, new T.SphereGeometry(.3, 24, 18), cream, [0, .58, .32], [0, 0, 0], [.92, .9, .78]));
+  [-.24, -.02, .18].forEach(z => {
+    g.add(mk(T, new T.TorusGeometry(.365, .035, 10, 24, Math.PI * .7), stripe, [0, .66, z], [0, 0, 27 * D]));
   });
-  // 頭部
-  g.add(mk(T, new T.SphereGeometry(.42, 12, 10), fur, [0, 1.18, .55], [0, 0, 0], [1.05, .95, .95]));
-  // 尖耳朵與內耳
+  // 四肢膠囊腿與白襪腳掌
+  [[-.22, .26], [.22, .26], [-.22, -.34], [.22, -.34]].forEach(([x, z]) => {
+    g.add(mk(T, capsule(T, .1, .28, 14), fur, [x, .32, z]));
+    g.add(mk(T, new T.SphereGeometry(.11, 20, 14), cream, [x, .085, z + .03], [0, 0, 0], [1, .78, 1.18]));
+  });
+  // 圓潤頭部、額頭虎斑與雙頰
+  g.add(mk(T, new T.SphereGeometry(.42, 26, 20), fur, [0, 1.12, .48], [0, 0, 0], [1.08, .94, .96]));
+  [-.08, 0, .08].forEach(x => {
+    g.add(mk(T, capsule(T, .022, .12, 8), stripe, [x, 1.44, .72], [35 * D, 0, 0]));
+  });
+  // 圓角三角耳與粉紅內耳
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.ConeGeometry(.15, .32, 4), fur, [s * .26, 1.56, .52], [0, 0, -s * 14 * D]));
-    g.add(mk(T, new T.ConeGeometry(.08, .18, 4), pink, [s * .25, 1.54, .59], [0, 0, -s * 14 * D]));
+    g.add(mk(T, new T.ConeGeometry(.16, .34, 16), fur, [s * .28, 1.5, .44], [6 * D, 0, -s * 16 * D], [1, 1, .7]));
+    g.add(mk(T, new T.ConeGeometry(.09, .2, 14), pink, [s * .27, 1.48, .5], [6 * D, 0, -s * 16 * D], [1, 1, .5]));
+    // 眼白、瞳孔、高光與腮紅
+    g.add(mk(T, new T.SphereGeometry(.092, 20, 16), eyeW, [s * .17, 1.18, .82]));
+    g.add(mk(T, new T.SphereGeometry(.066, 18, 14), eyeB, [s * .17, 1.18, .87]));
+    g.add(mk(T, new T.SphereGeometry(.024, 12, 10), eyeW, [s * .145, 1.21, .925]));
+    g.add(mk(T, new T.SphereGeometry(.072, 16, 12), pink, [s * .28, 1.06, .8], [0, 0, 0], [1.1, .65, .45]));
+    // 嘴邊蓬鬆小肉球與彎鬍鬚
+    g.add(mk(T, new T.SphereGeometry(.075, 16, 12), cream, [s * .072, 1.03, .85], [0, 0, 0], [1.1, .85, .85]));
+    g.add(mk(T, tube(T, [[s * .18, 1.07, .85], [s * .38, 1.09, .82], [s * .52, 1.06, .74]], .012, 10, 8, false), eyeB));
+    g.add(mk(T, tube(T, [[s * .18, 1.01, .85], [s * .38, .99, .82], [s * .52, .94, .74]], .012, 10, 8, false), eyeB));
   });
-  // 眼睛與高光
-  [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.07, 8, 8), dark, [s * .16, 1.24, .9]));
-    g.add(mk(T, new T.SphereGeometry(.024, 6, 6), '#ffffff', [s * .14, 1.27, .96]));
-  });
-  // 鼻子、嘴部與鬍鬚
-  g.add(mk(T, new T.ConeGeometry(.055, .07, 3), pink, [0, 1.14, .95], [180 * D, 0, 0]));
-  [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.07, 8, 6), belly, [s * .065, 1.08, .91]));
-    g.add(mk(T, new T.BoxGeometry(.28, .016, .016), dark, [s * .32, 1.13, .88], [0, 0, s * 8 * D]));
-    g.add(mk(T, new T.BoxGeometry(.28, .016, .016), dark, [s * .32, 1.07, .88], [0, 0, -s * 8 * D]));
-  });
-  // 紅項圈與金鈴鐺
-  g.add(mk(T, new T.TorusGeometry(.28, .045, 6, 14), '#e53935', [0, .92, .45], [75 * D, 0, 0]));
-  g.add(mk(T, new T.SphereGeometry(.07, 8, 8), '#ffd54f', [0, .86, .74], [0, 0, 0], [1, 1, 1], { metalness: .5, roughness: .3 }));
-  // 彎尾巴
-  const tailCurve = new T.CatmullRomCurve3([
-    new T.Vector3(0, .78, -.62),
-    new T.Vector3(0, 1.05, -.88),
-    new T.Vector3(.08, 1.38, -.78)
-  ]);
-  g.add(mk(T, new T.TubeGeometry(tailCurve, 10, .065, 7, false), fur));
+  // 粉紅小鼻與微笑嘴
+  g.add(mk(T, new T.SphereGeometry(.048, 16, 12), pink, [0, 1.09, .9], [0, 0, 0], [1.2, .85, .8]));
+  // 紅項圈與金屬小鈴鐺
+  g.add(mk(T, new T.TorusGeometry(.27, .048, 14, 24), mat(T, '#e63946', { roughness: .4 }), [0, .86, .4], [72 * D, 0, 0]));
+  g.add(mk(T, new T.SphereGeometry(.075, 18, 14), gold, [0, .79, .68]));
+  // 優雅捲尾巴與白尾尖
+  g.add(mk(T, tube(T, [[0, .74, -.5], [0, .98, -.78], [.08, 1.32, -.76], [.02, 1.48, -.6]], .065, 22, 12, false), fur));
+  g.add(mk(T, new T.SphereGeometry(.072, 16, 12), cream, [.02, 1.48, -.6]));
   return g;
 });
 
 // 2. 小狗
 W3D.add('dog', '小狗', '動物', T => {
   const g = new T.Group();
-  const coat = '#c9884c', light = '#f5dfbe', dark = '#2b2019', collar = '#2979ff';
-  // 身體
-  g.add(mk(T, new T.BoxGeometry(.78, .64, 1.26), coat, [0, .7, -.04]));
-  g.add(mk(T, new T.BoxGeometry(.54, .34, .92), light, [0, .48, .02]));
-  // 四肢
-  [[-.25, .4], [.25, .4], [-.25, -.46], [.25, -.46]].forEach(([x, z]) => {
-    g.add(mk(T, new T.CylinderGeometry(.11, .095, .44, 8), coat, [x, .3, z]));
-    g.add(mk(T, new T.BoxGeometry(.2, .12, .25), light, [x, .06, z + .04]));
+  const coat = mat(T, '#cf8a4a', { roughness: .78 });
+  const earC = mat(T, '#8c5224', { roughness: .8 });
+  const cream = mat(T, '#faebd2', { roughness: .76 });
+  const dark = mat(T, '#221a15', { roughness: .12 });
+  const white = mat(T, '#ffffff', { roughness: .15 });
+  const collar = mat(T, '#2b7de9', { roughness: .4 });
+  const gold = mat(T, '#ffd447', { metalness: .72, roughness: .22 });
+  // 圓潤膠囊身體與淺色胸腹
+  g.add(mk(T, capsule(T, .4, .62, 18), coat, [0, .66, -.05], [90 * D, 0, 0], [.96, 1, .92]));
+  g.add(mk(T, capsule(T, .31, .46, 16), cream, [0, .54, .05], [84 * D, 0, 0], [.9, 1, .8]));
+  // 四隻圓潤膠囊腿與爪
+  [[-.24, .32], [.24, .32], [-.24, -.38], [.24, -.38]].forEach(([x, z]) => {
+    g.add(mk(T, capsule(T, .11, .3, 14), coat, [x, .33, z]));
+    g.add(mk(T, new T.SphereGeometry(.125, 20, 14), cream, [x, .09, z + .04], [0, 0, 0], [1, .72, 1.24]));
   });
-  // 頸部與項圈
-  g.add(mk(T, new T.CylinderGeometry(.24, .28, .26, 8), coat, [0, 1.02, .46], [18 * D, 0, 0]));
-  g.add(mk(T, new T.TorusGeometry(.27, .05, 6, 14), collar, [0, .98, .48], [72 * D, 0, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.07, .07, .03, 10), '#ffd54f', [0, .9, .76], [90 * D, 0, 0], [1, 1, 1], { metalness: .5 }));
-  // 頭部與吻部
-  g.add(mk(T, new T.BoxGeometry(.66, .6, .66), coat, [0, 1.32, .64]));
-  g.add(mk(T, new T.BoxGeometry(.36, .28, .36), light, [0, 1.2, 1.05]));
-  g.add(mk(T, new T.SphereGeometry(.085, 8, 8), dark, [0, 1.28, 1.24]));
-  g.add(mk(T, new T.BoxGeometry(.12, .09, .05), '#ff7b9c', [0, 1.04, 1.15], [20 * D, 0, 0]));
-  // 垂耳
+  // 頸部、藍項圈與金牌
+  g.add(mk(T, capsule(T, .23, .18, 14), coat, [0, .96, .38], [22 * D, 0, 0]));
+  g.add(mk(T, new T.TorusGeometry(.27, .052, 14, 24), collar, [0, .92, .4], [68 * D, 0, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.075, .075, .035, 20), gold, [0, .82, .68], [90 * D, 0, 0]));
+  // 圓頭、圓潤吻部、黑鼻、開心小舌頭
+  g.add(mk(T, new T.SphereGeometry(.42, 26, 20), coat, [0, 1.26, .54], [0, 0, 0], [1.02, .96, 1.04]));
+  g.add(mk(T, new T.SphereGeometry(.23, 22, 16), cream, [0, 1.14, .92], [0, 0, 0], [1.08, .85, 1.05]));
+  g.add(mk(T, new T.SphereGeometry(.085, 18, 14), dark, [0, 1.22, 1.14], [0, 0, 0], [1.2, .85, .9]));
+  g.add(mk(T, capsule(T, .055, .08, 12), mat(T, '#ff7b9c', { roughness: .45 }), [0, 1.0, 1.02], [28 * D, 0, 0], [1.1, 1, .45]));
+  // 可愛眉毛、垂耳、有神眼睛
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.BoxGeometry(.16, .46, .28), '#8d5628', [s * .38, 1.26, .6], [0, 0, s * 16 * D]));
-    g.add(mk(T, new T.SphereGeometry(.065, 8, 8), dark, [s * .17, 1.4, .97]));
-    g.add(mk(T, new T.SphereGeometry(.022, 6, 6), '#ffffff', [s * .15, 1.43, 1.02]));
+    g.add(mk(T, capsule(T, .11, .34, 14), earC, [s * .42, 1.22, .48], [6 * D, 0, s * 18 * D], [.65, 1, 1.05]));
+    g.add(mk(T, new T.SphereGeometry(.085, 20, 16), white, [s * .17, 1.33, .88]));
+    g.add(mk(T, new T.SphereGeometry(.06, 18, 14), dark, [s * .17, 1.33, .93]));
+    g.add(mk(T, new T.SphereGeometry(.022, 12, 10), white, [s * .15, 1.36, .98]));
+    g.add(mk(T, capsule(T, .032, .08, 10), cream, [s * .17, 1.46, .84], [0, 0, s * 15 * D + 90 * D]));
   });
-  // 翹尾巴
-  g.add(mk(T, new T.CylinderGeometry(.06, .09, .45, 7), coat, [0, 1.08, -.78], [-38 * D, 0, 0]));
+  // 搖擺翹尾巴
+  g.add(mk(T, tube(T, [[0, .78, -.54], [0, 1.04, -.78], [0, 1.28, -.7]], .075, 18, 12, false), coat));
+  g.add(mk(T, new T.SphereGeometry(.08, 16, 12), cream, [0, 1.28, -.7]));
   return g;
 });
 
 // 3. 兔子
 W3D.add('rabbit', '兔子', '動物', T => {
   const g = new T.Group();
-  const white = '#f9f9fb', pink = '#ffabc2', dark = '#2c2529';
-  // 身體（坐姿）
-  g.add(mk(T, new T.SphereGeometry(.56, 12, 10), white, [0, .58, -.08], [12 * D, 0, 0], [.92, 1.04, 1.08]));
-  // 後腳與前腳
+  const fur = mat(T, '#faf8f6', { roughness: .8 });
+  const pink = mat(T, '#ffacc2', { roughness: .6 });
+  const eyeW = mat(T, '#ffffff', { roughness: .15 });
+  const eyeB = mat(T, '#2c1f24', { roughness: .1 });
+  const bow = mat(T, '#ff6b8b', { roughness: .45 });
+  // 圓潤坐姿身體與淺粉肚肚
+  g.add(mk(T, new T.SphereGeometry(.52, 26, 20), fur, [0, .54, -.06], [10 * D, 0, 0], [.92, 1.02, 1.06]));
+  g.add(mk(T, new T.SphereGeometry(.38, 22, 16), mat(T, '#fff2f5', { roughness: .8 }), [0, .5, .14], [0, 0, 0], [.88, .92, .8]));
+  // 大腿、腳掌、前腳
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.BoxGeometry(.24, .16, .52), white, [s * .3, .08, .12]));
-    g.add(mk(T, new T.CylinderGeometry(.09, .08, .36, 8), white, [s * .2, .26, .44], [-15 * D, 0, 0]));
-    g.add(mk(T, new T.SphereGeometry(.1, 8, 6), white, [s * .2, .08, .52], [0, 0, 0], [1, .7, 1.2]));
+    g.add(mk(T, new T.SphereGeometry(.24, 20, 16), fur, [s * .34, .28, -.16], [0, 0, 0], [.85, 1, 1.15]));
+    g.add(mk(T, capsule(T, .11, .26, 14), fur, [s * .3, .11, .16], [90 * D, s * 14 * D, 0], [1, 1, .82]));
+    g.add(mk(T, new T.SphereGeometry(.07, 14, 10), pink, [s * .33, .1, .38], [0, 0, 0], [1, .7, .4]));
+    g.add(mk(T, capsule(T, .085, .26, 14), fur, [s * .2, .3, .4], [-18 * D, 0, -s * 8 * D]));
   });
-  // 圓蓬尾巴
-  g.add(mk(T, new T.IcosahedronGeometry(.22, 1), white, [0, .36, -.66]));
-  // 頭與臉頰
-  g.add(mk(T, new T.SphereGeometry(.42, 12, 10), white, [0, 1.22, .22], [0, 0, 0], [1.02, .94, .98]));
+  // 蓬鬆圓尾球
+  g.add(mk(T, new T.SphereGeometry(.2, 20, 16), fur, [0, .34, -.6]));
+  // 頭、腮紅、眼睛、鼻子、門牙
+  g.add(mk(T, new T.SphereGeometry(.42, 26, 20), fur, [0, 1.18, .2], [0, 0, 0], [1.06, .95, .98]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.09, 8, 6), pink, [s * .25, 1.15, .53], [0, 0, 0], [1, .7, .5]));
-    g.add(mk(T, new T.SphereGeometry(.065, 8, 8), dark, [s * .16, 1.28, .58]));
-    g.add(mk(T, new T.SphereGeometry(.022, 6, 6), '#ffffff', [s * .14, 1.31, .64]));
+    g.add(mk(T, new T.SphereGeometry(.095, 16, 12), pink, [s * .26, 1.1, .52], [0, 0, 0], [1.1, .68, .45]));
+    g.add(mk(T, new T.SphereGeometry(.085, 20, 16), eyeW, [s * .17, 1.25, .55]));
+    g.add(mk(T, new T.SphereGeometry(.06, 18, 14), eyeB, [s * .17, 1.25, .6]));
+    g.add(mk(T, new T.SphereGeometry(.022, 12, 10), eyeW, [s * .145, 1.28, .65]));
+    g.add(mk(T, new T.SphereGeometry(.065, 14, 12), fur, [s * .06, 1.11, .58]));
+    // 柔順長耳朵與粉紅內耳
+    g.add(mk(T, capsule(T, .12, .56, 16), fur, [s * .19, 1.84, .14], [-8 * D, 0, -s * 12 * D], [.95, 1, .48]));
+    g.add(mk(T, capsule(T, .072, .42, 14), pink, [s * .19, 1.82, .19], [-8 * D, 0, -s * 12 * D], [.9, 1, .35]));
   });
-  // 長耳朵
-  [-1, 1].forEach(s => {
-    g.add(mk(T, new T.CylinderGeometry(.1, .12, .78, 8), white, [s * .18, 1.9, .14], [-8 * D, 0, -s * 10 * D], [1, 1, .55]));
-    g.add(mk(T, new T.CylinderGeometry(.055, .07, .58, 6), pink, [s * .18, 1.88, .2], [-8 * D, 0, -s * 10 * D], [1, 1, .4]));
-  });
-  // 鼻子與門牙
-  g.add(mk(T, new T.SphereGeometry(.055, 8, 6), pink, [0, 1.2, .64]));
-  g.add(mk(T, new T.BoxGeometry(.09, .08, .04), '#ffffff', [0, 1.1, .61]));
+  g.add(mk(T, new T.SphereGeometry(.052, 16, 12), pink, [0, 1.16, .62], [0, 0, 0], [1.2, .85, .8]));
+  g.add(mk(T, rbox(T, .09, .08, .04, .02, 3), eyeW, [0, 1.06, .59]));
+  // 頸部可愛小蝴蝶結
+  g.add(mk(T, new T.ConeGeometry(.1, .16, 12), bow, [-.1, .84, .5], [0, 0, -90 * D], [1, 1, .55]));
+  g.add(mk(T, new T.ConeGeometry(.1, .16, 12), bow, [.1, .84, .5], [0, 0, 90 * D], [1, 1, .55]));
+  g.add(mk(T, new T.SphereGeometry(.055, 14, 12), bow, [0, .84, .52]));
   return g;
 });
 
 // 4. 烏龜
 W3D.add('turtle', '烏龜', '動物', T => {
   const g = new T.Group();
-  const skin = '#6bc25a', shell = '#2f6f3e', rim = '#c9a65b', dark = '#1e241e';
-  // 腹甲與龜殼邊緣
-  g.add(mk(T, new T.CylinderGeometry(.82, .74, .18, 10), rim, [0, .28, 0], [0, 0, 0], [1, 1, 1.22]));
-  g.add(mk(T, new T.SphereGeometry(.78, 10, 8, 0, Math.PI * 2, 0, Math.PI * .52), shell, [0, .35, 0], [0, 0, 0], [1, .88, 1.2]));
-  // 龜殼花紋六角凸塊
-  g.add(mk(T, new T.CylinderGeometry(.26, .32, .12, 6), '#439652', [0, .98, 0]));
-  [[0, .42], [0, -.42], [.4, .2], [-.4, .2], [.4, -.2], [-.4, -.2]].forEach(([x, z]) => {
-    g.add(mk(T, new T.CylinderGeometry(.18, .22, .08, 6), '#439652', [x, .72, z], [z * .7, 0, -x * .85]));
+  const skin = mat(T, '#6ac459', { roughness: .55 });
+  const shell = mat(T, '#2c6e3d', { roughness: .42 });
+  const patch = mat(T, '#4ea358', { roughness: .45 });
+  const rim = mat(T, '#e5c67a', { roughness: .5 });
+  const eyeW = mat(T, '#ffffff', { roughness: .15 });
+  const eyeB = mat(T, '#1c241b', { roughness: .1 });
+  // 腹甲與圓潤龜殼邊緣
+  g.add(mk(T, new T.CylinderGeometry(.76, .7, .14, 28), rim, [0, .24, 0], [0, 0, 0], [1, 1, 1.22]));
+  g.add(mk(T, new T.TorusGeometry(.76, .075, 14, 28), rim, [0, .3, 0], [90 * D, 0, 0], [1, 1.22, 1]));
+  g.add(mk(T, new T.SphereGeometry(.76, 28, 20, 0, Math.PI * 2, 0, Math.PI * .52), shell, [0, .32, 0], [0, 0, 0], [1, .84, 1.22]));
+  // 龜殼立體圓潤盾片（頂部 1 + 環繞 6）
+  g.add(mk(T, new T.CylinderGeometry(.25, .29, .09, 6), patch, [0, .93, 0]));
+  [[0, .46], [0, -.46], [.42, .22], [-.42, .22], [.42, -.22], [-.42, -.22]].forEach(([x, z]) => {
+    g.add(mk(T, new T.CylinderGeometry(.17, .21, .07, 6), patch, [x, .68, z], [z * .72, 0, -x * .86]));
   });
-  // 四隻粗壯短腿
-  [[-.56, .52], [.56, .52], [-.54, -.52], [.54, -.52]].forEach(([x, z]) => {
-    g.add(mk(T, new T.CylinderGeometry(.16, .18, .3, 8), skin, [x, .15, z]));
+  // 四隻粗短圓潤膠囊腳與小趾甲
+  [[-.54, .48], [.54, .48], [-.52, -.48], [.52, -.48]].forEach(([x, z]) => {
+    g.add(mk(T, capsule(T, .15, .14, 14), skin, [x, .2, z], [0, 0, x > 0 ? -12 * D : 12 * D]));
+    g.add(mk(T, new T.SphereGeometry(.155, 18, 14), skin, [x * 1.04, .1, z + .04], [0, 0, 0], [1, .65, 1.15]));
   });
-  // 脖子與頭
-  g.add(mk(T, new T.CylinderGeometry(.14, .16, .34, 8), skin, [0, .42, .94], [65 * D, 0, 0]));
-  g.add(mk(T, new T.SphereGeometry(.26, 10, 8), skin, [0, .58, 1.18], [0, 0, 0], [.92, .85, 1.12]));
+  // 彎脖子與笑臉頭部
+  g.add(mk(T, tube(T, [[0, .34, .78], [0, .44, .98], [0, .6, 1.12]], .13, 16, 14, false), skin));
+  g.add(mk(T, new T.SphereGeometry(.26, 24, 18), skin, [0, .64, 1.18], [0, 0, 0], [.95, .86, 1.12]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.055, 8, 8), dark, [s * .14, .65, 1.36]));
-    g.add(mk(T, new T.SphereGeometry(.02, 6, 6), '#ffffff', [s * .12, .68, 1.4]));
+    g.add(mk(T, new T.SphereGeometry(.072, 18, 14), eyeW, [s * .14, .72, 1.35]));
+    g.add(mk(T, new T.SphereGeometry(.048, 16, 12), eyeB, [s * .145, .72, 1.39]));
+    g.add(mk(T, new T.SphereGeometry(.018, 10, 8), eyeW, [s * .13, .745, 1.43]));
+    g.add(mk(T, new T.SphereGeometry(.055, 14, 10), mat(T, '#ff9aa2', { roughness: .5 }), [s * .2, .61, 1.32], [0, 0, 0], [1, .65, .5]));
   });
-  // 小尾巴
-  g.add(mk(T, new T.ConeGeometry(.09, .28, 6), skin, [0, .28, -1.04], [-75 * D, 0, 0]));
+  g.add(mk(T, tube(T, [[-.1, .56, 1.41], [0, .52, 1.45], [.1, .56, 1.41]], .016, 10, 8, false), eyeB));
+  // 小圓尾
+  g.add(mk(T, new T.ConeGeometry(.09, .26, 16), skin, [0, .28, -1.0], [-76 * D, 0, 0]));
   return g;
 });
 
 // 5. 小雞
 W3D.add('chick', '小雞', '動物', T => {
   const g = new T.Group();
-  const yellow = '#ffd93d', orange = '#ff8c24', dark = '#241e18';
-  // 兩隻腳與腳掌
+  const yellow = mat(T, '#ffd84d', { roughness: .75 });
+  const wingC = mat(T, '#f5c028', { roughness: .75 });
+  const orange = mat(T, '#ff8a24', { roughness: .42 });
+  const eyeW = mat(T, '#ffffff', { roughness: .15 });
+  const eyeB = mat(T, '#241c15', { roughness: .1 });
+  const blush = mat(T, '#ff9aa8', { roughness: .55 });
+  // 兩隻細緻腳脛與三趾腳掌（貼地 y=0）
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.CylinderGeometry(.045, .045, .28, 6), orange, [s * .18, .16, 0]));
-    g.add(mk(T, new T.BoxGeometry(.18, .05, .28), orange, [s * .18, .025, .07]));
+    g.add(mk(T, capsule(T, .045, .2, 12), orange, [s * .18, .17, 0]));
+    [-25 * D, 0, 25 * D].forEach(ang => {
+      g.add(mk(T, capsule(T, .035, .16, 10), orange, [s * .18 + Math.sin(ang) * .08, .035, .08 + Math.cos(ang) * .04], [90 * D, 0, -ang]));
+    });
   });
-  // 身體與頭
-  g.add(mk(T, new T.SphereGeometry(.48, 12, 10), yellow, [0, .64, -.04], [0, 0, 0], [.96, .92, 1.08]));
-  g.add(mk(T, new T.SphereGeometry(.38, 12, 10), yellow, [0, 1.18, .18]));
-  // 頭頂小冠毛
-  g.add(mk(T, new T.ConeGeometry(.07, .22, 6), yellow, [0, 1.62, .16], [-12 * D, 0, 0]));
-  g.add(mk(T, new T.ConeGeometry(.055, .17, 6), yellow, [0, 1.58, .05], [-30 * D, 0, 0]));
-  // 翅膀與尾羽
+  // 蓬鬆身體與圓頭
+  g.add(mk(T, new T.SphereGeometry(.48, 28, 20), yellow, [0, .64, -.04], [0, 0, 0], [.96, .92, 1.08]));
+  g.add(mk(T, new T.SphereGeometry(.38, 26, 20), yellow, [0, 1.16, .16]));
+  // 頭頂 3 撮可愛冠羽
+  g.add(mk(T, capsule(T, .055, .14, 12), yellow, [0, 1.6, .16], [-10 * D, 0, 0]));
+  g.add(mk(T, capsule(T, .045, .11, 12), yellow, [-.07, 1.56, .1], [-22 * D, 0, 18 * D]));
+  g.add(mk(T, capsule(T, .045, .11, 12), yellow, [.07, 1.56, .1], [-22 * D, 0, -18 * D]));
+  // 圓潤翅膀與小尾羽
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.26, 8, 8), '#f5c524', [s * .48, .66, -.04], [0, 0, -s * 22 * D], [.45, .9, 1.15]));
+    g.add(mk(T, new T.SphereGeometry(.26, 20, 16), wingC, [s * .46, .66, -.02], [0, 0, -s * 24 * D], [.46, .88, 1.15]));
+    g.add(mk(T, new T.SphereGeometry(.078, 18, 14), eyeW, [s * .16, 1.22, .48]));
+    g.add(mk(T, new T.SphereGeometry(.056, 16, 12), eyeB, [s * .16, 1.22, .52]));
+    g.add(mk(T, new T.SphereGeometry(.02, 12, 10), eyeW, [s * .14, 1.245, .57]));
+    g.add(mk(T, new T.SphereGeometry(.068, 14, 12), blush, [s * .25, 1.1, .45], [0, 0, 0], [1.1, .68, .45]));
   });
-  g.add(mk(T, new T.ConeGeometry(.14, .28, 6), yellow, [0, .74, -.58], [-55 * D, 0, 0]));
-  // 嘴巴、眼睛、腮紅
-  g.add(mk(T, new T.ConeGeometry(.11, .24, 4), orange, [0, 1.14, .6], [90 * D, 45 * D, 0]));
-  [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.06, 8, 8), dark, [s * .16, 1.24, .5]));
-    g.add(mk(T, new T.SphereGeometry(.02, 6, 6), '#ffffff', [s * .14, 1.27, .55]));
-    g.add(mk(T, new T.SphereGeometry(.06, 8, 6), '#ff9aa2', [s * .24, 1.13, .47], [0, 0, 0], [1, .65, .4]));
-  });
+  g.add(mk(T, new T.ConeGeometry(.14, .24, 14), wingC, [0, .74, -.54], [-58 * D, 0, 0]));
+  // 上下微張小橘喙
+  g.add(mk(T, new T.ConeGeometry(.1, .2, 16), orange, [0, 1.15, .56], [85 * D, 0, 0], [1.1, 1, .65]));
+  g.add(mk(T, new T.ConeGeometry(.075, .14, 14), mat(T, '#f07418', { roughness: .42 }), [0, 1.08, .54], [108 * D, 0, 0], [1, 1, .55]));
   return g;
 });
 
 // 6. 乳牛
 W3D.add('cow', '乳牛', '動物', T => {
   const g = new T.Group();
-  const white = '#f7f7f2', black = '#262626', pink = '#f7a6b6', horn = '#e6d3a3';
-  // 身體與乳牛斑點
-  g.add(mk(T, new T.BoxGeometry(.92, .76, 1.52), white, [0, .92, -.04]));
-  g.add(mk(T, new T.BoxGeometry(.95, .36, .48), black, [0, 1.06, -.12]));
-  g.add(mk(T, new T.BoxGeometry(.95, .3, .34), black, [0, .82, -.55]));
-  g.add(mk(T, new T.BoxGeometry(.34, .34, .42), black, [.34, .96, .42]));
-  // 乳房
-  g.add(mk(T, new T.SphereGeometry(.2, 8, 8), pink, [0, .5, -.38], [0, 0, 0], [1, .7, 1.1]));
-  // 四肢與蹄
-  [[-.3, .5], [.3, .5], [-.3, -.56], [.3, -.56]].forEach(([x, z]) => {
-    g.add(mk(T, new T.CylinderGeometry(.11, .1, .44, 8), white, [x, .34, z]));
-    g.add(mk(T, new T.CylinderGeometry(.1, .11, .12, 8), black, [x, .06, z]));
+  const white = mat(T, '#f8f7f3', { roughness: .75 });
+  const black = mat(T, '#26262a', { roughness: .75 });
+  const pink = mat(T, '#ffa8ba', { roughness: .55 });
+  const horn = mat(T, '#ebd8a7', { roughness: .45 });
+  const eyeW = mat(T, '#ffffff', { roughness: .15 });
+  const gold = mat(T, '#ffd24d', { metalness: .72, roughness: .22 });
+  // 圓潤膠囊身體與貼合黑斑
+  g.add(mk(T, capsule(T, .48, .74, 20), white, [0, .86, -.04], [90 * D, 0, 0], [.96, 1, .94]));
+  g.add(mk(T, new T.SphereGeometry(.32, 20, 16), black, [.32, .96, -.12], [0, 0, 0], [.65, .85, 1.15]));
+  g.add(mk(T, new T.SphereGeometry(.28, 20, 16), black, [-.32, .88, .18], [0, 0, 0], [.65, .95, .9]));
+  g.add(mk(T, new T.SphereGeometry(.26, 20, 16), black, [-.26, .92, -.44], [0, 0, 0], [.75, .85, .95]));
+  // 粉紅乳房
+  g.add(mk(T, new T.SphereGeometry(.2, 20, 16), pink, [0, .44, -.34], [0, 0, 0], [1, .72, 1.05]));
+  // 四條膠囊腿與黑色圓蹄
+  [[-.27, .4], [.27, .4], [-.27, -.46], [.27, -.46]].forEach(([x, z]) => {
+    g.add(mk(T, capsule(T, .105, .36, 14), white, [x, .36, z]));
+    g.add(mk(T, new T.CylinderGeometry(.105, .115, .12, 20), black, [x, .06, z]));
   });
-  // 頭與粉紅大鼻子
-  g.add(mk(T, new T.BoxGeometry(.64, .58, .62), white, [0, 1.28, .88]));
-  g.add(mk(T, new T.BoxGeometry(.58, .3, .28), pink, [0, 1.1, 1.24]));
+  // 牛鈴與紅帶
+  g.add(mk(T, new T.TorusGeometry(.28, .042, 12, 24), mat(T, '#e53935', { roughness: .5 }), [0, 1.02, .52], [65 * D, 0, 0]));
+  g.add(mk(T, new T.ConeGeometry(.09, .16, 16), gold, [0, .84, .76]));
+  // 圓潤頭與大粉紅吻部
+  g.add(mk(T, new T.SphereGeometry(.38, 26, 20), white, [0, 1.24, .76], [0, 0, 0], [1.02, .96, .98]));
+  g.add(mk(T, new T.SphereGeometry(.24, 20, 16), black, [.18, 1.34, .78], [0, 0, 0], [.85, .85, .9]));
+  g.add(mk(T, rbox(T, .54, .32, .3, .13, 4), pink, [0, 1.08, 1.08]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.045, 6, 6), '#9e5363', [s * .14, 1.12, 1.38]));
-    g.add(mk(T, new T.SphereGeometry(.065, 8, 8), black, [s * .2, 1.36, 1.18]));
-    g.add(mk(T, new T.ConeGeometry(.07, .24, 6), horn, [s * .28, 1.66, .84], [0, 0, -s * 24 * D]));
-    g.add(mk(T, new T.BoxGeometry(.26, .12, .14), black, [s * .44, 1.44, .82], [0, 0, s * 14 * D]));
+    g.add(mk(T, new T.SphereGeometry(.045, 14, 12), mat(T, '#a35265', { roughness: .5 }), [s * .13, 1.1, 1.23]));
+    g.add(mk(T, new T.SphereGeometry(.078, 18, 14), eyeW, [s * .18, 1.32, 1.06]));
+    g.add(mk(T, new T.SphereGeometry(.052, 16, 12), black, [s * .18, 1.32, 1.11]));
+    g.add(mk(T, new T.SphereGeometry(.02, 12, 10), eyeW, [s * .16, 1.345, 1.15]));
+    // 彎曲小牛角與圓潤耳朵
+    g.add(mk(T, tube(T, [[s * .22, 1.54, .72], [s * .32, 1.66, .74], [s * .3, 1.76, .78]], .055, 14, 10, false), horn));
+    g.add(mk(T, capsule(T, .085, .18, 12), black, [s * .42, 1.38, .7], [0, 0, s * 72 * D], [1, 1, .55]));
   });
-  // 尾巴
-  g.add(mk(T, new T.CylinderGeometry(.035, .04, .58, 6), white, [0, .78, -.86], [16 * D, 0, 0]));
-  g.add(mk(T, new T.SphereGeometry(.09, 6, 6), black, [0, .48, -.94]));
+  // 細尾巴與黑色尾毛
+  g.add(mk(T, tube(T, [[0, .82, -.72], [0, .64, -.86], [0, .42, -.88]], .035, 14, 8, false), white));
+  g.add(mk(T, new T.SphereGeometry(.085, 16, 12), black, [0, .38, -.88], [0, 0, 0], [.9, 1.3, .9]));
   return g;
 });
 
 // 7. 小豬
 W3D.add('pig', '小豬', '動物', T => {
   const g = new T.Group();
-  const pink = '#ff9eb8', deep = '#e86f92', dark = '#2a2224';
-  // 圓潤身體
-  g.add(mk(T, new T.BoxGeometry(.84, .68, 1.24), pink, [0, .66, -.04]));
-  g.add(mk(T, new T.SphereGeometry(.46, 10, 8), pink, [0, .66, -.04], [0, 0, 0], [1, .85, 1.35]));
-  // 四肢與豬蹄
-  [[-.26, .38], [.26, .38], [-.26, -.44], [.26, -.44]].forEach(([x, z]) => {
-    g.add(mk(T, new T.CylinderGeometry(.11, .095, .3, 8), pink, [x, .23, z]));
-    g.add(mk(T, new T.CylinderGeometry(.095, .105, .08, 8), '#5a3a42', [x, .04, z]));
+  const pink = mat(T, '#ff9fb8', { roughness: .58 });
+  const deep = mat(T, '#eb7294', { roughness: .5 });
+  const hoof = mat(T, '#6e424c', { roughness: .45 });
+  const eyeW = mat(T, '#ffffff', { roughness: .15 });
+  const eyeB = mat(T, '#241b1e', { roughness: .1 });
+  // 圓滾滾膠囊身體
+  g.add(mk(T, capsule(T, .48, .54, 22), pink, [0, .64, -.04], [90 * D, 0, 0], [1, 1, .94]));
+  // 四隻短胖膠囊腿與小豬蹄
+  [[-.26, .34], [.26, .34], [-.26, -.38], [.26, -.38]].forEach(([x, z]) => {
+    g.add(mk(T, capsule(T, .11, .2, 14), pink, [x, .24, z]));
+    g.add(mk(T, new T.CylinderGeometry(.1, .11, .09, 20), hoof, [x, .045, z]));
   });
-  // 頭、扁豬鼻、耳朵、眼睛
-  g.add(mk(T, new T.SphereGeometry(.42, 12, 10), pink, [0, .94, .68]));
-  g.add(mk(T, new T.CylinderGeometry(.16, .18, .18, 10), deep, [0, .88, 1.08], [90 * D, 0, 0], [1.2, 1, .85]));
+  // 圓頭、扁圓豬鼻子與鼻孔
+  g.add(mk(T, new T.SphereGeometry(.43, 26, 20), pink, [0, .92, .62], [0, 0, 0], [1.05, .96, .98]));
+  g.add(mk(T, new T.CylinderGeometry(.17, .19, .16, 24), deep, [0, .86, 1.03], [90 * D, 0, 0], [1.22, 1, .84]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.035, 6, 6), '#6b2c3e', [s * .07, .89, 1.18]));
-    g.add(mk(T, new T.SphereGeometry(.06, 8, 8), dark, [s * .17, 1.04, 1.02]));
-    g.add(mk(T, new T.SphereGeometry(.02, 6, 6), '#ffffff', [s * .15, 1.07, 1.07]));
-    g.add(mk(T, new T.ConeGeometry(.14, .24, 4), deep, [s * .28, 1.3, .66], [30 * D, 0, -s * 25 * D]));
+    g.add(mk(T, new T.SphereGeometry(.038, 14, 12), hoof, [s * .075, .87, 1.11], [0, 0, 0], [.85, 1.2, .6]));
+    g.add(mk(T, new T.SphereGeometry(.082, 20, 16), eyeW, [s * .17, 1.02, .96]));
+    g.add(mk(T, new T.SphereGeometry(.058, 18, 14), eyeB, [s * .17, 1.02, 1.01]));
+    g.add(mk(T, new T.SphereGeometry(.02, 12, 10), eyeW, [s * .15, 1.045, 1.055]));
+    g.add(mk(T, new T.SphereGeometry(.075, 14, 12), deep, [s * .28, .9, .9], [0, 0, 0], [1.1, .65, .45]));
+    // 向前折的可愛豬耳朵
+    g.add(mk(T, capsule(T, .12, .16, 14), pink, [s * .3, 1.28, .66], [42 * D, 0, -s * 28 * D], [1, 1, .45]));
+    g.add(mk(T, capsule(T, .075, .1, 12), deep, [s * .3, 1.26, .71], [42 * D, 0, -s * 28 * D], [.9, 1, .35]));
   });
-  // 捲捲尾巴
-  g.add(mk(T, new T.TorusGeometry(.1, .032, 6, 12), deep, [0, .74, -.72], [0, 90 * D, 0]));
+  g.add(mk(T, tube(T, [[-.11, .72, 1.01], [0, .68, 1.05], [.11, .72, 1.01]], .018, 10, 8, false), hoof));
+  // 可愛彈簧捲尾
+  g.add(mk(T, tube(T, [[0, .74, -.64], [.09, .82, -.74], [-.06, .88, -.82], [.08, .78, -.88], [0, .72, -.92]], .035, 22, 10, false), deep));
   return g;
 });
 
 // 8. 綿羊
 W3D.add('sheep', '綿羊', '動物', T => {
   const g = new T.Group();
-  const wool = '#f7f5ee', face = '#3d3530', dark = '#1a1614';
-  // 蓬鬆羊毛身體
-  g.add(mk(T, new T.IcosahedronGeometry(.58, 1), wool, [0, .82, -.05], [0, 0, 0], [1, .92, 1.25]));
-  [[.32, .95, .2], [-.32, .95, .2], [.3, .92, -.32], [-.3, .92, -.32], [0, 1.18, -.08], [0, .82, -.62]].forEach(([x, y, z]) => {
-    g.add(mk(T, new T.IcosahedronGeometry(.32, 1), wool, [x, y, z]));
+  const wool = mat(T, '#faf7f0', { roughness: .85 });
+  const face = mat(T, '#423832', { roughness: .6 });
+  const eyeW = mat(T, '#ffffff', { roughness: .15 });
+  const eyeB = mat(T, '#1a1512', { roughness: .1 });
+  const pink = mat(T, '#ffa4b5', { roughness: .55 });
+  // 蓬鬆雲朵羊毛身體（12 顆圓球組合）
+  g.add(mk(T, new T.SphereGeometry(.52, 24, 18), wool, [0, .78, -.06], [0, 0, 0], [1.02, .94, 1.22]));
+  [
+    [.32, .92, .18, .3], [-.32, .92, .18, .3], [.32, .9, -.28, .3], [-.32, .9, -.28, .3],
+    [0, 1.12, -.05, .34], [0, .82, -.58, .32], [.38, .66, -.04, .28], [-.38, .66, -.04, .28],
+    [0, 1.06, .34, .28], [0, .58, .3, .28]
+  ].forEach(([x, y, z, r]) => {
+    g.add(mk(T, new T.SphereGeometry(r, 20, 16), wool, [x, y, z]));
   });
-  // 四隻深色細腿
-  [[-.24, .34], [.24, .34], [-.24, -.42], [.24, -.42]].forEach(([x, z]) => {
-    g.add(mk(T, new T.CylinderGeometry(.08, .07, .48, 8), face, [x, .24, z]));
+  // 四隻深棕膠囊腿
+  [[-.24, .3], [.24, .3], [-.24, -.38], [.24, -.38]].forEach(([x, z]) => {
+    g.add(mk(T, capsule(T, .085, .34, 14), face, [x, .255, z]));
   });
-  // 臉與頭頂捲毛
-  g.add(mk(T, new T.SphereGeometry(.32, 10, 8), face, [0, 1.02, .72], [0, 0, 0], [.92, .95, 1.05]));
-  g.add(mk(T, new T.IcosahedronGeometry(.26, 1), wool, [0, 1.28, .62], [0, 0, 0], [1.1, .75, 1]));
+  // 圓臉、頭頂捲毛帽與臉部細節
+  g.add(mk(T, new T.SphereGeometry(.32, 24, 18), face, [0, .98, .68], [0, 0, 0], [.94, .96, 1.06]));
+  [[-.12, 1.26, .62], [0, 1.3, .66], [.12, 1.26, .62]].forEach(([x, y, z]) => {
+    g.add(mk(T, new T.SphereGeometry(.17, 18, 14), wool, [x, y, z]));
+  });
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.BoxGeometry(.22, .11, .14), face, [s * .34, 1.08, .66], [0, 0, s * 20 * D]));
-    g.add(mk(T, new T.SphereGeometry(.055, 8, 8), '#ffffff', [s * .14, 1.06, .99]));
-    g.add(mk(T, new T.SphereGeometry(.032, 6, 6), dark, [s * .14, 1.06, 1.03]));
+    g.add(mk(T, capsule(T, .07, .18, 12), face, [s * .35, 1.02, .62], [0, 0, s * 70 * D], [1, 1, .5]));
+    g.add(mk(T, new T.SphereGeometry(.075, 18, 14), eyeW, [s * .14, 1.02, .94]));
+    g.add(mk(T, new T.SphereGeometry(.048, 16, 12), eyeB, [s * .14, 1.02, .99]));
+    g.add(mk(T, new T.SphereGeometry(.018, 10, 8), eyeW, [s * .125, 1.045, 1.03]));
+    g.add(mk(T, new T.SphereGeometry(.055, 14, 10), pink, [s * .21, .92, .91], [0, 0, 0], [1, .65, .45]));
   });
+  g.add(mk(T, new T.SphereGeometry(.045, 14, 10), pink, [0, .93, 1.01], [0, 0, 0], [1.2, .8, .8]));
   return g;
 });
 
 // 9. 長頸鹿
 W3D.add('giraffe', '長頸鹿', '動物', T => {
   const g = new T.Group();
-  const yellow = '#f6c343', spot = '#9c5620', dark = '#2a1d14';
-  // 身體與斑塊
-  g.add(mk(T, new T.BoxGeometry(.68, .62, 1.22), yellow, [0, 1.32, -.1]));
-  [[.35, 1.38, .12], [-.35, 1.28, -.28], [.35, 1.22, -.38], [-.35, 1.44, .18]].forEach(([x, y, z]) => {
-    g.add(mk(T, new T.BoxGeometry(.05, .24, .26), spot, [x, y, z]));
+  const yellow = mat(T, '#f8c94c', { roughness: .72 });
+  const spot = mat(T, '#a35822', { roughness: .75 });
+  const cream = mat(T, '#fff2cf', { roughness: .72 });
+  const eyeW = mat(T, '#ffffff', { roughness: .15 });
+  const eyeB = mat(T, '#241810', { roughness: .1 });
+  // 圓潤微斜身體與斑點
+  g.add(mk(T, capsule(T, .38, .66, 20), yellow, [0, 1.24, -.1], [82 * D, 0, 0], [.92, 1, .96]));
+  [
+    [.32, 1.32, .12, .13], [-.32, 1.26, -.22, .14], [.31, 1.2, -.34, .12],
+    [-.31, 1.38, .16, .12], [.18, 1.48, -.08, .11], [-.18, 1.44, -.36, .11]
+  ].forEach(([x, y, z, r]) => {
+    g.add(mk(T, new T.SphereGeometry(r, 16, 12), spot, [x, y, z], [0, 0, 0], [.6, 1, 1.1]));
   });
-  // 四隻長腿
-  [[-.22, .38], [.22, .38], [-.22, -.54], [.22, -.54]].forEach(([x, z]) => {
-    g.add(mk(T, new T.CylinderGeometry(.09, .075, .96, 8), yellow, [x, .6, z]));
-    g.add(mk(T, new T.CylinderGeometry(.08, .09, .12, 8), spot, [x, .06, z]));
+  // 四隻修長膠囊腿與深棕蹄
+  [[-.22, .34], [.22, .34], [-.22, -.48], [.22, -.48]].forEach(([x, z]) => {
+    g.add(mk(T, capsule(T, .085, .86, 14), yellow, [x, .58, z]));
+    g.add(mk(T, new T.CylinderGeometry(.085, .095, .12, 20), spot, [x, .06, z]));
   });
-  // 長脖子與鬃毛
-  g.add(mk(T, new T.CylinderGeometry(.14, .24, 1.5, 8), yellow, [0, 2.22, .48], [14 * D, 0, 0]));
-  for (let i = 0; i < 4; i++) {
-    g.add(mk(T, new T.BoxGeometry(.07, .18, .14), spot, [0, 1.78 + i * .32, .22 + i * .07]));
-  }
-  // 頭、長嘴、小角（皮骨角）與耳朵
-  g.add(mk(T, new T.BoxGeometry(.36, .34, .62), yellow, [0, 2.98, .78]));
-  g.add(mk(T, new T.BoxGeometry(.26, .2, .24), '#e8b338', [0, 2.9, 1.15]));
+  // 長脖子與斑點、鬃毛
+  g.add(mk(T, capsule(T, .17, 1.34, 18), yellow, [0, 2.18, .44], [14 * D, 0, 0]));
+  [1.76, 2.08, 2.4, 2.66].forEach((y, i) => {
+    g.add(mk(T, capsule(T, .04, .12, 10), spot, [0, y, .18 + i * .07], [14 * D, 0, 0]));
+    g.add(mk(T, new T.SphereGeometry(.075, 14, 10), spot, [(i % 2 ? 1 : -1) * .14, y + .06, .34 + i * .07]));
+  });
+  // 可愛小頭、淺色吻部、雙角與耳朵
+  g.add(mk(T, new T.SphereGeometry(.26, 24, 18), yellow, [0, 2.94, .68], [0, 0, 0], [.92, .94, 1.24]));
+  g.add(mk(T, new T.SphereGeometry(.18, 20, 16), cream, [0, 2.86, .98], [0, 0, 0], [1, .84, 1.05]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.CylinderGeometry(.035, .04, .24, 6), yellow, [s * .11, 3.24, .68]));
-    g.add(mk(T, new T.SphereGeometry(.055, 6, 6), spot, [s * .11, 3.37, .68]));
-    g.add(mk(T, new T.BoxGeometry(.2, .09, .12), yellow, [s * .24, 3.1, .66], [0, 0, -s * 16 * D]));
-    g.add(mk(T, new T.SphereGeometry(.05, 8, 8), dark, [s * .18, 3.04, .98]));
+    g.add(mk(T, capsule(T, .035, .18, 10), yellow, [s * .1, 3.24, .62]));
+    g.add(mk(T, new T.SphereGeometry(.06, 16, 12), spot, [s * .1, 3.36, .62]));
+    g.add(mk(T, capsule(T, .06, .16, 12), yellow, [s * .26, 3.06, .58], [0, 0, -s * 68 * D], [1, 1, .5]));
+    g.add(mk(T, new T.SphereGeometry(.062, 18, 14), eyeW, [s * .17, 3.0, .86]));
+    g.add(mk(T, new T.SphereGeometry(.042, 16, 12), eyeB, [s * .18, 3.0, .9]));
+    g.add(mk(T, new T.SphereGeometry(.016, 10, 8), eyeW, [s * .165, 3.02, .935]));
   });
-  // 尾巴
-  g.add(mk(T, new T.CylinderGeometry(.035, .04, .58, 6), yellow, [0, 1.16, -.78], [18 * D, 0, 0]));
-  g.add(mk(T, new T.SphereGeometry(.08, 6, 6), spot, [0, .86, -.88]));
+  // 細長尾巴與尾毛
+  g.add(mk(T, tube(T, [[0, 1.18, -.68], [0, .94, -.82], [0, .66, -.84]], .032, 14, 8, false), yellow));
+  g.add(mk(T, new T.SphereGeometry(.08, 14, 12), spot, [0, .62, -.84], [0, 0, 0], [.85, 1.3, .85]));
   return g;
 });
 
 // 10. 大象
 W3D.add('elephant', '大象', '動物', T => {
   const g = new T.Group();
-  const gray = '#8a96a3', inner = '#d6a5b0', ivory = '#fff9e6', dark = '#212529';
-  // 粗壯身體
-  g.add(mk(T, new T.BoxGeometry(1.16, .98, 1.58), gray, [0, 1.02, -.1]));
-  // 四根柱狀腿與趾甲
-  [[-.36, .46], [.36, .46], [-.36, -.64], [.36, -.64]].forEach(([x, z]) => {
-    g.add(mk(T, new T.CylinderGeometry(.2, .22, .62, 8), gray, [x, .31, z]));
-    g.add(mk(T, new T.BoxGeometry(.26, .1, .12), ivory, [x, .05, z + .18]));
+  const gray = mat(T, '#8e9dab', { roughness: .62 });
+  const inner = mat(T, '#e3aab5', { roughness: .65 });
+  const ivory = mat(T, '#fff9e6', { roughness: .32 });
+  const eyeW = mat(T, '#ffffff', { roughness: .15 });
+  const eyeB = mat(T, '#1d2228', { roughness: .1 });
+  // 圓潤大象身體
+  g.add(mk(T, capsule(T, .58, .66, 22), gray, [0, .96, -.08], [90 * D, 0, 0], [1, 1, .94]));
+  // 四根粗壯柱形腿與圓趾甲
+  [[-.34, .4], [.34, .4], [-.34, -.5], [.34, -.5]].forEach(([x, z]) => {
+    g.add(mk(T, capsule(T, .2, .38, 16), gray, [x, .36, z]));
+    g.add(mk(T, new T.CylinderGeometry(.205, .215, .14, 22), gray, [x, .07, z]));
+    [-.07, 0, .07].forEach(dx => {
+      g.add(mk(T, new T.SphereGeometry(.045, 12, 10), ivory, [x + dx, .055, z + .19], [0, 0, 0], [1, .8, .6]));
+    });
   });
-  // 大頭
-  g.add(mk(T, new T.SphereGeometry(.58, 12, 10), gray, [0, 1.38, .82]));
-  // 兩片大耳朵
+  // 圓頭、大扇耳、象牙、有神大眼
+  g.add(mk(T, new T.SphereGeometry(.56, 28, 20), gray, [0, 1.3, .72], [0, 0, 0], [1.02, .98, .96]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.CylinderGeometry(.52, .42, .1, 8), gray, [s * .68, 1.42, .66], [90 * D, s * 22 * D, 0], [1, 1, 1.15]));
-    g.add(mk(T, new T.CylinderGeometry(.36, .28, .08, 8), inner, [s * .66, 1.4, .72], [90 * D, s * 22 * D, 0], [1, 1, 1.1]));
-    g.add(mk(T, new T.SphereGeometry(.065, 8, 8), dark, [s * .28, 1.48, 1.3]));
-    g.add(mk(T, new T.ConeGeometry(.07, .46, 6), ivory, [s * .26, 1.05, 1.42], [65 * D, 0, -s * 12 * D]));
+    g.add(mk(T, new T.SphereGeometry(.5, 22, 18), gray, [s * .66, 1.32, .56], [0, s * 24 * D, -s * 12 * D], [.95, 1.15, .18]));
+    g.add(mk(T, new T.SphereGeometry(.34, 20, 16), inner, [s * .64, 1.28, .63], [0, s * 24 * D, -s * 12 * D], [.92, 1.08, .12]));
+    g.add(mk(T, new T.SphereGeometry(.085, 18, 14), eyeW, [s * .28, 1.4, 1.16]));
+    g.add(mk(T, new T.SphereGeometry(.058, 16, 12), eyeB, [s * .29, 1.4, 1.21]));
+    g.add(mk(T, new T.SphereGeometry(.022, 12, 10), eyeW, [s * .27, 1.425, 1.255]));
+    // 彎曲象牙
+    g.add(mk(T, tube(T, [[s * .22, 1.04, 1.12], [s * .26, .96, 1.38], [s * .28, 1.08, 1.56]], .055, 16, 10, false), ivory));
   });
-  // 彎曲長鼻子
-  const trunkCurve = new T.CatmullRomCurve3([
-    new T.Vector3(0, 1.24, 1.34),
-    new T.Vector3(0, .82, 1.56),
-    new T.Vector3(0, .54, 1.46),
-    new T.Vector3(0, .64, 1.66)
-  ]);
-  g.add(mk(T, new T.TubeGeometry(trunkCurve, 12, .13, 8, false), gray));
-  // 尾巴
-  g.add(mk(T, new T.CylinderGeometry(.04, .05, .56, 6), gray, [0, .92, -.96], [20 * D, 0, 0]));
+  // 圓滑捲曲長鼻子
+  g.add(mk(T, tube(T, [[0, 1.16, 1.2], [0, .82, 1.44], [0, .54, 1.38], [0, .62, 1.58], [0, .74, 1.62]], .12, 24, 14, false), gray));
+  g.add(mk(T, new T.SphereGeometry(.11, 16, 12), gray, [0, .74, 1.62]));
+  // 小尾巴
+  g.add(mk(T, tube(T, [[0, .92, -.88], [0, .72, -1.02], [0, .48, -1.0]], .04, 14, 8, false), gray));
+  g.add(mk(T, new T.SphereGeometry(.08, 14, 12), mat(T, '#54616e', { roughness: .8 }), [0, .46, -1.0]));
   return g;
 });
 
 // 11. 獅子
 W3D.add('lion', '獅子', '動物', T => {
   const g = new T.Group();
-  const gold = '#e8a838', mane = '#9c4a1a', light = '#f7d894', dark = '#241a12';
-  // 身體
-  g.add(mk(T, new T.BoxGeometry(.82, .68, 1.36), gold, [0, .74, -.12]));
-  // 四肢
-  [[-.26, .38], [.26, .38], [-.26, -.58], [.26, -.58]].forEach(([x, z]) => {
-    g.add(mk(T, new T.CylinderGeometry(.12, .11, .44, 8), gold, [x, .28, z]));
-    g.add(mk(T, new T.BoxGeometry(.24, .1, .28), light, [x, .05, z + .05]));
+  const gold = mat(T, '#f0ae3c', { roughness: .72 });
+  const mane = mat(T, '#a34818', { roughness: .82 });
+  const light = mat(T, '#fbe0a2', { roughness: .75 });
+  const eyeW = mat(T, '#ffffff', { roughness: .15 });
+  const eyeB = mat(T, '#241710', { roughness: .1 });
+  // 圓潤膠囊身體與淺色肚皮
+  g.add(mk(T, capsule(T, .42, .64, 20), gold, [0, .7, -.1], [90 * D, 0, 0], [.96, 1, .92]));
+  g.add(mk(T, capsule(T, .32, .48, 16), light, [0, .58, -.02], [90 * D, 0, 0], [.9, 1, .8]));
+  // 四肢與大貓掌
+  [[-.25, .32], [.25, .32], [-.25, -.46], [.25, -.46]].forEach(([x, z]) => {
+    g.add(mk(T, capsule(T, .115, .3, 14), gold, [x, .34, z]));
+    g.add(mk(T, new T.SphereGeometry(.13, 20, 14), light, [x, .09, z + .05], [0, 0, 0], [1, .72, 1.24]));
   });
-  // 鬃毛環（10 個角狀低多邊形放射排列）
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * Math.PI * 2;
-    g.add(mk(T, new T.ConeGeometry(.24, .44, 5), mane, [Math.cos(a) * .48, 1.18 + Math.sin(a) * .48, .58], [0, 0, a - 90 * D]));
+  // 蓬鬆花瓣狀鬃毛（12 顆圓潤鬃毛球）
+  g.add(mk(T, new T.SphereGeometry(.56, 24, 18), mane, [0, 1.14, .46], [0, 0, 0], [1.06, 1.06, .74]));
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    g.add(mk(T, new T.SphereGeometry(.22, 18, 14), mane, [Math.cos(a) * .5, 1.14 + Math.sin(a) * .5, .48]));
   }
-  g.add(mk(T, new T.SphereGeometry(.56, 10, 8), mane, [0, 1.18, .54], [0, 0, 0], [1.05, 1.05, .72]));
-  // 臉、耳朵、吻部與眼睛
-  g.add(mk(T, new T.SphereGeometry(.4, 10, 8), gold, [0, 1.18, .76]));
-  g.add(mk(T, new T.BoxGeometry(.3, .22, .24), light, [0, 1.06, 1.12]));
-  g.add(mk(T, new T.ConeGeometry(.08, .08, 3), dark, [0, 1.14, 1.25], [180 * D, 0, 0]));
+  // 圓臉、耳朵、吻部、眼睛
+  g.add(mk(T, new T.SphereGeometry(.4, 26, 20), gold, [0, 1.14, .72]));
+  g.add(mk(T, new T.SphereGeometry(.14, 16, 12), light, [-.1, 1.02, 1.06]));
+  g.add(mk(T, new T.SphereGeometry(.14, 16, 12), light, [.1, 1.02, 1.06]));
+  g.add(mk(T, new T.SphereGeometry(.075, 16, 12), eyeB, [0, 1.1, 1.15], [0, 0, 0], [1.25, .8, .8]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.11, 8, 8), gold, [s * .32, 1.54, .7]));
-    g.add(mk(T, new T.SphereGeometry(.06, 8, 8), dark, [s * .16, 1.26, 1.1]));
+    g.add(mk(T, new T.SphereGeometry(.13, 18, 14), gold, [s * .34, 1.52, .64]));
+    g.add(mk(T, new T.SphereGeometry(.07, 14, 12), light, [s * .34, 1.52, .72]));
+    g.add(mk(T, new T.SphereGeometry(.078, 18, 14), eyeW, [s * .16, 1.22, 1.04]));
+    g.add(mk(T, new T.SphereGeometry(.054, 16, 12), eyeB, [s * .16, 1.22, 1.09]));
+    g.add(mk(T, new T.SphereGeometry(.02, 12, 10), eyeW, [s * .14, 1.245, 1.13]));
   });
   // 尾巴與尾簇
-  const tc = new T.CatmullRomCurve3([
-    new T.Vector3(0, .86, -.78),
-    new T.Vector3(0, 1.02, -1.1),
-    new T.Vector3(.12, 1.22, -1.04)
-  ]);
-  g.add(mk(T, new T.TubeGeometry(tc, 8, .045, 6, false), gold));
-  g.add(mk(T, new T.ConeGeometry(.12, .24, 6), mane, [.14, 1.3, -1.02], [-25 * D, 0, -20 * D]));
+  g.add(mk(T, tube(T, [[0, .82, -.68], [0, .98, -.98], [.12, 1.24, -.94]], .045, 18, 10, false), gold));
+  g.add(mk(T, new T.SphereGeometry(.13, 18, 14), mane, [.14, 1.3, -.92], [0, 0, 0], [.9, 1.35, .9]));
   return g;
 });
 
 // 12. 熊貓
 W3D.add('panda', '熊貓', '動物', T => {
   const g = new T.Group();
-  const white = '#f8f8f6', black = '#222428';
-  // 坐姿身體與黑色肩帶
-  g.add(mk(T, new T.SphereGeometry(.64, 12, 10), white, [0, .64, -.04], [0, 0, 0], [1.02, .96, .95]));
-  g.add(mk(T, new T.CylinderGeometry(.56, .62, .34, 12), black, [0, .96, -.02]));
-  // 前後肢（黑色）
+  const white = mat(T, '#fafaf8', { roughness: .8 });
+  const black = mat(T, '#24262b', { roughness: .78 });
+  const pink = mat(T, '#ffa4b5', { roughness: .55 });
+  const bamboo = mat(T, '#5ec258', { roughness: .42 });
+  // 圓潤坐姿身體與黑肩帶
+  g.add(mk(T, new T.SphereGeometry(.6, 28, 22), white, [0, .58, -.04], [0, 0, 0], [1.02, .96, .96]));
+  g.add(mk(T, new T.TorusGeometry(.44, .18, 16, 26), black, [0, .94, -.02], [90 * D, 0, 0], [1.06, .94, 1.02]));
+  // 自然接合的坐姿前後肢與肉球
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.CylinderGeometry(.18, .17, .48, 8), black, [s * .44, .18, .38], [85 * D, s * 18 * D, 0]));
-    g.add(mk(T, new T.CylinderGeometry(.15, .14, .54, 8), black, [s * .52, .86, .28], [45 * D, 0, -s * 22 * D]));
+    g.add(mk(T, capsule(T, .17, .32, 16), black, [s * .38, .19, .34], [82 * D, s * 20 * D, 0]));
+    g.add(mk(T, new T.SphereGeometry(.12, 16, 12), pink, [s * .45, .19, .58], [0, 0, 0], [1, 1, .4]));
+    g.add(mk(T, capsule(T, .14, .34, 16), black, [s * .48, .82, .22], [44 * D, 0, -s * 26 * D]));
   });
-  // 頭部、圓黑耳、黑眼圈、眼睛、鼻子
-  g.add(mk(T, new T.SphereGeometry(.48, 12, 10), white, [0, 1.46, .12], [0, 0, 0], [1.06, .95, .96]));
+  // 圓頭、圓黑耳、斜黑眼圈與亮眼
+  g.add(mk(T, new T.SphereGeometry(.48, 28, 22), white, [0, 1.44, .1], [0, 0, 0], [1.08, .96, .96]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.16, 8, 8), black, [s * .38, 1.84, .08]));
-    g.add(mk(T, new T.SphereGeometry(.14, 8, 8), black, [s * .19, 1.5, .52], [0, 0, -s * 18 * D], [1.1, .85, .5]));
-    g.add(mk(T, new T.SphereGeometry(.045, 8, 8), '#ffffff', [s * .18, 1.52, .59]));
-    g.add(mk(T, new T.SphereGeometry(.024, 6, 6), black, [s * .18, 1.52, .62]));
+    g.add(mk(T, new T.SphereGeometry(.16, 20, 16), black, [s * .38, 1.84, .06]));
+    g.add(mk(T, new T.SphereGeometry(.14, 20, 16), black, [s * .19, 1.48, .5], [0, 0, -s * 20 * D], [1.15, .88, .48]));
+    g.add(mk(T, new T.SphereGeometry(.055, 16, 12), white, [s * .18, 1.5, .56]));
+    g.add(mk(T, new T.SphereGeometry(.034, 14, 12), black, [s * .18, 1.5, .6]));
+    g.add(mk(T, new T.SphereGeometry(.016, 10, 8), white, [s * .165, 1.52, .625]));
+    g.add(mk(T, new T.SphereGeometry(.065, 14, 12), pink, [s * .3, 1.36, .46], [0, 0, 0], [1.1, .65, .45]));
   });
-  g.add(mk(T, new T.SphereGeometry(.08, 8, 6), black, [0, 1.38, .58], [0, 0, 0], [1.2, .8, .8]));
-  // 手中竹子
-  g.add(mk(T, new T.CylinderGeometry(.055, .055, .92, 7), '#5cb85c', [.36, .92, .64], [0, 0, -18 * D]));
-  g.add(mk(T, new T.ConeGeometry(.09, .24, 4), '#7ed957', [.56, 1.28, .64], [0, 0, -55 * D]));
+  g.add(mk(T, new T.SphereGeometry(.072, 16, 12), black, [0, 1.36, .56], [0, 0, 0], [1.25, .8, .8]));
+  g.add(mk(T, tube(T, [[-.09, 1.28, .54], [0, 1.24, .57], [.09, 1.28, .54]], .016, 10, 8, false), black));
+  // 圓尾巴與手中竹子（帶竹節與竹葉）
+  g.add(mk(T, new T.SphereGeometry(.14, 16, 12), black, [0, .34, -.6]));
+  g.add(mk(T, capsule(T, .05, .84, 14), bamboo, [.34, .88, .56], [0, 0, -16 * D]));
+  [.68, .92, 1.16].forEach((y, i) => {
+    g.add(mk(T, new T.TorusGeometry(.054, .012, 8, 16), mat(T, '#3d9938', { roughness: .4 }), [.28 + i * .06, y, .56], [90 * D, -16 * D, 0]));
+  });
+  g.add(mk(T, new T.SphereGeometry(.14, 16, 12), mat(T, '#7ee068', { roughness: .45 }), [.54, 1.28, .56], [0, 0, -40 * D], [1.3, .45, .3]));
   return g;
 });
 
 // 13. 台灣黑熊
 W3D.add('formosan_black_bear', '台灣黑熊', '動物', T => {
   const g = new T.Group();
-  const black = '#24262b', cream = '#fff8e1', snout = '#5c4d42';
-  // 站姿粗壯身體
-  g.add(mk(T, new T.CylinderGeometry(.48, .56, .92, 10), black, [0, .86, 0], [0, 0, 0], [1.06, 1, .88]));
-  // 標誌性白色 V 型胸紋
-  g.add(mk(T, new T.BoxGeometry(.16, .42, .08), cream, [-.15, .96, .45], [0, 0, 32 * D]));
-  g.add(mk(T, new T.BoxGeometry(.16, .42, .08), cream, [.15, .96, .45], [0, 0, -32 * D]));
-  // 雙腿與腳掌
+  const black = mat(T, '#24272e', { roughness: .78 });
+  const cream = mat(T, '#fff9e6', { roughness: .72 });
+  const snout = mat(T, '#6e5c4e', { roughness: .65 });
+  const eyeW = mat(T, '#ffffff', { roughness: .15 });
+  const pink = mat(T, '#ff9aa8', { roughness: .55 });
+  // 圓潤站立黑熊身體（取代方形）
+  g.add(mk(T, new T.SphereGeometry(.54, 28, 22), black, [0, .86, 0], [0, 0, 0], [1.02, 1.16, .92]));
+  // 貼合胸口弧面的立體圓管白色 V 型胸紋（不再像紙板！）
+  g.add(mk(T, tube(T, [[-.26, 1.12, .38], [-.12, .94, .48], [0, .84, .5], [.12, .94, .48], [.26, 1.12, .38]], .058, 22, 12, false), cream));
+  // 粗壯膠囊雙腿與熊掌
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.CylinderGeometry(.18, .17, .42, 8), black, [s * .26, .24, 0]));
-    g.add(mk(T, new T.BoxGeometry(.28, .1, .38), black, [s * .26, .05, .08]));
-    // 雙臂
-    g.add(mk(T, new T.CylinderGeometry(.14, .13, .56, 8), black, [s * .58, .92, .08], [12 * D, 0, -s * 24 * D]));
+    g.add(mk(T, capsule(T, .17, .28, 16), black, [s * .26, .28, 0]));
+    g.add(mk(T, new T.SphereGeometry(.18, 20, 14), black, [s * .26, .1, .08], [0, 0, 0], [1, .62, 1.28]));
+    // 雙臂自然展開打招呼
+    g.add(mk(T, capsule(T, .14, .42, 16), black, [s * .56, .98, .08], [16 * D, 0, -s * 28 * D]));
+    g.add(mk(T, new T.SphereGeometry(.12, 16, 12), snout, [s * .68, .74, .18]));
   });
-  // 頭部、圓耳、淺棕吻部、白下巴
-  g.add(mk(T, new T.SphereGeometry(.42, 12, 10), black, [0, 1.62, .08], [0, 0, 0], [1.05, .95, .95]));
-  g.add(mk(T, new T.SphereGeometry(.18, 8, 8), snout, [0, 1.54, .46], [0, 0, 0], [1.1, .85, 1.05]));
-  g.add(mk(T, new T.SphereGeometry(.07, 8, 6), '#111111', [0, 1.6, .62]));
+  // 圓頭、淺棕吻部、圓耳與可愛表情
+  g.add(mk(T, new T.SphereGeometry(.43, 28, 22), black, [0, 1.62, .06], [0, 0, 0], [1.06, .96, .96]));
+  g.add(mk(T, new T.SphereGeometry(.19, 20, 16), snout, [0, 1.54, .44], [0, 0, 0], [1.14, .88, .96]));
+  g.add(mk(T, new T.SphereGeometry(.07, 16, 12), mat(T, '#111214', { roughness: .15 }), [0, 1.6, .6], [0, 0, 0], [1.2, .85, .8]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.15, 8, 8), black, [s * .34, 1.96, .06]));
-    g.add(mk(T, new T.SphereGeometry(.08, 6, 6), snout, [s * .34, 1.96, .14]));
-    g.add(mk(T, new T.SphereGeometry(.055, 8, 8), '#ffffff', [s * .16, 1.68, .44]));
-    g.add(mk(T, new T.SphereGeometry(.032, 6, 6), '#111111', [s * .16, 1.68, .48]));
+    g.add(mk(T, new T.SphereGeometry(.15, 20, 16), black, [s * .35, 1.96, .04]));
+    g.add(mk(T, new T.SphereGeometry(.085, 16, 12), snout, [s * .35, 1.96, .12]));
+    g.add(mk(T, new T.SphereGeometry(.072, 18, 14), eyeW, [s * .17, 1.68, .42]));
+    g.add(mk(T, new T.SphereGeometry(.046, 16, 12), mat(T, '#111214', { roughness: .1 }), [s * .17, 1.68, .47]));
+    g.add(mk(T, new T.SphereGeometry(.018, 12, 10), eyeW, [s * .155, 1.7, .51]));
+    g.add(mk(T, new T.SphereGeometry(.055, 14, 10), pink, [s * .27, 1.56, .38], [0, 0, 0], [1.1, .65, .45]));
   });
-  // 圓短尾巴
-  g.add(mk(T, new T.SphereGeometry(.13, 6, 6), black, [0, .54, -.48]));
+  g.add(mk(T, tube(T, [[-.08, 1.47, .59], [0, 1.44, .61], [.08, 1.47, .59]], .015, 10, 8, false), cream));
+  // 圓短熊尾
+  g.add(mk(T, new T.SphereGeometry(.14, 16, 12), black, [0, .56, -.48]));
   return g;
 });
 
 // 14. 金魚
 W3D.add('goldfish', '金魚', '動物', T => {
   const g = new T.Group();
-  const orange = '#ff6d1f', fin = '#ffb347', white = '#ffffff', dark = '#1d1d1d';
-  // 水波底座（確保立於 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.7, .78, .12, 14), '#4fc3f7', [0, .06, 0], [0, 0, 0], [1, 1, 1], { roughness: .3 }));
-  g.add(mk(T, new T.CylinderGeometry(.04, .05, .44, 6), '#81d4fa', [0, .32, 0]));
-  // 圓鼓鼓魚身
-  g.add(mk(T, new T.SphereGeometry(.52, 12, 10), orange, [0, .92, .12], [0, 0, 0], [.78, .92, 1.25]));
-  // 白色斑紋
-  g.add(mk(T, new T.SphereGeometry(.38, 10, 8), white, [0, .86, -.05], [0, 0, 0], [.82, .72, .7]));
-  // 大尾鰭（兩片扇形）
+  const orange = mat(T, '#ff6d1f', { roughness: .35 });
+  const fin = mat(T, '#ffb854', { roughness: .42 });
+  const white = mat(T, '#ffffff', { roughness: .28 });
+  const eyeB = mat(T, '#1a1a1d', { roughness: .1 });
+  // 圓滾滾金魚身（無醜圓盤，腹鰭與尾鰭自然立於 y=0）
+  g.add(mk(T, new T.SphereGeometry(.54, 28, 22), orange, [0, .64, .1], [0, 0, 0], [.82, .94, 1.24]));
+  g.add(mk(T, new T.SphereGeometry(.42, 24, 18), white, [0, .56, -.02], [0, 0, 0], [.86, .74, .68]));
+  // 柔美雙片飄逸大尾鰭
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.ConeGeometry(.38, .66, 4), fin, [s * .18, .96, -.74], [90 * D, s * 22 * D, 0], [.25, 1, 1.15]));
-    // 胸鰭
-    g.add(mk(T, new T.ConeGeometry(.2, .38, 4), fin, [s * .42, .72, .22], [110 * D, 0, -s * 42 * D], [.35, 1, .9]));
-    // 大凸眼
-    g.add(mk(T, new T.SphereGeometry(.12, 8, 8), white, [s * .28, 1.04, .54]));
-    g.add(mk(T, new T.SphereGeometry(.065, 8, 8), dark, [s * .32, 1.04, .63]));
+    g.add(mk(T, new T.SphereGeometry(.38, 20, 16), fin, [s * .2, .66, -.78], [16 * D, s * 24 * D, 0], [.22, 1.15, 1.35]));
+    g.add(mk(T, new T.SphereGeometry(.22, 18, 14), fin, [s * .44, .42, .22], [18 * D, 0, -s * 42 * D], [.25, .85, 1.1]));
+    // 腹鰭（接觸 y=0 穩穩站立）
+    g.add(mk(T, new T.SphereGeometry(.16, 16, 12), fin, [s * .16, .12, .04], [0, 0, -s * 18 * D], [.35, .75, 1.1]));
+    // 可愛水泡大眼
+    g.add(mk(T, new T.SphereGeometry(.14, 20, 16), white, [s * .32, .78, .52]));
+    g.add(mk(T, new T.SphereGeometry(.082, 18, 14), eyeB, [s * .36, .78, .62]));
+    g.add(mk(T, new T.SphereGeometry(.03, 12, 10), white, [s * .34, .82, .69]));
+    // 鱗片點綴
+    g.add(mk(T, new T.SphereGeometry(.08, 14, 10), fin, [s * .42, .66, -.12], [0, 0, 0], [.35, 1, 1]));
+    g.add(mk(T, new T.SphereGeometry(.07, 14, 10), fin, [s * .41, .74, .06], [0, 0, 0], [.35, 1, 1]));
   });
-  // 背鰭與嘟嘟嘴
-  g.add(mk(T, new T.ConeGeometry(.22, .42, 4), fin, [0, 1.48, -.02], [-25 * D, 0, 0], [.22, 1, 1.2]));
-  g.add(mk(T, new T.TorusGeometry(.08, .035, 6, 10), '#ff4f1f', [0, .86, .76]));
+  // 波浪背鰭與圓潤嘟嘟嘴
+  g.add(mk(T, new T.SphereGeometry(.26, 20, 16), fin, [0, 1.16, -.02], [-22 * D, 0, 0], [.22, 1.05, 1.45]));
+  g.add(mk(T, new T.TorusGeometry(.085, .042, 12, 20), mat(T, '#ff511f', { roughness: .35 }), [0, .56, .74]));
+  // 兩顆浮動小水泡
+  g.add(mk(T, new T.SphereGeometry(.07, 16, 12), mat(T, '#b8ecff', { roughness: .1, metalness: .15 }), [.14, 1.12, .84]));
+  g.add(mk(T, new T.SphereGeometry(.045, 14, 10), mat(T, '#b8ecff', { roughness: .1, metalness: .15 }), [.22, 1.28, .88]));
   return g;
 });
 
 // 15. 蝴蝶
 W3D.add('butterfly', '蝴蝶', '動物', T => {
   const g = new T.Group();
-  const body = '#382a40', wing1 = '#ff70a6', wing2 = '#ffd166', spot = '#ffffff';
-  // 綠葉與花朵底座（確保立於 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.68, .74, .1, 12), '#66bb6a', [0, .05, 0]));
+  const body = mat(T, '#3d2c4a', { roughness: .55 });
+  const w1 = mat(T, '#ff74a8', { roughness: .42 });
+  const w2 = mat(T, '#ffd15c', { roughness: .42 });
+  const spot = mat(T, '#ffffff', { roughness: .35 });
+  const leaf = mat(T, '#52b757', { roughness: .55 });
+  // 精緻小花枝底座（取代大圓盤，直接以葉片立於 y=0）
+  g.add(mk(T, new T.SphereGeometry(.38, 20, 14), leaf, [-.28, .08, .08], [0, 20 * D, 0], [1.2, .22, .7]));
+  g.add(mk(T, new T.SphereGeometry(.38, 20, 14), leaf, [.28, .08, -.08], [0, -20 * D, 0], [1.2, .22, .7]));
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;
-    g.add(mk(T, new T.SphereGeometry(.2, 8, 6), '#fff176', [Math.cos(a) * .34, .18, Math.sin(a) * .34], [0, 0, 0], [1, .45, 1]));
+    g.add(mk(T, new T.SphereGeometry(.19, 18, 14), mat(T, '#fff275', { roughness: .45 }), [Math.cos(a) * .28, .2, Math.sin(a) * .28], [0, 0, 0], [1, .45, 1]));
   }
-  g.add(mk(T, new T.SphereGeometry(.2, 8, 6), '#ff8f00', [0, .2, 0], [0, 0, 0], [1, .55, 1]));
-  // 蝴蝶身體與頭部
-  g.add(mk(T, new T.CylinderGeometry(.08, .06, .76, 8), body, [0, .52, -.02], [72 * D, 0, 0]));
-  g.add(mk(T, new T.SphereGeometry(.12, 8, 8), body, [0, .68, .38]));
-  // 觸角
+  g.add(mk(T, new T.SphereGeometry(.18, 18, 14), mat(T, '#ff9100', { roughness: .5 }), [0, .24, 0], [0, 0, 0], [1, .6, 1]));
+  // 蝴蝶身體、圓頭、可愛大眼與彎觸角
+  g.add(mk(T, capsule(T, .085, .52, 16), body, [0, .54, -.04], [74 * D, 0, 0]));
+  g.add(mk(T, new T.SphereGeometry(.13, 20, 16), body, [0, .68, .32]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.CylinderGeometry(.016, .016, .34, 5), body, [s * .09, .86, .48], [28 * D, 0, -s * 24 * D]));
-    g.add(mk(T, new T.SphereGeometry(.035, 6, 6), body, [s * .16, 1.0, .56]));
-    // 上翅與下翅
-    g.add(mk(T, new T.CylinderGeometry(.44, .34, .05, 7), wing1, [s * .52, .86, .12], [25 * D, -s * 12 * D, -s * 34 * D], [1.15, 1, .85]));
-    g.add(mk(T, new T.CylinderGeometry(.28, .22, .05, 7), wing2, [s * .38, .66, -.24], [25 * D, -s * 10 * D, -s * 30 * D], [1.05, 1, .9]));
-    // 翅膀亮點
-    g.add(mk(T, new T.SphereGeometry(.09, 6, 6), spot, [s * .62, .94, .18], [0, 0, 0], [1, .4, 1]));
+    g.add(mk(T, new T.SphereGeometry(.045, 14, 12), spot, [s * .07, .72, .42]));
+    g.add(mk(T, new T.SphereGeometry(.025, 12, 10), mat(T, '#1a1420', { roughness: .1 }), [s * .07, .72, .455]));
+    g.add(mk(T, tube(T, [[s * .05, .78, .36], [s * .14, .98, .48], [s * .22, 1.06, .46]], .016, 14, 8, false), body));
+    g.add(mk(T, new T.SphereGeometry(.038, 14, 12), w2, [s * .22, 1.06, .46]));
+    // 圓潤上下彩翼與花紋圓點
+    g.add(mk(T, new T.SphereGeometry(.44, 22, 16), w1, [s * .5, .86, .12], [18 * D, -s * 14 * D, -s * 32 * D], [1.18, .12, .88]));
+    g.add(mk(T, new T.SphereGeometry(.3, 20, 14), w2, [s * .38, .66, -.26], [18 * D, -s * 12 * D, -s * 28 * D], [1.08, .12, .92]));
+    g.add(mk(T, new T.SphereGeometry(.11, 16, 12), spot, [s * .6, .96, .18], [18 * D, -s * 14 * D, -s * 32 * D], [1, .45, 1]));
+    g.add(mk(T, new T.SphereGeometry(.07, 14, 10), mat(T, '#4fc3f7', { roughness: .35 }), [s * .42, .74, -.24], [18 * D, -s * 12 * D, -s * 28 * D], [1, .45, 1]));
   });
   return g;
 });
@@ -489,27 +615,32 @@ W3D.add('butterfly', '蝴蝶', '動物', T => {
 // 16. 瓢蟲
 W3D.add('ladybug', '瓢蟲', '動物', T => {
   const g = new T.Group();
-  const red = '#e53935', black = '#212121', white = '#ffffff';
-  // 底部身體與六隻腳
-  g.add(mk(T, new T.CylinderGeometry(.68, .64, .14, 12), black, [0, .14, 0], [0, 0, 0], [1, 1, 1.15]));
-  [-.36, 0, .36].forEach(z => {
+  const red = mat(T, '#e63935', { roughness: .28 });
+  const black = mat(T, '#23252a', { roughness: .38 });
+  const white = mat(T, '#ffffff', { roughness: .15 });
+  // 圓潤底腹與 6 隻膠囊小腳（貼地 y=0）
+  g.add(mk(T, new T.CylinderGeometry(.64, .58, .14, 26), black, [0, .14, 0], [0, 0, 0], [1, 1, 1.14]));
+  [-.34, 0, .34].forEach(z => {
     [-1, 1].forEach(s => {
-      g.add(mk(T, new T.CylinderGeometry(.035, .03, .36, 6), black, [s * .64, .12, z], [0, 0, -s * 55 * D]));
+      g.add(mk(T, capsule(T, .038, .26, 10), black, [s * .64, .11, z], [0, 0, -s * 58 * D]));
+      g.add(mk(T, new T.SphereGeometry(.045, 12, 10), black, [s * .76, .045, z]));
     });
   });
-  // 紅色圓頂鞘翅與中線
-  g.add(mk(T, new T.SphereGeometry(.72, 14, 10, 0, Math.PI * 2, 0, Math.PI * .52), red, [0, .2, -.04], [0, 0, 0], [1, .86, 1.12]));
-  g.add(mk(T, new T.BoxGeometry(.05, .64, 1.54), black, [0, .48, -.04]));
-  // 黑圓點（6 顆）
-  [[-.34, .68, .28], [.34, .68, .28], [-.44, .56, -.16], [.44, .56, -.16], [-.24, .62, -.52], [.24, .62, -.52]].forEach(([x, y, z]) => {
-    g.add(mk(T, new T.SphereGeometry(.11, 8, 6), black, [x, y, z]));
+  // 光澤紅鞘翅與中縫
+  g.add(mk(T, new T.SphereGeometry(.7, 28, 20, 0, Math.PI * 2, 0, Math.PI * .52), red, [0, .18, -.04], [0, 0, 0], [1, .86, 1.14]));
+  g.add(mk(T, tube(T, [[0, .24, .74], [0, .78, -.04], [0, .24, -.82]], .024, 18, 8, false), black));
+  // 6 顆圓潤黑點
+  [[-.34, .66, .26], [.34, .66, .26], [-.44, .54, -.16], [.44, .54, -.16], [-.25, .6, -.52], [.25, .6, -.52]].forEach(([x, y, z]) => {
+    g.add(mk(T, new T.SphereGeometry(.115, 18, 14), black, [x, y, z]));
   });
-  // 頭部、眼睛與觸角
-  g.add(mk(T, new T.SphereGeometry(.32, 10, 8), black, [0, .34, .78], [0, 0, 0], [1.1, .88, .9]));
+  // 頭部、大眼睛與觸角
+  g.add(mk(T, new T.SphereGeometry(.32, 24, 18), black, [0, .34, .76], [0, 0, 0], [1.1, .9, .92]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.075, 8, 8), white, [s * .16, .42, 1.02]));
-    g.add(mk(T, new T.SphereGeometry(.04, 6, 6), black, [s * .16, .42, 1.08]));
-    g.add(mk(T, new T.CylinderGeometry(.02, .02, .26, 5), black, [s * .14, .58, .98], [35 * D, 0, -s * 24 * D]));
+    g.add(mk(T, new T.SphereGeometry(.095, 18, 14), white, [s * .16, .42, .98]));
+    g.add(mk(T, new T.SphereGeometry(.058, 16, 12), black, [s * .16, .42, 1.045]));
+    g.add(mk(T, new T.SphereGeometry(.022, 12, 10), white, [s * .14, .445, 1.085]));
+    g.add(mk(T, tube(T, [[s * .1, .56, .88], [s * .18, .72, 1.0], [s * .24, .74, 1.06]], .02, 12, 8, false), black));
+    g.add(mk(T, new T.SphereGeometry(.04, 14, 10), red, [s * .24, .74, 1.06]));
   });
   return g;
 });
@@ -517,55 +648,72 @@ W3D.add('ladybug', '瓢蟲', '動物', T => {
 // 17. 貓頭鷹
 W3D.add('owl', '貓頭鷹', '動物', T => {
   const g = new T.Group();
-  const brown = '#8b5e3c', belly = '#e8d5b7', dark = '#4e342e', gold = '#ffb300';
-  // 雙爪
+  const brown = mat(T, '#8c5e3c', { roughness: .78 });
+  const dark = mat(T, '#543828', { roughness: .78 });
+  const belly = mat(T, '#f0dec2', { roughness: .8 });
+  const gold = mat(T, '#ffb81c', { roughness: .35 });
+  const eyeW = mat(T, '#ffffff', { roughness: .15 });
+  const eyeB = mat(T, '#1a1614', { roughness: .1 });
+  // 雙爪（貼地 y=0）
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.BoxGeometry(.22, .08, .28), gold, [s * .22, .04, .06]));
-    g.add(mk(T, new T.CylinderGeometry(.06, .06, .18, 6), gold, [s * .22, .14, 0]));
+    [-.06, 0, .06].forEach(dx => {
+      g.add(mk(T, capsule(T, .032, .16, 10), gold, [s * .22 + dx, .035, .1], [90 * D, 0, 0]));
+    });
+    g.add(mk(T, capsule(T, .055, .12, 12), gold, [s * .22, .12, 0]));
   });
-  // 身體與淺色肚皮
-  g.add(mk(T, new T.CylinderGeometry(.48, .54, .92, 10), brown, [0, .68, 0], [0, 0, 0], [1, 1, .92]));
-  g.add(mk(T, new T.SphereGeometry(.42, 10, 8), belly, [0, .64, .22], [0, 0, 0], [.92, 1, .75]));
-  // 翅膀
+  // 圓潤身體與紋理肚皮
+  g.add(mk(T, new T.SphereGeometry(.54, 28, 22), brown, [0, .68, 0], [0, 0, 0], [.96, 1.1, .92]));
+  g.add(mk(T, new T.SphereGeometry(.42, 24, 18), belly, [0, .62, .2], [0, 0, 0], [.92, 1.02, .74]));
+  // 肚皮羽毛弧點（5 個）
+  [[-.14, .74], [.14, .74], [0, .6], [-.14, .46], [.14, .46]].forEach(([x, y]) => {
+    g.add(mk(T, new T.SphereGeometry(.055, 14, 10), brown, [x, y, .5], [0, 0, 0], [1.4, .55, .35]));
+  });
+  // 翅膀與頭部
+  g.add(mk(T, new T.SphereGeometry(.46, 26, 20), brown, [0, 1.32, .04], [0, 0, 0], [1.08, .92, .96]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.36, 8, 8), dark, [s * .52, .68, -.02], [0, 0, -s * 10 * D], [.45, 1.15, .95]));
+    g.add(mk(T, new T.SphereGeometry(.38, 22, 16), dark, [s * .5, .68, -.02], [0, 0, -s * 12 * D], [.44, 1.15, .94]));
+    g.add(mk(T, new T.ConeGeometry(.15, .34, 16), dark, [s * .34, 1.72, .04], [0, 0, -s * 24 * D], [1, 1, .65]));
+    // 標誌大圓眼盤與金眸
+    g.add(mk(T, new T.CylinderGeometry(.21, .21, .08, 24), belly, [s * .19, 1.36, .42], [90 * D, 0, 0]));
+    g.add(mk(T, new T.CylinderGeometry(.14, .14, .09, 24), gold, [s * .19, 1.36, .44], [90 * D, 0, 0]));
+    g.add(mk(T, new T.SphereGeometry(.085, 18, 14), eyeB, [s * .19, 1.36, .47]));
+    g.add(mk(T, new T.SphereGeometry(.028, 12, 10), eyeW, [s * .16, 1.39, .545]));
   });
-  // 頭與耳羽
-  g.add(mk(T, new T.SphereGeometry(.46, 12, 10), brown, [0, 1.32, .04], [0, 0, 0], [1.05, .9, .95]));
-  [-1, 1].forEach(s => {
-    g.add(mk(T, new T.ConeGeometry(.14, .32, 4), dark, [s * .34, 1.72, .04], [0, 0, -s * 22 * D]));
-    // 標誌性大圓眼盤與金眼
-    g.add(mk(T, new T.CylinderGeometry(.2, .2, .08, 12), belly, [s * .19, 1.36, .42], [90 * D, 0, 0]));
-    g.add(mk(T, new T.CylinderGeometry(.13, .13, .09, 10), gold, [s * .19, 1.36, .44], [90 * D, 0, 0]));
-    g.add(mk(T, new T.SphereGeometry(.075, 8, 8), '#1a1a1a', [s * .19, 1.36, .47]));
-  });
-  // 尖喙
-  g.add(mk(T, new T.ConeGeometry(.09, .22, 4), '#ff8f00', [0, 1.24, .52], [115 * D, 45 * D, 0]));
+  // 圓潤尖喙
+  g.add(mk(T, new T.ConeGeometry(.09, .22, 16), mat(T, '#ff8f00', { roughness: .38 }), [0, 1.24, .52], [110 * D, 0, 0]));
   return g;
 });
 
 // 18. 鯨魚
 W3D.add('whale', '鯨魚', '動物', T => {
   const g = new T.Group();
-  const blue = '#2b7de9', belly = '#e3f2fd', dark = '#16202e';
-  // 水波底座（確保立於 y=0）
-  g.add(mk(T, new T.CylinderGeometry(1.02, 1.1, .14, 14), '#81d4fa', [0, .07, 0], [0, 0, 0], [1, 1, 1.2]));
-  // 圓潤鯨魚身體與白色肚腹
-  g.add(mk(T, new T.SphereGeometry(.72, 12, 10), blue, [0, .78, .22], [0, 0, 0], [.95, .86, 1.32]));
-  g.add(mk(T, new T.SphereGeometry(.62, 12, 8), belly, [0, .48, .28], [0, 0, 0], [.88, .52, 1.22]));
-  // 尾柄與水平尾鰭
-  g.add(mk(T, new T.CylinderGeometry(.16, .42, .82, 8), blue, [0, .72, -.88], [72 * D, 0, 0]));
-  [-1, 1].forEach(s => {
-    g.add(mk(T, new T.ConeGeometry(.32, .58, 4), blue, [s * .32, .92, -1.28], [0, 0, -s * 82 * D], [.3, 1, .9]));
-    // 胸鰭與眼睛
-    g.add(mk(T, new T.BoxGeometry(.48, .09, .28), blue, [s * .76, .56, .28], [0, -s * 20 * D, -s * 20 * D]));
-    g.add(mk(T, new T.SphereGeometry(.07, 8, 8), dark, [s * .58, .78, .76]));
-    g.add(mk(T, new T.SphereGeometry(.025, 6, 6), '#ffffff', [s * .61, .81, .81]));
+  const blue = mat(T, '#2e86de', { roughness: .38 });
+  const belly = mat(T, '#e6f4ff', { roughness: .42 });
+  const water = mat(T, '#9ce2ff', { roughness: .15, metalness: .1 });
+  const eyeW = mat(T, '#ffffff', { roughness: .15 });
+  const eyeB = mat(T, '#15202e', { roughness: .1 });
+  // 圓潤鯨魚身體直接穩立於 y=0（無大圓盤）
+  g.add(mk(T, new T.SphereGeometry(.72, 28, 22), blue, [0, .62, .2], [0, 0, 0], [.96, .86, 1.3]));
+  g.add(mk(T, new T.SphereGeometry(.62, 26, 20), belly, [0, .32, .26], [0, 0, 0], [.9, .5, 1.22]));
+  // 肚腹條紋凹槽感
+  [-.22, -.08, .08, .22].forEach(x => {
+    g.add(mk(T, capsule(T, .025, .62, 10), mat(T, '#cde8fc', { roughness: .45 }), [x, .22, .56], [85 * D, 0, 0]));
   });
-  // 頭頂噴水柱
-  g.add(mk(T, new T.CylinderGeometry(.04, .06, .45, 7), '#b3e5fc', [0, 1.56, .32]));
+  // 流線尾柄與雙片水平尾鰭
+  g.add(mk(T, tube(T, [[0, .58, -.58], [0, .56, -.96], [0, .74, -1.24]], .22, 18, 14, false), blue));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.12, 8, 6), '#e1f5fe', [s * .16, 1.82, .32]));
+    g.add(mk(T, new T.SphereGeometry(.34, 20, 16), blue, [s * .34, .82, -1.32], [18 * D, s * 22 * D, -s * 12 * D], [1.18, .22, .75]));
+    g.add(mk(T, new T.SphereGeometry(.32, 20, 16), blue, [s * .76, .42, .26], [0, -s * 24 * D, -s * 18 * D], [1.1, .24, .65]));
+    // 眼白、瞳孔、高光與粉紅腮紅
+    g.add(mk(T, new T.SphereGeometry(.095, 18, 14), eyeW, [s * .56, .64, .78]));
+    g.add(mk(T, new T.SphereGeometry(.065, 16, 12), eyeB, [s * .59, .64, .83]));
+    g.add(mk(T, new T.SphereGeometry(.024, 12, 10), eyeW, [s * .61, .67, .88]));
+    g.add(mk(T, new T.SphereGeometry(.075, 14, 12), mat(T, '#ff9aa8', { roughness: .5 }), [s * .6, .5, .8], [0, 0, 0], [.6, .7, 1]));
+  });
+  // 可愛弧形噴水柱
+  [-1, 1].forEach(s => {
+    g.add(mk(T, tube(T, [[0, 1.24, .28], [s * .08, 1.56, .28], [s * .3, 1.72, .28], [s * .42, 1.56, .28]], .045, 18, 10, false), water));
+    g.add(mk(T, new T.SphereGeometry(.075, 14, 12), water, [s * .44, 1.48, .28]));
   });
   return g;
 });
@@ -573,53 +721,68 @@ W3D.add('whale', '鯨魚', '動物', T => {
 // 19. 章魚
 W3D.add('octopus', '章魚', '動物', T => {
   const g = new T.Group();
-  const red = '#ef5350', light = '#ffab91', dark = '#211c1c';
-  // 大圓頭與底座身體
-  g.add(mk(T, new T.SphereGeometry(.64, 14, 10), red, [0, .96, 0], [0, 0, 0], [1, 1.06, 1]));
-  g.add(mk(T, new T.CylinderGeometry(.5, .44, .34, 10), red, [0, .38, 0]));
-  // 8 隻彎曲觸手（均貼地於 y=0）
+  const red = mat(T, '#f25757', { roughness: .42 });
+  const light = mat(T, '#ffba9e', { roughness: .48 });
+  const eyeW = mat(T, '#ffffff', { roughness: .15 });
+  const eyeB = mat(T, '#1e191a', { roughness: .1 });
+  // 圓潤大頭與頸部
+  g.add(mk(T, new T.SphereGeometry(.62, 28, 22), red, [0, .94, 0], [0, 0, 0], [1, 1.08, 1]));
+  g.add(mk(T, new T.CylinderGeometry(.46, .42, .3, 24), red, [0, .38, 0]));
+  // 8 隻平滑捲曲觸手與吸盤（貼地 y=0）
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2;
     const dx = Math.cos(a), dz = Math.sin(a);
-    const c = new T.CatmullRomCurve3([
-      new T.Vector3(dx * .36, .34, dz * .36),
-      new T.Vector3(dx * .78, .12, dz * .78),
-      new T.Vector3(dx * 1.08, .22, dz * 1.08)
-    ]);
-    g.add(mk(T, new T.TubeGeometry(c, 8, .11, 7, false), red));
-    g.add(mk(T, new T.SphereGeometry(.07, 6, 6), light, [dx * .76, .06, dz * .76]));
+    g.add(mk(T, tube(T, [
+      [dx * .32, .34, dz * .32],
+      [dx * .68, .12, dz * .68],
+      [dx * .96, .14, dz * .96],
+      [dx * 1.1, .28, dz * 1.1]
+    ], .105, 18, 12, false), red));
+    g.add(mk(T, new T.SphereGeometry(.095, 14, 12), red, [dx * 1.1, .28, dz * 1.1]));
+    g.add(mk(T, new T.SphereGeometry(.055, 12, 10), light, [dx * .68, .05, dz * .68]));
+    g.add(mk(T, new T.SphereGeometry(.045, 12, 10), light, [dx * .92, .06, dz * .92]));
   }
-  // 眼睛與嘟嘟嘴
+  // 大圓眼、腮紅、嘟嘟嘴與頭頂光澤點
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.13, 8, 8), '#ffffff', [s * .24, .88, .54]));
-    g.add(mk(T, new T.SphereGeometry(.07, 8, 8), dark, [s * .24, .88, .64]));
+    g.add(mk(T, new T.SphereGeometry(.14, 20, 16), eyeW, [s * .24, .88, .53]));
+    g.add(mk(T, new T.SphereGeometry(.085, 18, 14), eyeB, [s * .24, .88, .62]));
+    g.add(mk(T, new T.SphereGeometry(.032, 12, 10), eyeW, [s * .21, .92, .69]));
+    g.add(mk(T, new T.SphereGeometry(.08, 14, 12), mat(T, '#ff8a9e', { roughness: .5 }), [s * .38, .72, .48], [0, 0, 0], [1, .65, .45]));
   });
-  g.add(mk(T, new T.TorusGeometry(.09, .04, 6, 10), light, [0, .66, .58]));
+  g.add(mk(T, new T.TorusGeometry(.085, .038, 12, 20), light, [0, .64, .56]));
+  g.add(mk(T, new T.SphereGeometry(.1, 16, 12), light, [.26, 1.38, .28], [0, 0, 0], [1, .55, 1]));
   return g;
 });
 
 // 20. 螃蟹
 W3D.add('crab', '螃蟹', '動物', T => {
   const g = new T.Group();
-  const red = '#f4511e', claw = '#ff7043', dark = '#1f1a18';
-  // 扁圓蟹殼
-  g.add(mk(T, new T.SphereGeometry(.68, 12, 8), red, [0, .44, 0], [0, 0, 0], [1.28, .56, .95]));
-  // 兩支眼柄與大眼
+  const red = mat(T, '#f05426', { roughness: .35 });
+  const claw = mat(T, '#ff7342', { roughness: .35 });
+  const belly = mat(T, '#ffd3b6', { roughness: .5 });
+  const eyeW = mat(T, '#ffffff', { roughness: .15 });
+  const eyeB = mat(T, '#1d1918', { roughness: .1 });
+  // 圓潤亮面蟹殼與底腹
+  g.add(mk(T, new T.SphereGeometry(.66, 28, 20), red, [0, .46, 0], [0, 0, 0], [1.28, .56, .95]));
+  g.add(mk(T, new T.SphereGeometry(.52, 22, 16), belly, [0, .3, 0], [0, 0, 0], [1.18, .4, .86]));
+  // 兩支眼柄、大眼、笑嘴與兩隻立體大螯
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.CylinderGeometry(.045, .045, .28, 6), red, [s * .26, .84, .34]));
-    g.add(mk(T, new T.SphereGeometry(.1, 8, 8), '#ffffff', [s * .26, 1.0, .36]));
-    g.add(mk(T, new T.SphereGeometry(.055, 8, 8), dark, [s * .26, 1.0, .44]));
-    // 兩隻大螯臂與剪刀螯
-    g.add(mk(T, new T.CylinderGeometry(.08, .07, .48, 7), red, [s * .88, .56, .34], [45 * D, 0, -s * 42 * D]));
-    g.add(mk(T, new T.SphereGeometry(.22, 8, 8), claw, [s * 1.06, .74, .6], [0, 0, 0], [1, .8, 1.25]));
-    g.add(mk(T, new T.ConeGeometry(.12, .26, 5), claw, [s * .96, .78, .86], [85 * D, -s * 18 * D, 0]));
-    g.add(mk(T, new T.ConeGeometry(.1, .22, 5), claw, [s * 1.14, .74, .84], [85 * D, s * 18 * D, 0]));
+    g.add(mk(T, capsule(T, .048, .2, 12), red, [s * .26, .82, .32]));
+    g.add(mk(T, new T.SphereGeometry(.115, 20, 16), eyeW, [s * .26, .98, .34]));
+    g.add(mk(T, new T.SphereGeometry(.068, 18, 14), eyeB, [s * .26, .98, .42]));
+    g.add(mk(T, new T.SphereGeometry(.026, 12, 10), eyeW, [s * .24, 1.01, .475]));
+    // 大螯臂與雙夾
+    g.add(mk(T, tube(T, [[s * .68, .48, .22], [s * .96, .62, .42], [s * 1.04, .76, .58]], .085, 14, 10, false), red));
+    g.add(mk(T, new T.SphereGeometry(.23, 20, 16), claw, [s * 1.06, .78, .64], [0, 0, 0], [1, .82, 1.2]));
+    g.add(mk(T, capsule(T, .085, .18, 12), claw, [s * .95, .82, .88], [82 * D, -s * 22 * D, 0]));
+    g.add(mk(T, capsule(T, .072, .16, 12), claw, [s * 1.15, .78, .86], [82 * D, s * 22 * D, 0]));
   });
-  // 六隻步足（左右各三隻，觸地於 y=0）
+  g.add(mk(T, tube(T, [[-.14, .48, .62], [0, .43, .65], [.14, .48, .62]], .02, 10, 8, false), eyeB));
+  // 六隻彎曲關節步足（貼地 y=0）
   [-.26, 0, .26].forEach(z => {
     [-1, 1].forEach(s => {
-      g.add(mk(T, new T.CylinderGeometry(.055, .045, .48, 6), red, [s * .92, .32, z], [0, 0, -s * 60 * D]));
-      g.add(mk(T, new T.CylinderGeometry(.045, .035, .36, 6), red, [s * 1.14, .16, z], [0, 0, s * 12 * D]));
+      g.add(mk(T, tube(T, [[s * .68, .4, z], [s * 1.06, .34, z], [s * 1.16, .04, z]], .052, 14, 10, false), red));
+      g.add(mk(T, new T.SphereGeometry(.052, 12, 10), red, [s * 1.16, .045, z]));
     });
   });
   return g;
@@ -653,28 +816,40 @@ W3D.add('crab', '螃蟹', '動物', T => {
 // 1. 三角龍
 W3D.add('triceratops', '三角龍', '動物', T => {
   const g = new T.Group();
-  const body = '#4caf50', belly = '#c8e6c9', horn = '#fff8e1', dark = '#1b261b';
-  // 身體與尾巴
-  g.add(mk(T, new T.BoxGeometry(.9, .78, 1.48), body, [0, .86, -.08]));
-  g.add(mk(T, new T.BoxGeometry(.64, .26, 1.18), belly, [0, .48, -.06]));
-  g.add(mk(T, new T.ConeGeometry(.34, 1.15, 7), body, [0, .74, -1.26], [-80 * D, 0, 0]));
-  // 四肢
-  [[-.34, .44], [.34, .44], [-.34, -.54], [.34, -.54]].forEach(([x, z]) => {
-    g.add(mk(T, new T.CylinderGeometry(.16, .18, .54, 8), body, [x, .27, z]));
+  const body = mat(T, '#4eb854', { roughness: .52 });
+  const frill = mat(T, '#379440', { roughness: .5 });
+  const belly = mat(T, '#d2f0c7', { roughness: .58 });
+  const horn = mat(T, '#fff8e0', { roughness: .35 });
+  const eyeW = mat(T, '#ffffff', { roughness: .15 });
+  const eyeB = mat(T, '#1a241a', { roughness: .1 });
+  // 圓潤身體與淺色肚腹
+  g.add(mk(T, capsule(T, .48, .76, 20), body, [0, .82, -.08], [90 * D, 0, 0], [.96, 1, .94]));
+  g.add(mk(T, capsule(T, .36, .62, 16), belly, [0, .62, -.06], [90 * D, 0, 0], [.9, 1, .72]));
+  // 粗壯漸細尾巴
+  g.add(mk(T, tube(T, [[0, .78, -.64], [0, .72, -1.08], [0, .76, -1.48]], .22, 18, 12, false), body));
+  g.add(mk(T, new T.ConeGeometry(.2, .42, 18), body, [0, .78, -1.62], [-85 * D, 0, 0]));
+  // 四條圓柱膠囊腿與白趾甲
+  [[-.32, .38], [.32, .38], [-.32, -.48], [.32, -.48]].forEach(([x, z]) => {
+    g.add(mk(T, capsule(T, .155, .3, 16), body, [x, .3, z]));
+    [-.05, .05].forEach(dx => {
+      g.add(mk(T, new T.SphereGeometry(.045, 12, 10), horn, [x + dx, .055, z + .14]));
+    });
   });
-  // 頸盾（扇形頭冠）
-  g.add(mk(T, new T.CylinderGeometry(.68, .58, .12, 9), '#388e3c', [0, 1.28, .66], [76 * D, 0, 0]));
+  // 扇形圓潤頸盾與 7 顆圓鈍飾角
+  g.add(mk(T, new T.CylinderGeometry(.68, .58, .12, 24), frill, [0, 1.24, .62], [72 * D, 0, 0]));
   for (let i = -3; i <= 3; i++) {
     const a = i * 24 * D;
-    g.add(mk(T, new T.ConeGeometry(.09, .2, 4), horn, [Math.sin(a) * .64, 1.28 + Math.cos(a) * .62, .68], [0, 0, -a]));
+    g.add(mk(T, new T.SphereGeometry(.095, 14, 12), horn, [Math.sin(a) * .66, 1.24 + Math.cos(a) * .64, .64]));
   }
-  // 頭、鸚鵡喙與三根角
-  g.add(mk(T, new T.BoxGeometry(.56, .48, .72), body, [0, 1.06, 1.06]));
-  g.add(mk(T, new T.ConeGeometry(.08, .52, 6), horn, [-.22, 1.32, 1.48], [68 * D, 0, 12 * D]));
-  g.add(mk(T, new T.ConeGeometry(.08, .52, 6), horn, [.22, 1.32, 1.48], [68 * D, 0, -12 * D]));
-  g.add(mk(T, new T.ConeGeometry(.07, .28, 6), horn, [0, 1.22, 1.42], [25 * D, 0, 0]));
+  // 圓頭、吻部、三根彎角與眼睛
+  g.add(mk(T, new T.SphereGeometry(.38, 24, 18), body, [0, 1.02, .98], [0, 0, 0], [1, .92, 1.25]));
+  g.add(mk(T, new T.ConeGeometry(.075, .52, 16), horn, [-.22, 1.3, 1.44], [66 * D, 0, 12 * D]));
+  g.add(mk(T, new T.ConeGeometry(.075, .52, 16), horn, [.22, 1.3, 1.44], [66 * D, 0, -12 * D]));
+  g.add(mk(T, new T.ConeGeometry(.068, .28, 16), horn, [0, 1.2, 1.38], [26 * D, 0, 0]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.06, 8, 8), dark, [s * .28, 1.16, 1.18]));
+    g.add(mk(T, new T.SphereGeometry(.075, 18, 14), eyeW, [s * .28, 1.14, 1.12]));
+    g.add(mk(T, new T.SphereGeometry(.05, 16, 12), eyeB, [s * .31, 1.14, 1.16]));
+    g.add(mk(T, new T.SphereGeometry(.02, 10, 8), eyeW, [s * .32, 1.165, 1.19]));
   });
   return g;
 });
@@ -682,30 +857,36 @@ W3D.add('triceratops', '三角龍', '動物', T => {
 // 2. 長頸龍
 W3D.add('brachiosaurus', '長頸龍', '動物', T => {
   const g = new T.Group();
-  const green = '#26a69a', spot = '#00796b', belly = '#b2dfdb', dark = '#1a2422';
-  // 身體與長尾巴
-  g.add(mk(T, new T.SphereGeometry(.68, 12, 10), green, [0, 1.18, -.1], [0, 0, 0], [.92, .88, 1.35]));
-  g.add(mk(T, new T.ConeGeometry(.34, 1.55, 8), green, [0, .92, -1.42], [-72 * D, 0, 0]));
-  // 前高後低四肢
-  [[-.34, .48, .92], [.34, .48, .92], [-.34, -.58, .76], [.34, -.58, .76]].forEach(([x, z, h]) => {
-    g.add(mk(T, new T.CylinderGeometry(.15, .17, h, 8), green, [x, h / 2, z]));
+  const teal = mat(T, '#26b0a2', { roughness: .5 });
+  const spot = mat(T, '#127a70', { roughness: .52 });
+  const belly = mat(T, '#bdf0ea', { roughness: .55 });
+  const claw = mat(T, '#fff8e0', { roughness: .35 });
+  const eyeW = mat(T, '#ffffff', { roughness: .15 });
+  const eyeB = mat(T, '#152422', { roughness: .1 });
+  // 圓潤身體與長彎尾
+  g.add(mk(T, new T.SphereGeometry(.66, 28, 22), teal, [0, 1.12, -.08], [0, 0, 0], [.92, .88, 1.32]));
+  g.add(mk(T, new T.SphereGeometry(.5, 22, 16), belly, [0, .86, -.04], [0, 0, 0], [.88, .6, 1.16]));
+  g.add(mk(T, tube(T, [[0, 1.0, -.76], [0, .74, -1.28], [0, .54, -1.78]], .24, 20, 14, false), teal));
+  g.add(mk(T, new T.ConeGeometry(.2, .48, 18), teal, [0, .48, -1.96], [-72 * D, 0, 0]));
+  // 前高後低四肢膠囊腿與趾甲
+  [[-.34, .42, .62], [.34, .42, .62], [-.34, -.54, .48], [.34, -.54, .48]].forEach(([x, z, len]) => {
+    g.add(mk(T, capsule(T, .155, len, 16), teal, [x, len / 2 + .155, z]));
+    [-.05, .05].forEach(dx => {
+      g.add(mk(T, new T.SphereGeometry(.045, 12, 10), claw, [x + dx, .055, z + .14]));
+    });
   });
-  // 長彎脖子
-  const neck = new T.CatmullRomCurve3([
-    new T.Vector3(0, 1.42, .56),
-    new T.Vector3(0, 2.28, .96),
-    new T.Vector3(0, 3.04, 1.12)
-  ]);
-  g.add(mk(T, new T.TubeGeometry(neck, 12, .22, 8, false), green));
-  // 斑點
-  [[.45, 1.32, .1], [-.45, 1.28, -.2], [.38, 1.42, -.35]].forEach(([x, y, z]) => {
-    g.add(mk(T, new T.SphereGeometry(.14, 6, 6), spot, [x, y, z]));
+  // 優雅長彎脖與背脊斑點
+  g.add(mk(T, tube(T, [[0, 1.38, .48], [0, 2.22, .92], [0, 2.98, 1.08]], .22, 24, 16, false), teal));
+  [[.46, 1.28, .12], [-.46, 1.24, -.2], [.4, 1.36, -.36], [-.38, 1.38, .22], [0, 2.1, .72], [0, 2.52, .84]].forEach(([x, y, z]) => {
+    g.add(mk(T, new T.SphereGeometry(.12, 16, 12), spot, [x, y, z]));
   });
-  // 頭部與頭冠
-  g.add(mk(T, new T.SphereGeometry(.28, 10, 8), green, [0, 3.12, 1.28], [0, 0, 0], [.92, .9, 1.28]));
-  g.add(mk(T, new T.SphereGeometry(.16, 8, 6), belly, [0, 3.26, 1.22]));
+  // 圓頭、高頂頭冠與笑眼
+  g.add(mk(T, new T.SphereGeometry(.28, 24, 18), teal, [0, 3.06, 1.24], [0, 0, 0], [.92, .88, 1.28]));
+  g.add(mk(T, new T.SphereGeometry(.17, 18, 14), belly, [0, 3.22, 1.18]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.05, 8, 8), dark, [s * .2, 3.18, 1.44]));
+    g.add(mk(T, new T.SphereGeometry(.062, 16, 12), eyeW, [s * .2, 3.12, 1.4]));
+    g.add(mk(T, new T.SphereGeometry(.042, 14, 12), eyeB, [s * .22, 3.12, 1.44]));
+    g.add(mk(T, new T.SphereGeometry(.016, 10, 8), eyeW, [s * .23, 3.14, 1.47]));
   });
   return g;
 });
@@ -713,24 +894,39 @@ W3D.add('brachiosaurus', '長頸龍', '動物', T => {
 // 3. 翼龍
 W3D.add('pterosaur', '翼龍', '動物', T => {
   const g = new T.Group();
-  const body = '#ab47bc', wing = '#ce93d8', beak = '#ffb74d', rock = '#78909c';
-  // 岩石棲座（確保立於 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.56, .76, .48, 7), rock, [0, .24, 0]));
-  // 雙爪
+  const body = mat(T, '#9c4dc4', { roughness: .48 });
+  const wing = mat(T, '#d699f2', { roughness: .45 });
+  const beak = mat(T, '#ffb347', { roughness: .38 });
+  const rock = mat(T, '#7a8e99', { roughness: .75 });
+  const eyeW = mat(T, '#ffffff', { roughness: .15 });
+  const eyeB = mat(T, '#1d1624', { roughness: .1 });
+  // 小巧多面體岩石棲點（貼地 y=0）
+  g.add(mk(T, new T.CylinderGeometry(.38, .54, .34, 8), rock, [0, .17, 0], [0, 0, 0], [1, 1, 1], { flatShading: true }));
+  // 雙腿與爪
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.CylinderGeometry(.05, .05, .26, 6), beak, [s * .16, .58, .02]));
+    g.add(mk(T, capsule(T, .055, .2, 12), beak, [s * .16, .46, .02]));
+    g.add(mk(T, new T.SphereGeometry(.065, 14, 10), beak, [s * .16, .36, .08], [0, 0, 0], [1, .6, 1.3]));
   });
-  // 身體與長頭冠、長喙
-  g.add(mk(T, new T.SphereGeometry(.32, 10, 8), body, [0, .96, .04], [25 * D, 0, 0], [.85, 1.2, .9]));
-  g.add(mk(T, new T.SphereGeometry(.22, 10, 8), body, [0, 1.38, .22]));
-  g.add(mk(T, new T.ConeGeometry(.14, .58, 4), body, [0, 1.54, -.12], [-72 * D, 0, 0]));
-  g.add(mk(T, new T.ConeGeometry(.12, .68, 4), beak, [0, 1.32, .68], [95 * D, 45 * D, 0]));
+  // 飽滿胸身與驕傲長冠頭
+  g.add(mk(T, capsule(T, .28, .36, 18), body, [0, .92, .06], [28 * D, 0, 0], [1, 1, .92]));
+  g.add(mk(T, new T.SphereGeometry(.22, 22, 16), mat(T, '#e6ccff', { roughness: .5 }), [0, .9, .24], [0, 0, 0], [.9, 1.05, .6]));
+  g.add(mk(T, new T.SphereGeometry(.24, 24, 18), body, [0, 1.34, .24]));
+  g.add(mk(T, new T.ConeGeometry(.14, .64, 16), body, [0, 1.54, -.14], [-68 * D, 0, 0], [.75, 1, 1]));
+  g.add(mk(T, new T.ConeGeometry(.12, .74, 16), beak, [0, 1.28, .72], [94 * D, 0, 0], [.9, 1, .85]));
+  // 寬大展翅雙翼（清晰翼骨 + 大片弧形翼膜 + 翼爪）
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.048, 8, 8), '#1a1a1a', [s * .15, 1.44, .36]));
-    // 展開大翼膜
-    g.add(mk(T, new T.BoxGeometry(.92, .06, .48), wing, [s * .68, 1.12, -.02], [0, -s * 12 * D, s * 18 * D]));
-    g.add(mk(T, new T.ConeGeometry(.24, .78, 3), wing, [s * 1.42, 1.18, -.06], [0, 0, -s * 88 * D], [1, 1, .2]));
-    g.add(mk(T, new T.CylinderGeometry(.04, .035, 1.0, 6), body, [s * .68, 1.16, .2], [0, 0, -s * 72 * D]));
+    g.add(mk(T, new T.SphereGeometry(.062, 16, 12), eyeW, [s * .16, 1.4, .38]));
+    g.add(mk(T, new T.SphereGeometry(.04, 14, 12), eyeB, [s * .18, 1.4, .42]));
+    g.add(mk(T, new T.SphereGeometry(.016, 10, 8), eyeW, [s * .185, 1.42, .45]));
+    // 翼骨主幹
+    g.add(mk(T, tube(T, [[s * .22, 1.08, .08], [s * .82, 1.36, .12], [s * 1.62, 1.18, -.06]], .055, 16, 10, false), body));
+    // 翼爪
+    g.add(mk(T, new T.ConeGeometry(.045, .16, 12), beak, [s * .84, 1.46, .2], [45 * D, 0, -s * 20 * D]));
+    // 雙段大片立體翼膜（內翼 + 外翼）
+    const sh = new T.Shape();
+    sh.moveTo(0, 0); sh.lineTo(.64, .3); sh.lineTo(1.44, .1); sh.lineTo(.92, -.34); sh.lineTo(.36, -.22); sh.closePath();
+    const wingGeo = new T.ExtrudeGeometry(sh, { depth: .04, bevelEnabled: true, bevelSize: .015, bevelThickness: .015, bevelSegments: 2 });
+    g.add(mk(T, wingGeo, wing, [s * .2, 1.06, .04], [0, s < 0 ? 180 * D : 0, 0]));
   });
   return g;
 });
@@ -738,23 +934,32 @@ W3D.add('pterosaur', '翼龍', '動物', T => {
 // 4. 青蛙
 W3D.add('frog', '青蛙', '動物', T => {
   const g = new T.Group();
-  const green = '#58c443', belly = '#e6f7b5', dark = '#1a2418';
-  // 荷葉底座（確保立於 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.92, .92, .06, 14), '#2e7d32', [0, .03, 0]));
-  // 身體與肚皮
-  g.add(mk(T, new T.SphereGeometry(.56, 12, 10), green, [0, .48, -.04], [18 * D, 0, 0], [1.12, .82, 1.15]));
-  g.add(mk(T, new T.SphereGeometry(.44, 10, 8), belly, [0, .42, .22], [0, 0, 0], [1, .72, .85]));
-  // 後腿與前腳
+  const green = mat(T, '#59c944', { roughness: .42 });
+  const darkG = mat(T, '#399e2d', { roughness: .45 });
+  const belly = mat(T, '#ebfab8', { roughness: .5 });
+  const eyeW = mat(T, '#ffffff', { roughness: .15 });
+  const eyeB = mat(T, '#182216', { roughness: .1 });
+  const blush = mat(T, '#ff8e9e', { roughness: .5 });
+  // 飽滿青蛙身體直接坐於 y=0（移除醜綠盤）
+  g.add(mk(T, new T.SphereGeometry(.58, 28, 22), green, [0, .44, -.04], [18 * D, 0, 0], [1.14, .82, 1.12]));
+  g.add(mk(T, new T.SphereGeometry(.46, 24, 18), belly, [0, .38, .2], [0, 0, 0], [1.02, .72, .84]));
+  // 微笑大嘴與背上斑點
+  g.add(mk(T, tube(T, [[-.32, .48, .54], [0, .38, .64], [.32, .48, .54]], .022, 16, 8, false), darkG));
+  [[0, .82, -.24], [-.22, .74, -.36], [.22, .74, -.36]].forEach(([x, y, z]) => {
+    g.add(mk(T, new T.SphereGeometry(.085, 14, 10), darkG, [x, y, z], [0, 0, 0], [1, .4, 1]));
+  });
+  // 折疊後腿、蹼足、前腳與大凸眼
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.26, 8, 8), green, [s * .52, .32, -.24], [0, 0, 0], [.75, .9, 1.25]));
-    g.add(mk(T, new T.BoxGeometry(.24, .07, .34), green, [s * .56, .095, -.06]));
-    g.add(mk(T, new T.CylinderGeometry(.08, .07, .34, 7), green, [s * .32, .24, .4], [-20 * D, 0, 0]));
-    g.add(mk(T, new T.BoxGeometry(.18, .06, .22), green, [s * .32, .09, .5]));
-    // 頭頂凸出大眼睛
-    g.add(mk(T, new T.SphereGeometry(.18, 10, 8), green, [s * .28, .92, .32]));
-    g.add(mk(T, new T.SphereGeometry(.12, 8, 8), '#ffffff', [s * .28, .94, .44]));
-    g.add(mk(T, new T.SphereGeometry(.065, 8, 8), dark, [s * .28, .94, .52]));
-    g.add(mk(T, new T.SphereGeometry(.07, 6, 6), '#ff8a80', [s * .38, .66, .46], [0, 0, 0], [1, .6, .5]));
+    g.add(mk(T, new T.SphereGeometry(.28, 22, 16), green, [s * .52, .28, -.22], [0, 0, 0], [.76, .92, 1.24]));
+    g.add(mk(T, capsule(T, .08, .26, 12), green, [s * .56, .08, -.02], [90 * D, s * 22 * D, 0], [1.2, 1, .65]));
+    g.add(mk(T, capsule(T, .08, .28, 12), green, [s * .34, .22, .38], [-22 * D, 0, -s * 8 * D]));
+    g.add(mk(T, new T.SphereGeometry(.11, 16, 12), green, [s * .36, .065, .48], [0, 0, 0], [1.15, .58, 1.25]));
+    // 大圓眼
+    g.add(mk(T, new T.SphereGeometry(.2, 22, 18), green, [s * .28, .88, .3]));
+    g.add(mk(T, new T.SphereGeometry(.14, 20, 16), eyeW, [s * .28, .9, .42]));
+    g.add(mk(T, new T.SphereGeometry(.085, 18, 14), eyeB, [s * .28, .9, .5]));
+    g.add(mk(T, new T.SphereGeometry(.032, 12, 10), eyeW, [s * .25, .935, .565]));
+    g.add(mk(T, new T.SphereGeometry(.08, 14, 10), blush, [s * .4, .62, .46], [0, 0, 0], [1.1, .65, .45]));
   });
   return g;
 });
@@ -762,58 +967,75 @@ W3D.add('frog', '青蛙', '動物', T => {
 // 5. 狐狸
 W3D.add('fox', '狐狸', '動物', T => {
   const g = new T.Group();
-  const orange = '#ef6c2f', white = '#fff8ee', dark = '#261e1c';
-  // 身體與白胸
-  g.add(mk(T, new T.BoxGeometry(.7, .58, 1.22), orange, [0, .68, -.05]));
-  g.add(mk(T, new T.SphereGeometry(.32, 10, 8), white, [0, .62, .44], [0, 0, 0], [.9, .95, .75]));
-  // 四條深色細腿
-  [[-.22, .38], [.22, .38], [-.22, -.46], [.22, -.46]].forEach(([x, z]) => {
-    g.add(mk(T, new T.CylinderGeometry(.09, .08, .28, 7), orange, [x, .34, z]));
-    g.add(mk(T, new T.CylinderGeometry(.08, .075, .22, 7), dark, [x, .11, z]));
+  const orange = mat(T, '#f06e2e', { roughness: .75 });
+  const white = mat(T, '#fff9f0', { roughness: .78 });
+  const dark = mat(T, '#2b201c', { roughness: .65 });
+  const eyeW = mat(T, '#ffffff', { roughness: .15 });
+  // 圓潤膠囊身體與蓬鬆白胸
+  g.add(mk(T, capsule(T, .36, .58, 20), orange, [0, .64, -.06], [90 * D, 0, 0], [.95, 1, .94]));
+  g.add(mk(T, new T.SphereGeometry(.32, 22, 16), white, [0, .62, .38], [0, 0, 0], [.94, 1.02, .78]));
+  // 四隻深色膠囊細腿
+  [[-.21, .3], [.21, .3], [-.21, -.4], [.21, -.4]].forEach(([x, z]) => {
+    g.add(mk(T, capsule(T, .085, .2, 14), orange, [x, .38, z]));
+    g.add(mk(T, capsule(T, .078, .18, 14), dark, [x, .16, z]));
   });
-  // 尖臉、白腮、大尖耳與黑鼻
-  g.add(mk(T, new T.ConeGeometry(.44, .68, 6), orange, [0, 1.14, .74], [90 * D, 0, 0], [1.1, 1, .92]));
-  g.add(mk(T, new T.SphereGeometry(.065, 8, 8), dark, [0, 1.12, 1.1]));
+  // 圓潤三角臉、白腮、黑鼻、大尖耳與有神眼
+  g.add(mk(T, new T.SphereGeometry(.4, 26, 20), orange, [0, 1.12, .54], [0, 0, 0], [1.12, .92, 1.02]));
+  g.add(mk(T, new T.SphereGeometry(.2, 20, 16), white, [0, 1.04, .92], [0, 0, 0], [1.05, .8, 1.18]));
+  g.add(mk(T, new T.SphereGeometry(.065, 16, 12), dark, [0, 1.08, 1.14], [0, 0, 0], [1.15, .85, .9]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.ConeGeometry(.16, .38, 4), orange, [s * .24, 1.54, .56], [0, 0, -s * 14 * D]));
-    g.add(mk(T, new T.ConeGeometry(.09, .24, 4), dark, [s * .24, 1.62, .58], [0, 0, -s * 14 * D]));
-    g.add(mk(T, new T.SphereGeometry(.055, 8, 8), dark, [s * .18, 1.2, .86]));
+    g.add(mk(T, new T.SphereGeometry(.2, 18, 14), white, [s * .24, 1.02, .72], [0, 0, 0], [1, .72, .85]));
+    g.add(mk(T, new T.ConeGeometry(.17, .4, 18), orange, [s * .25, 1.52, .52], [4 * D, 0, -s * 16 * D], [1, 1, .65]));
+    g.add(mk(T, new T.ConeGeometry(.095, .24, 14), dark, [s * .25, 1.6, .54], [4 * D, 0, -s * 16 * D], [.95, 1, .5]));
+    g.add(mk(T, new T.SphereGeometry(.075, 18, 14), eyeW, [s * .17, 1.18, .86]));
+    g.add(mk(T, new T.SphereGeometry(.052, 16, 12), dark, [s * .17, 1.18, .91]));
+    g.add(mk(T, new T.SphereGeometry(.02, 10, 8), eyeW, [s * .15, 1.205, .95]));
   });
-  // 蓬鬆白尖大尾巴
-  g.add(mk(T, new T.SphereGeometry(.26, 8, 8), orange, [0, .78, -.92], [25 * D, 0, 0], [.9, .85, 1.8]));
-  g.add(mk(T, new T.ConeGeometry(.22, .44, 7), white, [0, .96, -1.42], [-65 * D, 0, 0]));
+  // 蓬鬆流線大尾巴與白尾尖
+  g.add(mk(T, new T.SphereGeometry(.28, 22, 18), orange, [0, .74, -.92], [22 * D, 0, 0], [.92, .88, 1.78]));
+  g.add(mk(T, new T.ConeGeometry(.24, .46, 20), white, [0, .92, -1.42], [-68 * D, 0, 0]));
   return g;
 });
 
 // 6. 校車
 W3D.add('school_bus', '校車', '交通工具', T => {
   const g = new T.Group();
-  const yellow = '#ffb300', dark = '#263238', win = '#81d4fa', black = '#212121';
-  // 車身與車頭引擎蓋
-  g.add(mk(T, new T.BoxGeometry(1.32, 1.05, 2.32), yellow, [0, .86, -.18]));
-  g.add(mk(T, new T.BoxGeometry(1.18, .58, .72), yellow, [0, .62, 1.32]));
-  g.add(mk(T, new T.BoxGeometry(1.36, .12, 2.34), black, [0, .64, -.18]));
-  // 車頂與警示燈
-  g.add(mk(T, new T.BoxGeometry(1.16, .12, 2.18), '#ffe082', [0, 1.44, -.18]));
+  const yellow = mat(T, '#ffb81c', { roughness: .38 });
+  const roofC = mat(T, '#ffe082', { roughness: .42 });
+  const dark = mat(T, '#263238', { roughness: .5 });
+  const glass = mat(T, '#a8e6ff', { roughness: .1, metalness: .15 });
+  const metal = mat(T, '#cfd8dc', { metalness: .7, roughness: .22 });
+  const tire = mat(T, '#212529', { roughness: .75 });
+  // 圓角主車身與車頭引擎蓋
+  g.add(mk(T, rbox(T, 1.32, 1.04, 2.28, .12, 4), yellow, [0, .86, -.2]));
+  g.add(mk(T, rbox(T, 1.16, .58, .76, .1, 4), yellow, [0, .63, 1.22]));
+  g.add(mk(T, rbox(T, 1.36, .1, 2.26, .03, 3), dark, [0, .62, -.2]));
+  g.add(mk(T, rbox(T, 1.14, .1, 2.08, .04, 3), roofC, [0, 1.4, -.2]));
+  // 前後金屬保險桿與水箱罩
+  g.add(mk(T, rbox(T, 1.34, .14, .14, .04, 3), metal, [0, .36, 1.62]));
+  g.add(mk(T, rbox(T, 1.34, .14, .14, .04, 3), metal, [0, .36, -1.36]));
+  g.add(mk(T, rbox(T, .72, .3, .06, .02, 3), dark, [0, .62, 1.6]));
+  // 前擋風玻璃與外框、警示燈、後照鏡
+  g.add(mk(T, rbox(T, 1.14, .44, .06, .02, 3), dark, [0, 1.12, .94]));
+  g.add(mk(T, rbox(T, 1.06, .36, .07, .02, 3), glass, [0, 1.12, .95]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.08, 8, 8), '#e53935', [s * .42, 1.46, .92], [0, 0, 0], [1, 1, 1], { emissive: '#e53935', emissiveIntensity: .5 }));
+    g.add(mk(T, new T.SphereGeometry(.075, 16, 12), mat(T, '#ef5350', { emissive: '#e53935', emissiveIntensity: .6 }), [s * .42, 1.42, .88]));
+    g.add(mk(T, new T.CylinderGeometry(.09, .09, .06, 20), mat(T, '#fff59d', { emissive: '#ffeb3b', emissiveIntensity: .5 }), [s * .45, .64, 1.6], [90 * D, 0, 0]));
+    g.add(mk(T, new T.CylinderGeometry(.07, .07, .06, 16), mat(T, '#ef5350', { emissive: '#d32f2f', emissiveIntensity: .4 }), [s * .46, .58, -1.34], [90 * D, 0, 0]));
+    g.add(mk(T, rbox(T, .08, .18, .08, .02, 2), dark, [s * .72, 1.06, .92]));
   });
-  // 前擋風玻璃、頭燈、水箱罩
-  g.add(mk(T, new T.BoxGeometry(1.14, .44, .06), win, [0, 1.12, .99]));
-  g.add(mk(T, new T.BoxGeometry(.76, .28, .06), dark, [0, .58, 1.69]));
-  [-1, 1].forEach(s => {
-    g.add(mk(T, new T.CylinderGeometry(.09, .09, .06, 10), '#fff59d', [s * .46, .62, 1.68], [90 * D, 0, 0], [1, 1, 1], { emissive: '#fff176', emissiveIntensity: .4 }));
-  });
-  // 兩側車窗（每邊 4 扇）
-  [-.85, -.3, .25, .75].forEach(z => {
+  // 兩側帶框車窗（每邊 4 扇）
+  [-.88, -.36, .16, .66].forEach(z => {
     [-1, 1].forEach(s => {
-      g.add(mk(T, new T.BoxGeometry(.05, .38, .4), win, [s * .665, 1.06, z]));
+      g.add(mk(T, rbox(T, .05, .42, .42, .02, 2), dark, [s * .66, 1.08, z]));
+      g.add(mk(T, rbox(T, .06, .34, .34, .02, 2), glass, [s * .665, 1.08, z]));
     });
   });
-  // 四個車輪（貼地 y=0）
-  [[-.68, 1.12], [.68, 1.12], [-.68, -.82], [.68, -.82]].forEach(([x, z]) => {
-    g.add(mk(T, new T.CylinderGeometry(.32, .32, .2, 12), black, [x, .32, z], [0, 0, 90 * D]));
-    g.add(mk(T, new T.CylinderGeometry(.16, .16, .22, 8), '#cfd8dc', [x, .32, z], [0, 0, 90 * D]));
+  // 四個車輪（輪胎 + 金屬輪框 + 輪轂蓋，貼地 y=0）
+  [[-.66, 1.08], [.66, 1.08], [-.66, -.82], [.66, -.82]].forEach(([x, z]) => {
+    g.add(mk(T, new T.CylinderGeometry(.32, .32, .2, 24), tire, [x, .32, z], [0, 0, 90 * D]));
+    g.add(mk(T, new T.CylinderGeometry(.17, .17, .22, 20), metal, [x, .32, z], [0, 0, 90 * D]));
+    g.add(mk(T, new T.CylinderGeometry(.07, .07, .24, 16), dark, [x, .32, z], [0, 0, 90 * D]));
   });
   return g;
 });
@@ -821,174 +1043,236 @@ W3D.add('school_bus', '校車', '交通工具', T => {
 // 7. 腳踏車
 W3D.add('bicycle', '腳踏車', '交通工具', T => {
   const g = new T.Group();
-  const frame = '#ef5350', tire = '#263238', metal = '#cfd8dc', seat = '#4e342e';
-  // 前後輪（貼地 y=0，半徑 .48）
+  const frame = mat(T, '#ef5350', { roughness: .32, metalness: .2 });
+  const tire = mat(T, '#263238', { roughness: .78 });
+  const metal = mat(T, '#dce4e8', { metalness: .75, roughness: .22 });
+  const seat = mat(T, '#5c3d2e', { roughness: .6 });
+  const basket = mat(T, '#d9a466', { roughness: .7 });
+  // 前後輪（輪胎 + 金屬圈 + 輻條 + 輪軸，貼地 y=0）
   [.78, -.78].forEach(z => {
-    g.add(mk(T, new T.TorusGeometry(.42, .06, 8, 18), tire, [0, .48, z], [0, 90 * D, 0]));
-    g.add(mk(T, new T.CylinderGeometry(.06, .06, .14, 8), metal, [0, .48, z], [0, 0, 90 * D]));
-    for (let i = 0; i < 4; i++) {
-      g.add(mk(T, new T.CylinderGeometry(.012, .012, .76, 5), metal, [0, .48, z], [i * 45 * D, 0, 0]));
+    g.add(mk(T, new T.TorusGeometry(.42, .06, 14, 28), tire, [0, .48, z], [0, 90 * D, 0]));
+    g.add(mk(T, new T.TorusGeometry(.37, .02, 10, 24), metal, [0, .48, z], [0, 90 * D, 0]));
+    g.add(mk(T, new T.CylinderGeometry(.065, .065, .14, 18), metal, [0, .48, z], [0, 0, 90 * D]));
+    for (let i = 0; i < 6; i++) {
+      g.add(mk(T, new T.CylinderGeometry(.01, .01, .72, 8), metal, [0, .48, z], [i * 30 * D, 0, 0]));
     }
   });
-  // 車架管材
-  g.add(mk(T, new T.CylinderGeometry(.035, .035, .9, 7), frame, [0, .78, .04], [78 * D, 0, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.035, .035, .86, 7), frame, [0, .62, -.24], [-18 * D, 0, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.035, .035, .86, 7), frame, [0, .58, .18], [46 * D, 0, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.032, .032, .8, 7), frame, [0, .48, -.42], [90 * D, 0, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.038, .038, .88, 7), frame, [0, .86, .66], [-18 * D, 0, 0]));
-  // 車把手與菜籃
-  g.add(mk(T, new T.CylinderGeometry(.03, .03, .68, 7), metal, [0, 1.28, .54], [0, 0, 90 * D]));
+  // 圓管車架
+  g.add(mk(T, capsule(T, .034, .82, 12), frame, [0, .8, .04], [78 * D, 0, 0]));
+  g.add(mk(T, capsule(T, .034, .78, 12), frame, [0, .64, -.24], [-18 * D, 0, 0]));
+  g.add(mk(T, capsule(T, .034, .78, 12), frame, [0, .6, .18], [46 * D, 0, 0]));
+  g.add(mk(T, capsule(T, .03, .72, 12), frame, [0, .48, -.42], [90 * D, 0, 0]));
+  g.add(mk(T, capsule(T, .036, .82, 12), frame, [0, .86, .66], [-18 * D, 0, 0]));
+  // 車把、握把、鈴鐺與前車頭燈
+  g.add(mk(T, tube(T, [[-.34, 1.26, .48], [-.18, 1.3, .54], [.18, 1.3, .54], [.34, 1.26, .48]], .028, 18, 10, false), metal));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.CylinderGeometry(.042, .042, .16, 7), seat, [s * .28, 1.28, .54], [0, 0, 90 * D]));
+    g.add(mk(T, capsule(T, .042, .12, 12), seat, [s * .32, 1.26, .48], [0, s * 15 * D, 90 * D]));
   });
-  g.add(mk(T, new T.BoxGeometry(.4, .28, .3), '#d7a86e', [0, 1.06, .84]));
-  // 座墊與踏板
-  g.add(mk(T, new T.BoxGeometry(.22, .1, .34), seat, [0, 1.08, -.38]));
-  g.add(mk(T, new T.CylinderGeometry(.1, .1, .06, 10), metal, [0, .46, -.12], [0, 0, 90 * D]));
+  g.add(mk(T, new T.SphereGeometry(.055, 16, 12), mat(T, '#ffca28', { metalness: .6, roughness: .25 }), [.16, 1.36, .54]));
+  // 編織菜籃、座墊、齒輪盤與踏板
+  g.add(mk(T, rbox(T, .42, .28, .3, .05, 3), basket, [0, 1.06, .84]));
+  g.add(mk(T, rbox(T, .22, .1, .36, .04, 3), seat, [0, 1.1, -.38]));
+  g.add(mk(T, new T.CylinderGeometry(.12, .12, .05, 20), metal, [0, .46, -.12], [0, 0, 90 * D]));
+  g.add(mk(T, rbox(T, .12, .04, .09, .01, 2), tire, [.18, .36, -.12]));
+  g.add(mk(T, rbox(T, .12, .04, .09, .01, 2), tire, [-.18, .56, -.12]));
   return g;
 });
 
 // 8. 飛機
 W3D.add('airplane', '飛機', '交通工具', T => {
   const g = new T.Group();
-  const white = '#f5f7fa', blue = '#1e88e5', red = '#e53935', win = '#263238';
-  // 起落架三輪（貼地 y=0）
-  [[0, .96], [-.44, -.12], [.44, -.12]].forEach(([x, z]) => {
-    g.add(mk(T, new T.CylinderGeometry(.035, .035, .34, 6), '#90a4ae', [x, .28, z]));
-    g.add(mk(T, new T.CylinderGeometry(.12, .12, .09, 10), '#212121', [x, .12, z], [0, 0, 90 * D]));
+  const white = mat(T, '#f7f9fc', { roughness: .32 });
+  const blue = mat(T, '#1e88e5', { roughness: .35 });
+  const red = mat(T, '#e53935', { roughness: .35 });
+  const glass = mat(T, '#2c3e50', { roughness: .1, metalness: .35 });
+  const metal = mat(T, '#cfd8dc', { metalness: .72, roughness: .22 });
+  const tire = mat(T, '#212529', { roughness: .75 });
+  // 三組起落架（貼地 y=0）
+  [[0, .92], [-.44, -.1], [.44, -.1]].forEach(([x, z]) => {
+    g.add(mk(T, capsule(T, .032, .28, 10), metal, [x, .26, z]));
+    g.add(mk(T, new T.CylinderGeometry(.12, .12, .09, 20), tire, [x, .12, z], [0, 0, 90 * D]));
+    g.add(mk(T, new T.CylinderGeometry(.06, .06, .1, 16), metal, [x, .12, z], [0, 0, 90 * D]));
   });
-  // 機身與機鼻
-  g.add(mk(T, new T.CylinderGeometry(.34, .34, 2.0, 12), white, [0, .74, .04], [90 * D, 0, 0]));
-  g.add(mk(T, new T.SphereGeometry(.34, 12, 10), white, [0, .74, 1.04], [0, 0, 0], [1, 1, 1.35]));
-  g.add(mk(T, new T.ConeGeometry(.34, .88, 12), white, [0, .74, -1.4], [-90 * D, 0, 0]));
-  // 駕駛艙與藍彩帶
-  g.add(mk(T, new T.BoxGeometry(.42, .18, .28), win, [0, .86, 1.18], [22 * D, 0, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.35, .35, 1.86, 12), blue, [0, .72, .02], [90 * D, 0, 0], [1, 1, .28]));
-  // 主翼與雙引擎
-  g.add(mk(T, new T.BoxGeometry(2.86, .08, .58), white, [0, .68, .08]));
+  // 流線膠囊機身與機尾錐
+  g.add(mk(T, capsule(T, .36, 1.68, 22), white, [0, .74, .12], [90 * D, 0, 0]));
+  g.add(mk(T, new T.ConeGeometry(.34, .88, 24), white, [0, .74, -1.24], [-90 * D, 0, 0]));
+  g.add(mk(T, rbox(T, .74, .1, 1.9, .04, 3), blue, [0, .72, .06]));
+  // 駕駛艙擋風玻璃與 10 扇乘客圓窗
+  g.add(mk(T, rbox(T, .44, .18, .26, .06, 3), glass, [0, .86, 1.06], [22 * D, 0, 0]));
+  [-.52, -.24, .04, .32, .6].forEach(z => {
+    [-1, 1].forEach(s => {
+      g.add(mk(T, new T.CylinderGeometry(.062, .062, .06, 16), glass, [s * .355, .8, z], [0, 0, 90 * D]));
+    });
+  });
+  // 圓角主翼、翼尖小翼與雙噴射引擎
+  g.add(mk(T, rbox(T, 2.86, .09, .62, .04, 3), white, [0, .68, .08]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.BoxGeometry(.08, .28, .22), red, [s * 1.44, .8, .02], [0, 0, -s * 18 * D]));
-    g.add(mk(T, new T.CylinderGeometry(.14, .12, .44, 10), blue, [s * .76, .54, .18], [90 * D, 0, 0]));
+    g.add(mk(T, rbox(T, .08, .3, .28, .03, 3), red, [s * 1.44, .8, .04], [0, 0, -s * 20 * D]));
+    g.add(mk(T, new T.CylinderGeometry(.15, .13, .46, 20), blue, [s * .76, .52, .18], [90 * D, 0, 0]));
+    g.add(mk(T, new T.TorusGeometry(.14, .022, 10, 20), metal, [s * .76, .52, .41]));
   });
   // 垂直尾翼與水平尾翼
-  g.add(mk(T, new T.BoxGeometry(.08, .72, .48), red, [0, 1.18, -1.34], [-18 * D, 0, 0]));
-  g.add(mk(T, new T.BoxGeometry(1.06, .06, .34), white, [0, .82, -1.36]));
+  g.add(mk(T, rbox(T, .09, .74, .48, .04, 3), red, [0, 1.18, -1.24], [-20 * D, 0, 0]));
+  g.add(mk(T, rbox(T, 1.12, .07, .36, .03, 3), white, [0, .82, -1.28]));
   return g;
 });
 
 // 9. 直升機
 W3D.add('helicopter', '直升機', '交通工具', T => {
   const g = new T.Group();
-  const body = '#ef5350', accent = '#ffd54f', glass = '#81d4fa', dark = '#263238';
-  // 起落撬（貼地 y=0）
+  const red = mat(T, '#ef5350', { roughness: .35 });
+  const yellow = mat(T, '#ffca28', { roughness: .38 });
+  const glass = mat(T, '#9ee4ff', { roughness: .08, metalness: .2 });
+  const dark = mat(T, '#263238', { roughness: .48 });
+  const metal = mat(T, '#cfd8dc', { metalness: .7, roughness: .22 });
+  // 彎頭起落撬（貼地 y=0）
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.CylinderGeometry(.045, .045, 1.62, 8), dark, [s * .48, .045, .14], [90 * D, 0, 0]));
-    g.add(mk(T, new T.CylinderGeometry(.035, .035, .44, 6), dark, [s * .44, .24, .46], [0, 0, s * 18 * D]));
-    g.add(mk(T, new T.CylinderGeometry(.035, .035, .44, 6), dark, [s * .44, .24, -.22], [0, 0, s * 18 * D]));
+    g.add(mk(T, tube(T, [[s * .48, .048, -.68], [s * .48, .048, .86], [s * .48, .18, 1.04]], .048, 18, 10, false), dark));
+    g.add(mk(T, capsule(T, .035, .36, 10), metal, [s * .44, .24, .44], [0, 0, s * 18 * D]));
+    g.add(mk(T, capsule(T, .035, .36, 10), metal, [s * .44, .24, -.22], [0, 0, s * 18 * D]));
   });
-  // 機艙與透明擋風罩
-  g.add(mk(T, new T.SphereGeometry(.62, 12, 10), body, [0, .84, .16], [0, 0, 0], [.92, .88, 1.38]));
-  g.add(mk(T, new T.SphereGeometry(.52, 10, 8), glass, [0, .92, .56], [0, 0, 0], [.94, .82, .95]));
-  g.add(mk(T, new T.BoxGeometry(1.16, .14, .88), accent, [0, .74, .08]));
-  // 尾桁與尾翼
-  g.add(mk(T, new T.CylinderGeometry(.1, .2, 1.48, 8), body, [0, .92, -1.16], [90 * D, 0, 0]));
-  g.add(mk(T, new T.BoxGeometry(.08, .54, .28), accent, [0, 1.08, -1.82], [-18 * D, 0, 0]));
-  g.add(mk(T, new T.BoxGeometry(.05, .52, .08), dark, [.1, 1.12, -1.84]));
-  // 主旋翼軸與四片大槳葉
-  g.add(mk(T, new T.CylinderGeometry(.08, .1, .34, 8), dark, [0, 1.52, .12]));
-  g.add(mk(T, new T.BoxGeometry(2.76, .04, .14), dark, [0, 1.7, .12]));
-  g.add(mk(T, new T.BoxGeometry(.14, .04, 2.76), dark, [0, 1.7, .12]));
+  // 圓潤水滴機艙、透明駕駛罩與彩帶
+  g.add(mk(T, new T.SphereGeometry(.62, 28, 22), red, [0, .84, .14], [0, 0, 0], [.92, .88, 1.38]));
+  g.add(mk(T, new T.SphereGeometry(.53, 24, 18), glass, [0, .92, .52], [0, 0, 0], [.94, .82, .94]));
+  g.add(mk(T, rbox(T, 1.16, .14, .92, .05, 3), yellow, [0, .72, .08]));
+  [-1, 1].forEach(s => {
+    g.add(mk(T, rbox(T, .05, .34, .34, .02, 2), glass, [s * .56, .92, -.02]));
+    g.add(mk(T, new T.SphereGeometry(.065, 14, 12), mat(T, '#fff59d', { emissive: '#ffeb3b', emissiveIntensity: .6 }), [s * .28, .66, .92]));
+  });
+  // 流線尾桁、垂直尾翼與尾旋翼
+  g.add(mk(T, new T.CylinderGeometry(.1, .2, 1.48, 20), red, [0, .92, -1.16], [90 * D, 0, 0]));
+  g.add(mk(T, rbox(T, .09, .58, .3, .04, 3), yellow, [0, 1.1, -1.82], [-18 * D, 0, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.06, .06, .16, 16), metal, [.08, 1.12, -1.84], [0, 0, 90 * D]));
+  g.add(mk(T, rbox(T, .04, .54, .08, .02, 2), dark, [.14, 1.12, -1.84]));
+  g.add(mk(T, rbox(T, .04, .08, .54, .02, 2), dark, [.14, 1.12, -1.84]));
+  // 旋翼主軸與四片大槳葉
+  g.add(mk(T, new T.CylinderGeometry(.1, .14, .34, 20), dark, [0, 1.52, .12]));
+  g.add(mk(T, new T.SphereGeometry(.12, 18, 14), yellow, [0, 1.72, .12]));
+  g.add(mk(T, rbox(T, 2.8, .04, .14, .02, 2), dark, [0, 1.7, .12]));
+  g.add(mk(T, rbox(T, .14, .04, 2.8, .02, 2), dark, [0, 1.7, .12]));
   return g;
 });
 
 // 10. 帆船
 W3D.add('sailboat', '帆船', '交通工具', T => {
   const g = new T.Group();
-  const hull = '#ffffff', stripe = '#1976d2', wood = '#a1683a', sail = '#fffde7';
-  // 水波底座（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(1.18, 1.24, .1, 14), '#4fc3f7', [0, .05, 0], [0, 0, 0], [.9, 1, 1.35]));
-  // 船身與船首尖端
-  g.add(mk(T, new T.BoxGeometry(.96, .42, 1.64), hull, [0, .32, -.1]));
-  g.add(mk(T, new T.ConeGeometry(.68, .86, 4), hull, [0, .32, 1.14], [90 * D, 45 * D, 0], [1, 1, .62]));
-  g.add(mk(T, new T.BoxGeometry(1.0, .1, 1.66), stripe, [0, .38, -.1]));
-  g.add(mk(T, new T.BoxGeometry(.88, .08, 1.56), wood, [0, .54, -.1]));
-  // 小船艙
-  g.add(mk(T, new T.BoxGeometry(.58, .3, .66), hull, [0, .7, -.42]));
-  [-1, 1].forEach(s => {
-    g.add(mk(T, new T.CylinderGeometry(.08, .08, .05, 10), '#81d4fa', [s * .3, .72, -.42], [0, 0, 90 * D]));
+  const hull = mat(T, '#ffffff', { roughness: .35 });
+  const blue = mat(T, '#1e88e5', { roughness: .38 });
+  const wood = mat(T, '#b57845', { roughness: .6 });
+  const sail = mat(T, '#fffdf2', { roughness: .75 });
+  const coral = mat(T, '#ff7043', { roughness: .7 });
+  const metal = mat(T, '#cfd8dc', { metalness: .7, roughness: .22 });
+  // 圓潤流線船身直接平穩立於 y=0（移除大藍盤）
+  const sh = new T.Shape();
+  sh.moveTo(0, 1.24); sh.quadraticCurveTo(.58, .56, .52, -.92);
+  sh.lineTo(-.52, -.92); sh.quadraticCurveTo(-.58, .56, 0, 1.24);
+  const hullGeo = new T.ExtrudeGeometry(sh, { depth: .44, bevelEnabled: true, bevelSize: .06, bevelThickness: .06, bevelSegments: 3 });
+  g.add(mk(T, hullGeo, hull, [0, .5, 0], [90 * D, 0, 0]));
+  g.add(mk(T, new T.ExtrudeGeometry(sh, { depth: .1, bevelEnabled: true, bevelSize: .03, bevelThickness: .03, bevelSegments: 2 }), blue, [0, .38, 0], [90 * D, 0, 0], [1.03, 1.02, 1]));
+  g.add(mk(T, new T.ExtrudeGeometry(sh, { depth: .06, bevelEnabled: false }), wood, [0, .55, 0], [90 * D, 0, 0], [.92, .94, 1]));
+  // 圓角船艙、舷窗與船尾舵輪
+  g.add(mk(T, rbox(T, .6, .34, .74, .08, 3), hull, [0, .72, -.34]));
+  g.add(mk(T, rbox(T, .54, .06, .68, .02, 2), blue, [0, .9, -.34]));
+  [-.48, -.18].forEach(z => {
+    [-1, 1].forEach(s => {
+      g.add(mk(T, new T.CylinderGeometry(.085, .085, .06, 18), metal, [s * .3, .74, z], [0, 0, 90 * D]));
+      g.add(mk(T, new T.CylinderGeometry(.06, .06, .07, 16), mat(T, '#9ee4ff', { roughness: .1 }), [s * .305, .74, z], [0, 0, 90 * D]));
+    });
   });
-  // 桅杆與橫桿
-  g.add(mk(T, new T.CylinderGeometry(.045, .055, 2.1, 8), wood, [0, 1.58, .12]));
-  g.add(mk(T, new T.CylinderGeometry(.03, .03, 1.15, 6), wood, [0, .92, -.46], [90 * D, 0, 0]));
-  // 主帆與前三角帆（ExtrudeGeometry）
+  // 桅杆、橫桁與金屬護欄
+  g.add(mk(T, capsule(T, .042, 2.02, 14), wood, [0, 1.56, .16]));
+  g.add(mk(T, capsule(T, .028, 1.08, 12), wood, [0, .96, -.4], [90 * D, 0, 0]));
+  // 微鼓飽滿主帆與珊瑚紅前帆
   const s1 = new T.Shape();
-  s1.moveTo(0, 0); s1.lineTo(1.08, 0); s1.lineTo(0, 1.56); s1.closePath();
-  g.add(mk(T, new T.ExtrudeGeometry(s1, { depth: .04, bevelEnabled: false }), sail, [-.02, .96, .08], [0, 90 * D, 0]));
+  s1.moveTo(0, 0); s1.quadraticCurveTo(.58, .08, 1.06, 0); s1.quadraticCurveTo(.45, .86, 0, 1.54); s1.closePath();
+  g.add(mk(T, new T.ExtrudeGeometry(s1, { depth: .04, bevelEnabled: true, bevelSize: .01, bevelThickness: .01, bevelSegments: 2 }), sail, [-.02, .98, .12], [0, 90 * D, 0]));
   const s2 = new T.Shape();
-  s2.moveTo(0, 0); s2.lineTo(.82, 0); s2.lineTo(0, 1.32); s2.closePath();
-  g.add(mk(T, new T.ExtrudeGeometry(s2, { depth: .04, bevelEnabled: false }), '#ff7043', [-.02, .92, .98], [0, -90 * D, 0]));
-  // 頂端三角小旗
-  g.add(mk(T, new T.ConeGeometry(.09, .32, 3), '#e53935', [0, 2.58, -.06], [-90 * D, 0, 0]));
+  s2.moveTo(0, 0); s2.lineTo(.84, 0); s2.quadraticCurveTo(.32, .68, 0, 1.3); s2.closePath();
+  g.add(mk(T, new T.ExtrudeGeometry(s2, { depth: .04, bevelEnabled: true, bevelSize: .01, bevelThickness: .01, bevelSegments: 2 }), coral, [-.02, .92, 1.02], [0, -90 * D, 0]));
+  // 救生圈與頂旗
+  g.add(mk(T, new T.TorusGeometry(.11, .038, 10, 18), mat(T, '#ef5350', { roughness: .45 }), [.34, .74, -.52], [0, 90 * D, 0]));
+  g.add(mk(T, new T.ConeGeometry(.09, .3, 12), mat(T, '#e53935', { roughness: .5 }), [0, 2.56, -.02], [-90 * D, 0, 0]));
   return g;
 });
 
 // 11. 潛水艇
 W3D.add('submarine', '潛水艇', '交通工具', T => {
   const g = new T.Group();
-  const yellow = '#ffca28', orange = '#f57c00', glass = '#80deea', metal = '#455a64';
-  // 海底展示底座（立於 y=0）
-  g.add(mk(T, new T.BoxGeometry(.9, .1, 1.2), metal, [0, .05, 0]));
-  g.add(mk(T, new T.BoxGeometry(.54, .24, .12), metal, [0, .2, .36]));
-  g.add(mk(T, new T.BoxGeometry(.54, .24, .12), metal, [0, .2, -.36]));
-  // 圓筒艇身與前後球帽
-  g.add(mk(T, new T.CylinderGeometry(.48, .48, 1.52, 14), yellow, [0, .74, 0], [90 * D, 0, 0]));
-  g.add(mk(T, new T.SphereGeometry(.48, 12, 10), yellow, [0, .74, .76]));
-  g.add(mk(T, new T.ConeGeometry(.48, .64, 12), yellow, [0, .74, -1.08], [-90 * D, 0, 0]));
-  // 圓形觀景窗與兩側舷窗
-  g.add(mk(T, new T.SphereGeometry(.3, 10, 8), glass, [0, .76, 1.04]));
-  [-.36, 0, .36].forEach(z => {
+  const yellow = mat(T, '#ffca28', { roughness: .35 });
+  const orange = mat(T, '#f57c00', { roughness: .38 });
+  const glass = mat(T, '#9eeeff', { roughness: .08, metalness: .2 });
+  const metal = mat(T, '#546e7a', { metalness: .68, roughness: .28 });
+  // 小巧雙托架（貼地 y=0）
+  [-.36, .36].forEach(z => {
+    g.add(mk(T, rbox(T, .54, .18, .12, .03, 2), metal, [0, .09, z]));
+  });
+  // 流線膠囊艇身與尾錐
+  g.add(mk(T, capsule(T, .48, 1.24, 24), yellow, [0, .64, .1], [90 * D, 0, 0]));
+  g.add(mk(T, new T.ConeGeometry(.46, .74, 24), yellow, [0, .64, -.98], [-90 * D, 0, 0]));
+  g.add(mk(T, new T.TorusGeometry(.485, .035, 12, 28), orange, [0, .64, .42]));
+  g.add(mk(T, new T.TorusGeometry(.485, .035, 12, 28), orange, [0, .64, -.26]));
+  // 前方大觀景圓窗與 6 扇金屬框舷窗
+  g.add(mk(T, new T.SphereGeometry(.32, 24, 18), glass, [0, .66, .98]));
+  g.add(mk(T, new T.TorusGeometry(.31, .04, 12, 24), orange, [0, .66, 1.02]));
+  [-.26, .08, .42].forEach(z => {
     [-1, 1].forEach(s => {
-      g.add(mk(T, new T.CylinderGeometry(.12, .12, .08, 10), orange, [s * .46, .78, z], [0, 0, 90 * D]));
-      g.add(mk(T, new T.CylinderGeometry(.08, .08, .1, 10), glass, [s * .47, .78, z], [0, 0, 90 * D]));
+      g.add(mk(T, new T.CylinderGeometry(.125, .125, .07, 20), metal, [s * .46, .68, z], [0, 0, 90 * D]));
+      g.add(mk(T, new T.CylinderGeometry(.088, .088, .09, 18), glass, [s * .47, .68, z], [0, 0, 90 * D]));
     });
   });
-  // 指揮塔與潛望鏡
-  g.add(mk(T, new T.CylinderGeometry(.24, .28, .46, 10), orange, [0, 1.36, .12]));
-  g.add(mk(T, new T.CylinderGeometry(.045, .045, .44, 8), metal, [0, 1.78, .12]));
-  g.add(mk(T, new T.CylinderGeometry(.05, .05, .24, 8), metal, [0, 1.98, .22], [90 * D, 0, 0]));
-  // 尾翼與螺旋槳
-  g.add(mk(T, new T.BoxGeometry(.86, .08, .26), orange, [0, .74, -1.16]));
-  g.add(mk(T, new T.BoxGeometry(.08, .76, .26), orange, [0, .74, -1.16]));
-  g.add(mk(T, new T.BoxGeometry(.52, .1, .06), metal, [0, .74, -1.44]));
-  g.add(mk(T, new T.BoxGeometry(.1, .52, .06), metal, [0, .74, -1.44]));
+  // 圓潤指揮塔、潛望鏡與頭燈
+  g.add(mk(T, capsule(T, .24, .32, 18), orange, [0, 1.22, .12]));
+  g.add(mk(T, tube(T, [[0, 1.46, .12], [0, 1.84, .12], [0, 1.88, .3]], .048, 16, 10, false), metal));
+  g.add(mk(T, new T.CylinderGeometry(.065, .065, .08, 16), glass, [0, 1.88, .32], [90 * D, 0, 0]));
+  // 尾翼與四葉金屬螺旋槳
+  g.add(mk(T, rbox(T, .9, .08, .28, .03, 2), orange, [0, .64, -1.08]));
+  g.add(mk(T, rbox(T, .08, .8, .28, .03, 2), orange, [0, .64, -1.08]));
+  g.add(mk(T, new T.SphereGeometry(.1, 16, 12), metal, [0, .64, -1.36]));
+  for (let i = 0; i < 4; i++) {
+    g.add(mk(T, rbox(T, .26, .1, .04, .02, 2), mat(T, '#ffd54f', { metalness: .7, roughness: .25 }), [Math.cos(i * 90 * D) * .18, .64 + Math.sin(i * 90 * D) * .18, -1.38], [0, 0, i * 90 * D]));
+  }
   return g;
 });
 
 // 12. 火車頭
 W3D.add('locomotive', '火車頭', '交通工具', T => {
   const g = new T.Group();
-  const red = '#d32f2f', black = '#263238', gold = '#ffd54f', win = '#b3e5fc';
-  // 底盤與排障器
-  g.add(mk(T, new T.BoxGeometry(1.12, .22, 2.38), red, [0, .42, 0]));
-  g.add(mk(T, new T.ConeGeometry(.56, .46, 4), black, [0, .28, 1.34], [90 * D, 45 * D, 0], [1, 1, .55]));
-  // 鍋爐圓筒與前端頭燈
-  g.add(mk(T, new T.CylinderGeometry(.44, .44, 1.48, 12), black, [0, .94, .34], [90 * D, 0, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.16, .16, .12, 10), gold, [0, 1.08, 1.12], [90 * D, 0, 0], [1, 1, 1], { emissive: '#ffca28', emissiveIntensity: .5 }));
-  // 煙囪與蒸氣圓頂
-  g.add(mk(T, new T.CylinderGeometry(.18, .12, .56, 10), black, [0, 1.56, .78]));
-  g.add(mk(T, new T.CylinderGeometry(.22, .18, .12, 10), gold, [0, 1.84, .78]));
-  g.add(mk(T, new T.SphereGeometry(.2, 10, 8), gold, [0, 1.42, .22]));
-  // 駕駛室與屋頂
-  g.add(mk(T, new T.BoxGeometry(1.16, 1.06, .88), red, [0, 1.04, -.74]));
-  g.add(mk(T, new T.BoxGeometry(1.28, .12, 1.02), black, [0, 1.62, -.74]));
+  const red = mat(T, '#d93636', { roughness: .38 });
+  const black = mat(T, '#263238', { roughness: .45 });
+  const gold = mat(T, '#ffd24d', { metalness: .72, roughness: .22 });
+  const glass = mat(T, '#a8e6ff', { roughness: .1, metalness: .15 });
+  const metal = mat(T, '#cfd8dc', { metalness: .7, roughness: .24 });
+  // 圓角底盤與排障器
+  g.add(mk(T, rbox(T, 1.14, .22, 2.38, .05, 3), red, [0, .42, 0]));
+  g.add(mk(T, new T.ConeGeometry(.54, .48, 4), black, [0, .26, 1.34], [90 * D, 45 * D, 0], [1, 1, .55]));
+  // 圓潤鍋爐、金色環飾與亮眼大頭燈
+  g.add(mk(T, new T.CylinderGeometry(.44, .44, 1.48, 28), black, [0, .94, .34], [90 * D, 0, 0]));
+  g.add(mk(T, new T.SphereGeometry(.44, 24, 16, 0, Math.PI * 2, 0, Math.PI * .5), black, [0, .94, 1.08], [90 * D, 0, 0], [1, .35, 1]));
+  [.06, .52, .98].forEach(z => {
+    g.add(mk(T, new T.TorusGeometry(.445, .025, 10, 26), gold, [0, .94, z]));
+  });
+  g.add(mk(T, new T.CylinderGeometry(.16, .16, .12, 20), gold, [0, 1.12, 1.18], [90 * D, 0, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.12, .12, .14, 18), mat(T, '#fff59d', { emissive: '#ffeb3b', emissiveIntensity: .7 }), [0, 1.12, 1.19], [90 * D, 0, 0]));
+  // 喇叭煙囪、蒸氣圓頂與白煙球
+  g.add(mk(T, lathe(T, [[.11, 0], [.13, .38], [.21, .56], [.19, .62], [.1, .62]], 24), black, [0, 1.3, .76]));
+  g.add(mk(T, new T.TorusGeometry(.2, .025, 10, 22), gold, [0, 1.88, .76], [90 * D, 0, 0]));
+  g.add(mk(T, new T.SphereGeometry(.2, 20, 16), gold, [0, 1.4, .2]));
+  g.add(mk(T, new T.SphereGeometry(.16, 16, 12), mat(T, '#ffffff', { roughness: .85 }), [0, 2.08, .72]));
+  g.add(mk(T, new T.SphereGeometry(.12, 14, 12), mat(T, '#ffffff', { roughness: .85 }), [.08, 2.26, .58]));
+  // 圓角駕駛室、屋頂與雙側車窗
+  g.add(mk(T, rbox(T, 1.16, 1.06, .88, .08, 3), red, [0, 1.04, -.74]));
+  g.add(mk(T, rbox(T, 1.3, .12, 1.06, .04, 3), black, [0, 1.6, -.74]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.BoxGeometry(.06, .44, .48), win, [s * .59, 1.18, -.74]));
+    g.add(mk(T, rbox(T, .05, .46, .5, .02, 2), gold, [s * .585, 1.18, -.74]));
+    g.add(mk(T, rbox(T, .06, .38, .42, .02, 2), glass, [s * .59, 1.18, -.74]));
+    g.add(mk(T, rbox(T, .05, .07, 1.64, .02, 2), metal, [s * .66, .28, -.08]));
   });
   // 六個車輪（貼地 y=0）
   [-.82, -.08, .66].forEach(z => {
     [-1, 1].forEach(s => {
-      g.add(mk(T, new T.CylinderGeometry(.28, .28, .14, 12), red, [s * .58, .28, z], [0, 0, 90 * D]));
-      g.add(mk(T, new T.CylinderGeometry(.12, .12, .16, 8), gold, [s * .58, .28, z], [0, 0, 90 * D]));
+      g.add(mk(T, new T.CylinderGeometry(.28, .28, .14, 24), red, [s * .58, .28, z], [0, 0, 90 * D]));
+      g.add(mk(T, new T.TorusGeometry(.27, .028, 10, 24), metal, [s * .58, .28, z], [0, 90 * D, 0]));
+      g.add(mk(T, new T.CylinderGeometry(.11, .11, .16, 18), gold, [s * .58, .28, z], [0, 0, 90 * D]));
     });
   });
   return g;
@@ -997,32 +1281,43 @@ W3D.add('locomotive', '火車頭', '交通工具', T => {
 // 13. 消防車
 W3D.add('fire_truck', '消防車', '交通工具', T => {
   const g = new T.Group();
-  const red = '#e53935', white = '#f5f5f5', win = '#81d4fa', silver = '#cfd8dc', black = '#212121';
-  // 車身與白色條紋
-  g.add(mk(T, new T.BoxGeometry(1.26, .98, 2.48), red, [0, .82, 0]));
-  g.add(mk(T, new T.BoxGeometry(1.3, .14, 2.5), white, [0, .74, 0]));
-  // 擋風玻璃、頭燈與保險桿
-  g.add(mk(T, new T.BoxGeometry(1.06, .42, .06), win, [0, 1.06, 1.25]));
-  g.add(mk(T, new T.BoxGeometry(1.32, .16, .14), silver, [0, .42, 1.28]));
+  const red = mat(T, '#e53935', { roughness: .35 });
+  const white = mat(T, '#f8f9fa', { roughness: .42 });
+  const glass = mat(T, '#a8e6ff', { roughness: .1, metalness: .15 });
+  const metal = mat(T, '#cfd8dc', { metalness: .72, roughness: .22 });
+  const dark = mat(T, '#263238', { roughness: .5 });
+  const tire = mat(T, '#212529', { roughness: .75 });
+  // 圓角主車身與白彩帶
+  g.add(mk(T, rbox(T, 1.28, .98, 2.48, .12, 4), red, [0, .82, 0]));
+  g.add(mk(T, rbox(T, 1.31, .14, 2.46, .03, 3), white, [0, .72, 0]));
+  // 前擋風玻璃、金屬保險桿、頭燈、尾燈與捲門
+  g.add(mk(T, rbox(T, 1.08, .44, .06, .02, 3), dark, [0, 1.06, 1.24]));
+  g.add(mk(T, rbox(T, 1.0, .36, .07, .02, 3), glass, [0, 1.06, 1.25]));
+  g.add(mk(T, rbox(T, 1.34, .16, .16, .04, 3), metal, [0, .38, 1.26]));
+  g.add(mk(T, rbox(T, .64, .22, .06, .02, 2), metal, [0, .58, 1.25]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.BoxGeometry(.22, .14, .06), '#fff59d', [s * .44, .6, 1.26]));
-    g.add(mk(T, new T.BoxGeometry(.05, .36, .48), win, [s * .64, 1.04, .82]));
-    g.add(mk(T, new T.BoxGeometry(.05, .52, 1.26), silver, [s * .64, .78, -.42]));
+    g.add(mk(T, rbox(T, .22, .14, .06, .03, 2), mat(T, '#fff59d', { emissive: '#ffeb3b', emissiveIntensity: .5 }), [s * .45, .58, 1.25]));
+    g.add(mk(T, rbox(T, .22, .12, .06, .02, 2), mat(T, '#ff5252', { emissive: '#d50000', emissiveIntensity: .4 }), [s * .45, .56, -1.25]));
+    g.add(mk(T, rbox(T, .05, .4, .5, .02, 2), dark, [s * .645, 1.04, .82]));
+    g.add(mk(T, rbox(T, .06, .32, .42, .02, 2), glass, [s * .65, 1.04, .82]));
+    g.add(mk(T, rbox(T, .06, .52, 1.24, .03, 2), metal, [s * .645, .78, -.42]));
+    g.add(mk(T, rbox(T, .08, .16, .08, .02, 2), dark, [s * .7, 1.04, 1.12]));
   });
-  // 車頂警示燈
-  g.add(mk(T, new T.BoxGeometry(.64, .14, .2), '#2979ff', [0, 1.38, .92], [0, 0, 0], [1, 1, 1], { emissive: '#2979ff', emissiveIntensity: .5 }));
-  // 車頂雲梯
-  g.add(mk(T, new T.CylinderGeometry(.26, .3, .16, 10), silver, [0, 1.38, -.78]));
+  // 車頂警示燈組
+  g.add(mk(T, rbox(T, .72, .14, .22, .05, 3), mat(T, '#2979ff', { emissive: '#2979ff', emissiveIntensity: .6 }), [0, 1.36, .92]));
+  // 車頂旋轉盤與精緻雲梯
+  g.add(mk(T, new T.CylinderGeometry(.28, .32, .16, 20), metal, [0, 1.38, -.78]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.BoxGeometry(.07, .09, 1.88), white, [s * .22, 1.66, -.12], [-18 * D, 0, 0]));
+    g.add(mk(T, rbox(T, .07, .09, 1.88, .02, 2), white, [s * .22, 1.66, -.12], [-18 * D, 0, 0]));
   });
   for (let i = 0; i < 6; i++) {
-    g.add(mk(T, new T.BoxGeometry(.44, .05, .05), white, [0, 1.42 + i * .1, -.84 + i * .29]));
+    g.add(mk(T, capsule(T, .024, .4, 10), metal, [0, 1.42 + i * .1, -.84 + i * .29], [0, 0, 90 * D]));
   }
   // 四個車輪（貼地 y=0）
-  [[-.64, .84], [.64, .84], [-.64, -.78], [.64, -.78]].forEach(([x, z]) => {
-    g.add(mk(T, new T.CylinderGeometry(.3, .3, .2, 12), black, [x, .3, z], [0, 0, 90 * D]));
-    g.add(mk(T, new T.CylinderGeometry(.15, .15, .22, 8), silver, [x, .3, z], [0, 0, 90 * D]));
+  [[-.65, .84], [.65, .84], [-.65, -.78], [.65, -.78]].forEach(([x, z]) => {
+    g.add(mk(T, new T.CylinderGeometry(.3, .3, .2, 24), tire, [x, .3, z], [0, 0, 90 * D]));
+    g.add(mk(T, new T.CylinderGeometry(.16, .16, .22, 20), metal, [x, .3, z], [0, 0, 90 * D]));
+    g.add(mk(T, new T.CylinderGeometry(.06, .06, .24, 16), red, [x, .3, z], [0, 0, 90 * D]));
   });
   return g;
 });
@@ -1030,27 +1325,36 @@ W3D.add('fire_truck', '消防車', '交通工具', T => {
 // 14. 救護車
 W3D.add('ambulance', '救護車', '交通工具', T => {
   const g = new T.Group();
-  const white = '#fafafa', red = '#e53935', win = '#81d4fa', black = '#212121';
-  // 車廂與車頭
-  g.add(mk(T, new T.BoxGeometry(1.24, 1.02, 1.68), white, [0, .84, -.32]));
-  g.add(mk(T, new T.BoxGeometry(1.2, .76, .76), white, [0, .71, .88]));
-  g.add(mk(T, new T.BoxGeometry(1.28, .12, 2.38), red, [0, .58, .02]));
-  // 前擋風玻璃與頭燈
-  g.add(mk(T, new T.BoxGeometry(1.04, .4, .06), win, [0, .96, 1.12], [-22 * D, 0, 0]));
+  const white = mat(T, '#fafbfc', { roughness: .35 });
+  const red = mat(T, '#e53935', { roughness: .38 });
+  const glass = mat(T, '#a8e6ff', { roughness: .1, metalness: .15 });
+  const dark = mat(T, '#263238', { roughness: .5 });
+  const metal = mat(T, '#cfd8dc', { metalness: .72, roughness: .22 });
+  const tire = mat(T, '#212529', { roughness: .75 });
+  // 圓角醫療車廂與車頭
+  g.add(mk(T, rbox(T, 1.26, 1.02, 1.68, .12, 4), white, [0, .84, -.32]));
+  g.add(mk(T, rbox(T, 1.2, .78, .82, .12, 4), white, [0, .72, .86]));
+  g.add(mk(T, rbox(T, 1.29, .12, 2.36, .03, 3), red, [0, .58, .02]));
+  // 保險桿與前擋風玻璃
+  g.add(mk(T, rbox(T, 1.26, .14, .14, .04, 3), dark, [0, .36, 1.28]));
+  g.add(mk(T, rbox(T, 1.06, .4, .06, .02, 3), dark, [0, .96, 1.12], [-22 * D, 0, 0]));
+  g.add(mk(T, rbox(T, .98, .32, .07, .02, 3), glass, [0, .96, 1.13], [-22 * D, 0, 0]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.BoxGeometry(.22, .12, .06), '#fff59d', [s * .42, .56, 1.27]));
-    // 兩側紅十字
-    g.add(mk(T, new T.BoxGeometry(.05, .44, .14), red, [s * .63, .98, -.32]));
-    g.add(mk(T, new T.BoxGeometry(.05, .14, .44), red, [s * .63, .98, -.32]));
+    g.add(mk(T, rbox(T, .22, .12, .06, .03, 2), mat(T, '#fff59d', { emissive: '#ffeb3b', emissiveIntensity: .5 }), [s * .42, .56, 1.27]));
+    g.add(mk(T, rbox(T, .05, .32, .44, .02, 2), glass, [s * .61, .92, .8]));
+    g.add(mk(T, rbox(T, .06, .42, .14, .02, 2), red, [s * .64, .98, -.32]));
+    g.add(mk(T, rbox(T, .06, .14, .42, .02, 2), red, [s * .64, .98, -.32]));
+    g.add(mk(T, rbox(T, .08, .15, .07, .02, 2), dark, [s * .66, .92, 1.05]));
   });
   // 車頂紅十字與警示燈
-  g.add(mk(T, new T.BoxGeometry(.44, .05, .14), red, [0, 1.37, -.32]));
-  g.add(mk(T, new T.BoxGeometry(.14, .05, .44), red, [0, 1.37, -.32]));
-  g.add(mk(T, new T.BoxGeometry(.64, .14, .18), red, [0, 1.42, .38], [0, 0, 0], [1, 1, 1], { emissive: '#e53935', emissiveIntensity: .5 }));
+  g.add(mk(T, rbox(T, .42, .05, .14, .02, 2), red, [0, 1.36, -.32]));
+  g.add(mk(T, rbox(T, .14, .05, .42, .02, 2), red, [0, 1.36, -.32]));
+  g.add(mk(T, rbox(T, .66, .14, .2, .05, 3), mat(T, '#e53935', { emissive: '#e53935', emissiveIntensity: .6 }), [0, 1.4, .38]));
   // 四個車輪（貼地 y=0）
-  [[-.62, .78], [.62, .78], [-.62, -.72], [.62, -.72]].forEach(([x, z]) => {
-    g.add(mk(T, new T.CylinderGeometry(.28, .28, .18, 12), black, [x, .28, z], [0, 0, 90 * D]));
-    g.add(mk(T, new T.CylinderGeometry(.14, .14, .2, 8), '#cfd8dc', [x, .28, z], [0, 0, 90 * D]));
+  [[-.63, .78], [.63, .78], [-.63, -.72], [.63, -.72]].forEach(([x, z]) => {
+    g.add(mk(T, new T.CylinderGeometry(.28, .28, .18, 24), tire, [x, .28, z], [0, 0, 90 * D]));
+    g.add(mk(T, new T.CylinderGeometry(.15, .15, .2, 20), metal, [x, .28, z], [0, 0, 90 * D]));
+    g.add(mk(T, new T.CylinderGeometry(.06, .06, .22, 16), dark, [x, .28, z], [0, 0, 90 * D]));
   });
   return g;
 });
@@ -1058,26 +1362,36 @@ W3D.add('ambulance', '救護車', '交通工具', T => {
 // 15. 警車
 W3D.add('police_car', '警車', '交通工具', T => {
   const g = new T.Group();
-  const black = '#212529', white = '#f8f9fa', win = '#81d4fa';
-  // 黑白雙色轎車身
-  g.add(mk(T, new T.BoxGeometry(1.24, .46, 2.26), black, [0, .5, 0]));
-  g.add(mk(T, new T.BoxGeometry(1.28, .44, 1.04), white, [0, .52, 0]));
-  g.add(mk(T, new T.BoxGeometry(1.08, .44, 1.16), white, [0, .92, -.06]));
-  // 前後擋風玻璃與側窗
-  g.add(mk(T, new T.BoxGeometry(.96, .34, .06), win, [0, .92, .54], [-18 * D, 0, 0]));
-  g.add(mk(T, new T.BoxGeometry(.96, .34, .06), win, [0, .92, -.66], [18 * D, 0, 0]));
+  const black = mat(T, '#212529', { roughness: .35 });
+  const white = mat(T, '#f8f9fa', { roughness: .35 });
+  const glass = mat(T, '#a8e6ff', { roughness: .1, metalness: .15 });
+  const metal = mat(T, '#cfd8dc', { metalness: .72, roughness: .22 });
+  const tire = mat(T, '#1b1d20', { roughness: .75 });
+  // 圓角黑白雙色轎車身與車頂
+  g.add(mk(T, rbox(T, 1.24, .48, 2.26, .1, 4), black, [0, .5, 0]));
+  g.add(mk(T, rbox(T, 1.27, .46, 1.02, .08, 3), white, [0, .51, -.02]));
+  g.add(mk(T, rbox(T, 1.08, .44, 1.16, .1, 4), white, [0, .92, -.06]));
+  // 保險桿與水箱罩
+  g.add(mk(T, rbox(T, 1.28, .14, .14, .04, 3), metal, [0, .34, 1.12]));
+  g.add(mk(T, rbox(T, .54, .18, .06, .02, 2), metal, [0, .52, 1.14]));
+  // 擋風玻璃與兩側車窗、頭尾燈、後照鏡
+  g.add(mk(T, rbox(T, .96, .34, .06, .02, 2), glass, [0, .92, .52], [-18 * D, 0, 0]));
+  g.add(mk(T, rbox(T, .96, .34, .06, .02, 2), glass, [0, .92, -.64], [18 * D, 0, 0]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.BoxGeometry(.05, .3, .92), win, [s * .55, .92, -.06]));
-    g.add(mk(T, new T.BoxGeometry(.22, .12, .06), '#fff59d', [s * .42, .54, 1.14]));
-    g.add(mk(T, new T.BoxGeometry(.22, .12, .06), '#ef5350', [s * .42, .54, -1.14]));
+    g.add(mk(T, rbox(T, .05, .3, .92, .02, 2), glass, [s * .545, .92, -.06]));
+    g.add(mk(T, rbox(T, .22, .12, .06, .03, 2), mat(T, '#fff59d', { emissive: '#ffeb3b', emissiveIntensity: .5 }), [s * .43, .54, 1.13]));
+    g.add(mk(T, rbox(T, .22, .12, .06, .03, 2), mat(T, '#ef5350', { emissive: '#d50000', emissiveIntensity: .4 }), [s * .43, .54, -1.13]));
+    g.add(mk(T, rbox(T, .08, .1, .08, .02, 2), black, [s * .64, .78, .38]));
+    g.add(mk(T, new T.OctahedronGeometry(.08, 0), mat(T, '#ffd54f', { metalness: .7, roughness: .22 }), [s * .645, .52, .02], [0, 0, 0], [.25, 1, 1]));
   });
-  // 車頂紅藍警示燈
-  g.add(mk(T, new T.BoxGeometry(.34, .14, .18), '#e53935', [-.18, 1.2, -.04], [0, 0, 0], [1, 1, 1], { emissive: '#e53935', emissiveIntensity: .55 }));
-  g.add(mk(T, new T.BoxGeometry(.34, .14, .18), '#2979ff', [.18, 1.2, -.04], [0, 0, 0], [1, 1, 1], { emissive: '#2979ff', emissiveIntensity: .55 }));
+  // 車頂紅藍閃亮警燈
+  g.add(mk(T, rbox(T, .34, .14, .18, .05, 3), mat(T, '#e53935', { emissive: '#e53935', emissiveIntensity: .65 }), [-.18, 1.2, -.04]));
+  g.add(mk(T, rbox(T, .34, .14, .18, .05, 3), mat(T, '#2979ff', { emissive: '#2979ff', emissiveIntensity: .65 }), [.18, 1.2, -.04]));
   // 四個車輪（貼地 y=0）
   [[-.62, .72], [.62, .72], [-.62, -.72], [.62, -.72]].forEach(([x, z]) => {
-    g.add(mk(T, new T.CylinderGeometry(.26, .26, .18, 12), '#1a1a1a', [x, .26, z], [0, 0, 90 * D]));
-    g.add(mk(T, new T.CylinderGeometry(.13, .13, .2, 8), '#cfd8dc', [x, .26, z], [0, 0, 90 * D]));
+    g.add(mk(T, new T.CylinderGeometry(.26, .26, .18, 24), tire, [x, .26, z], [0, 0, 90 * D]));
+    g.add(mk(T, new T.CylinderGeometry(.14, .14, .2, 20), metal, [x, .26, z], [0, 0, 90 * D]));
+    g.add(mk(T, new T.CylinderGeometry(.055, .055, .22, 16), black, [x, .26, z], [0, 0, 90 * D]));
   });
   return g;
 });
@@ -1085,57 +1399,71 @@ W3D.add('police_car', '警車', '交通工具', T => {
 // 16. 機車
 W3D.add('scooter', '機車', '交通工具', T => {
   const g = new T.Group();
-  const mint = '#26c6da', dark = '#263238', silver = '#cfd8dc', seat = '#3e2723';
+  const mint = mat(T, '#26c6da', { roughness: .32 });
+  const dark = mat(T, '#263238', { roughness: .55 });
+  const metal = mat(T, '#dce4e8', { metalness: .72, roughness: .22 });
+  const seat = mat(T, '#4e342e', { roughness: .65 });
   // 前後輪（貼地 y=0）
   [.68, -.68].forEach(z => {
-    g.add(mk(T, new T.CylinderGeometry(.28, .28, .18, 12), dark, [0, .28, z], [0, 0, 90 * D]));
-    g.add(mk(T, new T.CylinderGeometry(.14, .14, .2, 8), silver, [0, .28, z], [0, 0, 90 * D]));
+    g.add(mk(T, new T.CylinderGeometry(.28, .28, .18, 24), dark, [0, .28, z], [0, 0, 90 * D]));
+    g.add(mk(T, new T.CylinderGeometry(.15, .15, .2, 20), metal, [0, .28, z], [0, 0, 90 * D]));
+    g.add(mk(T, new T.CylinderGeometry(.06, .06, .22, 16), dark, [0, .28, z], [0, 0, 90 * D]));
   });
-  // 踏板與後車身（台灣常見速克達造型）
-  g.add(mk(T, new T.BoxGeometry(.44, .12, .76), dark, [0, .32, .06]));
-  g.add(mk(T, new T.BoxGeometry(.5, .44, .82), mint, [0, .58, -.52]));
-  g.add(mk(T, new T.BoxGeometry(.44, .14, .74), seat, [0, .86, -.48]));
-  // 前斜板與龍頭
-  g.add(mk(T, new T.BoxGeometry(.44, .72, .22), mint, [0, .74, .54], [-14 * D, 0, 0]));
-  g.add(mk(T, new T.BoxGeometry(.54, .22, .26), mint, [0, 1.18, .44]));
-  g.add(mk(T, new T.CylinderGeometry(.1, .1, .08, 10), '#fff59d', [0, 1.18, .58], [90 * D, 0, 0], [1, 1, 1], { emissive: '#fff176', emissiveIntensity: .45 }));
-  // 雙側把手與後照鏡
+  // 圓潤速克達車身、踏板、座墊與前擋泥板
+  g.add(mk(T, rbox(T, .44, .12, .76, .04, 3), dark, [0, .32, .06]));
+  g.add(mk(T, rbox(T, .52, .44, .84, .12, 4), mint, [0, .58, -.52]));
+  g.add(mk(T, rbox(T, .44, .14, .76, .06, 3), seat, [0, .86, -.48]));
+  g.add(mk(T, new T.TorusGeometry(.28, .06, 10, 18, Math.PI * .7), mint, [0, .32, .68], [0, 90 * D, 0]));
+  // 前斜板、龍頭與圓大燈
+  g.add(mk(T, rbox(T, .46, .74, .22, .08, 3), mint, [0, .74, .54], [-14 * D, 0, 0]));
+  g.add(mk(T, rbox(T, .54, .22, .26, .08, 3), mint, [0, 1.18, .44]));
+  g.add(mk(T, new T.CylinderGeometry(.11, .11, .08, 20), metal, [0, 1.18, .56], [90 * D, 0, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.09, .09, .09, 18), mat(T, '#fff59d', { emissive: '#ffeb3b', emissiveIntensity: .55 }), [0, 1.18, .58], [90 * D, 0, 0]));
+  // 雙把手、後照鏡、金屬扶手與排氣管
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.CylinderGeometry(.035, .035, .22, 6), dark, [s * .36, 1.18, .44], [0, 0, 90 * D]));
-    g.add(mk(T, new T.CylinderGeometry(.02, .02, .22, 5), silver, [s * .26, 1.36, .44]));
-    g.add(mk(T, new T.CylinderGeometry(.08, .08, .04, 8), dark, [s * .28, 1.48, .44], [90 * D, 0, 0]));
+    g.add(mk(T, capsule(T, .038, .18, 12), dark, [s * .36, 1.18, .44], [0, 0, 90 * D]));
+    g.add(mk(T, capsule(T, .016, .2, 8), metal, [s * .26, 1.36, .44]));
+    g.add(mk(T, new T.CylinderGeometry(.08, .08, .04, 18), metal, [s * .28, 1.48, .44], [90 * D, 0, 0]));
   });
-  // 排氣管與尾燈
-  g.add(mk(T, new T.CylinderGeometry(.06, .06, .62, 8), dark, [.3, .32, -.66], [82 * D, 0, 0]));
-  g.add(mk(T, new T.BoxGeometry(.26, .12, .06), '#e53935', [0, .68, -.94]));
+  g.add(mk(T, new T.TorusGeometry(.22, .03, 10, 18, Math.PI), metal, [0, .86, -.86], [90 * D, 0, 0]));
+  g.add(mk(T, capsule(T, .062, .52, 14), dark, [.3, .32, -.66], [82 * D, 0, 0]));
+  g.add(mk(T, rbox(T, .26, .12, .06, .03, 2), mat(T, '#e53935', { emissive: '#d50000', emissiveIntensity: .4 }), [0, .68, -.94]));
   return g;
 });
 
 // 17. 捷運列車
 W3D.add('mrt_train', '捷運列車', '交通工具', T => {
   const g = new T.Group();
-  const white = '#f5f7fa', blue = '#0277bd', dark = '#263238', win = '#4fc3f7';
-  // 軌道基座（貼地 y=0）
-  g.add(mk(T, new T.BoxGeometry(1.42, .08, 3.0), '#b0bec5', [0, .04, 0]));
-  [-1, 1].forEach(s => {
-    g.add(mk(T, new T.BoxGeometry(.08, .08, 3.0), '#546e7a', [s * .48, .12, 0]));
+  const white = mat(T, '#f5f8fb', { roughness: .32 });
+  const blue = mat(T, '#0277bd', { roughness: .35 });
+  const dark = mat(T, '#263238', { roughness: .48 });
+  const glass = mat(T, '#7ce0ff', { roughness: .08, metalness: .2 });
+  const metal = mat(T, '#cfd8dc', { metalness: .65, roughness: .25 });
+  // 精簡低調軌道（貼地 y=0）
+  [-.46, .46].forEach(x => {
+    g.add(mk(T, rbox(T, .07, .08, 2.9, .02, 2), metal, [x, .04, 0]));
   });
-  // 列車底盤與流線車體（台北捷運藍白配色）
-  g.add(mk(T, new T.BoxGeometry(1.18, .22, 2.72), dark, [0, .28, 0]));
-  g.add(mk(T, new T.BoxGeometry(1.26, 1.06, 2.58), white, [0, .92, -.06]));
-  g.add(mk(T, new T.BoxGeometry(1.3, .22, 2.6), blue, [0, .58, -.06]));
-  // 車頭微傾面與大前窗
-  g.add(mk(T, new T.BoxGeometry(1.22, .98, .26), white, [0, .88, 1.28], [-12 * D, 0, 0]));
-  g.add(mk(T, new T.BoxGeometry(1.06, .5, .08), dark, [0, 1.04, 1.4], [-12 * D, 0, 0]));
-  [-1, 1].forEach(s => {
-    g.add(mk(T, new T.BoxGeometry(.22, .12, .06), '#fff59d', [s * .38, .56, 1.42]));
+  [-1.1, -.55, 0, .55, 1.1].forEach(z => {
+    g.add(mk(T, rbox(T, 1.24, .05, .14, .01, 2), mat(T, '#78909c', { roughness: .6 }), [0, .025, z]));
   });
-  // 車頂空調箱
-  g.add(mk(T, new T.BoxGeometry(.76, .16, 1.62), '#cfd8dc', [0, 1.52, -.08]));
-  // 兩側車窗與車門線
+  // 車體底盤、圓角流線車廂與台北捷運藍帶
+  g.add(mk(T, rbox(T, 1.18, .22, 2.74, .05, 3), dark, [0, .2, 0]));
+  g.add(mk(T, rbox(T, 1.28, 1.08, 2.72, .16, 4), white, [0, .86, 0]));
+  g.add(mk(T, rbox(T, 1.31, .2, 2.68, .04, 3), blue, [0, .54, 0]));
+  // 車頭大黑框擋風玻璃、路線顯示與頭燈
+  g.add(mk(T, rbox(T, 1.08, .54, .08, .06, 3), dark, [0, .98, 1.34]));
+  g.add(mk(T, rbox(T, .96, .38, .09, .04, 3), glass, [0, .96, 1.35]));
+  g.add(mk(T, rbox(T, .48, .08, .09, .02, 2), mat(T, '#ffca28', { emissive: '#ffb300', emissiveIntensity: .6 }), [0, 1.18, 1.35]));
+  [-1, 1].forEach(s => {
+    g.add(mk(T, rbox(T, .22, .11, .06, .03, 2), mat(T, '#fff59d', { emissive: '#ffeb3b', emissiveIntensity: .55 }), [s * .38, .48, 1.35]));
+  });
+  // 車頂圓角空調組
+  g.add(mk(T, rbox(T, .76, .16, 1.64, .06, 3), metal, [0, 1.46, -.04]));
+  // 兩側 4 扇帶框車窗
   [-.92, -.32, .28, .88].forEach(z => {
     [-1, 1].forEach(s => {
-      g.add(mk(T, new T.BoxGeometry(.05, .42, .42), win, [s * .64, 1.04, z]));
+      g.add(mk(T, rbox(T, .05, .44, .44, .03, 2), dark, [s * .64, .98, z]));
+      g.add(mk(T, rbox(T, .06, .36, .36, .03, 2), glass, [s * .645, .98, z]));
     });
   });
   return g;
@@ -1144,25 +1472,33 @@ W3D.add('mrt_train', '捷運列車', '交通工具', T => {
 // 18. 挖土機
 W3D.add('excavator', '挖土機', '交通工具', T => {
   const g = new T.Group();
-  const yellow = '#ffb300', dark = '#263238', glass = '#81d4fa', metal = '#78909c';
-  // 左右履帶（貼地 y=0）
+  const yellow = mat(T, '#ffb81c', { roughness: .38 });
+  const dark = mat(T, '#263238', { roughness: .55 });
+  const glass = mat(T, '#a8e6ff', { roughness: .1, metalness: .15 });
+  const metal = mat(T, '#90a4ae', { metalness: .72, roughness: .25 });
+  // 左右圓角履帶與滾輪（貼地 y=0）
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.BoxGeometry(.34, .34, 1.62), dark, [s * .52, .17, -.1]));
-    g.add(mk(T, new T.CylinderGeometry(.17, .17, .34, 10), dark, [s * .52, .17, .7], [0, 0, 90 * D]));
-    g.add(mk(T, new T.CylinderGeometry(.17, .17, .34, 10), dark, [s * .52, .17, -.9], [0, 0, 90 * D]));
+    g.add(mk(T, rbox(T, .34, .34, 1.64, .14, 4), dark, [s * .52, .17, -.1]));
+    [-.58, 0, .58].forEach(z => {
+      g.add(mk(T, new T.CylinderGeometry(.11, .11, .36, 18), metal, [s * .52, .17, z - .1], [0, 0, 90 * D]));
+    });
   });
-  // 轉盤、車身與駕駛艙
-  g.add(mk(T, new T.CylinderGeometry(.48, .48, .18, 12), dark, [0, .42, -.1]));
-  g.add(mk(T, new T.BoxGeometry(1.16, .58, 1.38), yellow, [0, .8, -.22]));
-  g.add(mk(T, new T.BoxGeometry(.64, .74, .78), yellow, [-.22, 1.36, -.02]));
-  g.add(mk(T, new T.BoxGeometry(.54, .54, .8), glass, [-.22, 1.4, .02]));
-  // 兩段挖臂與鏟斗（朝 +z 伸出）
-  g.add(mk(T, new T.BoxGeometry(.2, .24, 1.24), yellow, [.32, 1.32, .56], [-48 * D, 0, 0]));
-  g.add(mk(T, new T.BoxGeometry(.16, .2, 1.06), yellow, [.32, 1.36, 1.34], [52 * D, 0, 0]));
-  // 鏟斗與斗齒
-  g.add(mk(T, new T.BoxGeometry(.56, .42, .46), metal, [.32, .74, 1.54], [25 * D, 0, 0]));
-  [-.18, 0, .18].forEach(dx => {
-    g.add(mk(T, new T.ConeGeometry(.05, .18, 4), dark, [.32 + dx, .52, 1.36], [-70 * D, 0, 0]));
+  // 轉盤、圓角車身、排氣管與帶框駕駛艙
+  g.add(mk(T, new T.CylinderGeometry(.48, .48, .18, 24), dark, [0, .42, -.1]));
+  g.add(mk(T, rbox(T, 1.18, .58, 1.4, .1, 4), yellow, [0, .8, -.22]));
+  g.add(mk(T, rbox(T, .66, .74, .82, .08, 3), yellow, [-.22, 1.36, -.02]));
+  g.add(mk(T, rbox(T, .54, .52, .84, .04, 3), glass, [-.22, 1.38, .02]));
+  g.add(mk(T, rbox(T, .68, .52, .56, .04, 3), glass, [-.22, 1.38, .02]));
+  g.add(mk(T, capsule(T, .045, .36, 12), dark, [.32, 1.24, -.72]));
+  g.add(mk(T, new T.CylinderGeometry(.07, .07, .12, 16), mat(T, '#ff6f00', { emissive: '#ff6f00', emissiveIntensity: .6 }), [-.22, 1.78, -.02]));
+  // 兩段液壓挖臂、銀色油壓桿與圓弧鏟斗
+  g.add(mk(T, rbox(T, .2, .24, 1.24, .05, 3), yellow, [.32, 1.32, .56], [-48 * D, 0, 0]));
+  g.add(mk(T, capsule(T, .04, .68, 10), metal, [.32, 1.54, .42], [-48 * D, 0, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.12, .12, .24, 18), dark, [.32, 1.78, .96], [0, 0, 90 * D]));
+  g.add(mk(T, rbox(T, .16, .2, 1.06, .04, 3), yellow, [.32, 1.36, 1.34], [52 * D, 0, 0]));
+  g.add(mk(T, rbox(T, .58, .42, .46, .08, 3), metal, [.32, .74, 1.54], [25 * D, 0, 0]));
+  [-.18, -.06, .06, .18].forEach(dx => {
+    g.add(mk(T, new T.ConeGeometry(.045, .18, 12), dark, [.32 + dx, .52, 1.36], [-70 * D, 0, 0]));
   });
   return g;
 });
@@ -1170,25 +1506,34 @@ W3D.add('excavator', '挖土機', '交通工具', T => {
 // 19. 垃圾車
 W3D.add('garbage_truck', '垃圾車', '交通工具', T => {
   const g = new T.Group();
-  const yellow = '#fdd835', green = '#43a047', win = '#81d4fa', black = '#212121';
-  // 台灣經典黃色車頭與綠色壓縮車斗
-  g.add(mk(T, new T.BoxGeometry(1.18, .92, .86), yellow, [0, .8, .88]));
-  g.add(mk(T, new T.BoxGeometry(1.0, .4, .06), win, [0, 1.02, 1.32]));
-  g.add(mk(T, new T.BoxGeometry(1.24, 1.12, 1.56), yellow, [0, .9, -.36]));
-  g.add(mk(T, new T.BoxGeometry(1.28, .26, 1.58), green, [0, .9, -.36]));
-  // 後方傾斜壓縮斗
-  g.add(mk(T, new T.BoxGeometry(1.18, .92, .48), yellow, [0, .84, -1.28], [14 * D, 0, 0]));
-  g.add(mk(T, new T.BoxGeometry(.96, .34, .12), '#37474f', [0, .58, -1.52]));
-  // 車頂警示燈與頭燈
-  g.add(mk(T, new T.CylinderGeometry(.09, .09, .16, 8), '#ff6f00', [0, 1.34, .92], [0, 0, 0], [1, 1, 1], { emissive: '#ff6f00', emissiveIntensity: .5 }));
+  const yellow = mat(T, '#fdd835', { roughness: .38 });
+  const green = mat(T, '#43a047', { roughness: .42 });
+  const glass = mat(T, '#a8e6ff', { roughness: .1, metalness: .15 });
+  const dark = mat(T, '#263238', { roughness: .5 });
+  const metal = mat(T, '#cfd8dc', { metalness: .7, roughness: .22 });
+  const tire = mat(T, '#212529', { roughness: .75 });
+  // 台灣經典黃色圓角車頭與壓縮車斗
+  g.add(mk(T, rbox(T, 1.18, .92, .88, .12, 4), yellow, [0, .8, .88]));
+  g.add(mk(T, rbox(T, 1.02, .42, .06, .02, 2), dark, [0, 1.02, 1.32]));
+  g.add(mk(T, rbox(T, .94, .34, .07, .02, 2), glass, [0, 1.02, 1.33]));
+  g.add(mk(T, rbox(T, 1.24, .14, .14, .04, 3), dark, [0, .38, 1.32]));
+  g.add(mk(T, rbox(T, 1.24, 1.12, 1.56, .1, 4), yellow, [0, .9, -.36]));
+  g.add(mk(T, rbox(T, 1.28, .26, 1.54, .04, 3), green, [0, .9, -.36]));
+  // 後方傾斜壓縮斗與投入口
+  g.add(mk(T, rbox(T, 1.18, .92, .52, .1, 3), yellow, [0, .84, -1.28], [14 * D, 0, 0]));
+  g.add(mk(T, rbox(T, .96, .34, .12, .03, 2), dark, [0, .58, -1.52]));
+  // 警示燈、頭燈、側窗與後照鏡
+  g.add(mk(T, new T.CylinderGeometry(.09, .09, .16, 18), mat(T, '#ff6f00', { emissive: '#ff6f00', emissiveIntensity: .6 }), [0, 1.34, .92]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.BoxGeometry(.22, .12, .06), '#fff59d', [s * .4, .56, 1.32]));
-    g.add(mk(T, new T.BoxGeometry(.05, .36, .48), win, [s * .6, 1.02, .88]));
+    g.add(mk(T, rbox(T, .22, .12, .06, .03, 2), mat(T, '#fff59d', { emissive: '#ffeb3b', emissiveIntensity: .5 }), [s * .4, .56, 1.33]));
+    g.add(mk(T, rbox(T, .05, .36, .48, .02, 2), glass, [s * .6, 1.02, .88]));
+    g.add(mk(T, rbox(T, .08, .16, .07, .02, 2), dark, [s * .66, 1.0, 1.18]));
   });
   // 四個車輪（貼地 y=0）
-  [[-.62, .86], [.62, .86], [-.62, -.72], [.62, -.72]].forEach(([x, z]) => {
-    g.add(mk(T, new T.CylinderGeometry(.3, .3, .2, 12), black, [x, .3, z], [0, 0, 90 * D]));
-    g.add(mk(T, new T.CylinderGeometry(.15, .15, .22, 8), '#cfd8dc', [x, .3, z], [0, 0, 90 * D]));
+  [[-.63, .86], [.63, .86], [-.63, -.72], [.63, -.72]].forEach(([x, z]) => {
+    g.add(mk(T, new T.CylinderGeometry(.3, .3, .2, 24), tire, [x, .3, z], [0, 0, 90 * D]));
+    g.add(mk(T, new T.CylinderGeometry(.15, .15, .22, 20), metal, [x, .3, z], [0, 0, 90 * D]));
+    g.add(mk(T, new T.CylinderGeometry(.06, .06, .24, 16), dark, [x, .3, z], [0, 0, 90 * D]));
   });
   return g;
 });
@@ -1196,24 +1541,33 @@ W3D.add('garbage_truck', '垃圾車', '交通工具', T => {
 // 20. 計程車
 W3D.add('taxi', '計程車', '交通工具', T => {
   const g = new T.Group();
-  const yellow = '#ffca28', black = '#212121', win = '#81d4fa';
-  // 黃色轎車身與車頂
-  g.add(mk(T, new T.BoxGeometry(1.22, .46, 2.2), yellow, [0, .5, 0]));
-  g.add(mk(T, new T.BoxGeometry(1.06, .44, 1.12), yellow, [0, .92, -.06]));
-  // 車頂 TAXI 燈箱
-  g.add(mk(T, new T.BoxGeometry(.44, .18, .22), '#fff59d', [0, 1.22, -.04], [0, 0, 0], [1, 1, 1], { emissive: '#fff176', emissiveIntensity: .45 }));
-  // 前後擋風玻璃與車窗
-  g.add(mk(T, new T.BoxGeometry(.94, .34, .06), win, [0, .92, .52], [-18 * D, 0, 0]));
-  g.add(mk(T, new T.BoxGeometry(.94, .34, .06), win, [0, .92, -.64], [18 * D, 0, 0]));
+  const yellow = mat(T, '#ffca28', { roughness: .35 });
+  const dark = mat(T, '#212529', { roughness: .5 });
+  const glass = mat(T, '#a8e6ff', { roughness: .1, metalness: .15 });
+  const metal = mat(T, '#cfd8dc', { metalness: .72, roughness: .22 });
+  const tire = mat(T, '#1c1e21', { roughness: .75 });
+  // 圓角黃色轎車身與車頂
+  g.add(mk(T, rbox(T, 1.24, .48, 2.22, .12, 4), yellow, [0, .5, 0]));
+  g.add(mk(T, rbox(T, 1.06, .44, 1.14, .12, 4), yellow, [0, .92, -.06]));
+  // 車頂發光 TAXI 燈箱
+  g.add(mk(T, rbox(T, .48, .18, .22, .05, 3), mat(T, '#fff59d', { emissive: '#ffeb3b', emissiveIntensity: .55 }), [0, 1.22, -.04]));
+  g.add(mk(T, rbox(T, 1.28, .14, .14, .04, 3), dark, [0, .34, 1.1]));
+  g.add(mk(T, rbox(T, .52, .16, .06, .02, 2), dark, [0, .52, 1.12]));
+  // 前後擋風玻璃、側窗、頭尾燈與後照鏡
+  g.add(mk(T, rbox(T, .94, .34, .06, .02, 2), glass, [0, .92, .5], [-18 * D, 0, 0]));
+  g.add(mk(T, rbox(T, .94, .34, .06, .02, 2), glass, [0, .92, -.62], [18 * D, 0, 0]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.BoxGeometry(.05, .3, .88), win, [s * .54, .92, -.06]));
-    g.add(mk(T, new T.BoxGeometry(.22, .12, .06), '#fff9c4', [s * .4, .54, 1.11]));
-    g.add(mk(T, new T.BoxGeometry(.22, .12, .06), '#ef5350', [s * .4, .54, -1.11]));
+    g.add(mk(T, rbox(T, .05, .3, .88, .02, 2), glass, [s * .535, .92, -.06]));
+    g.add(mk(T, rbox(T, .22, .12, .06, .03, 2), mat(T, '#fff9c4', { emissive: '#ffeb3b', emissiveIntensity: .5 }), [s * .42, .54, 1.11]));
+    g.add(mk(T, rbox(T, .22, .12, .06, .03, 2), mat(T, '#ef5350', { emissive: '#d50000', emissiveIntensity: .4 }), [s * .42, .54, -1.11]));
+    g.add(mk(T, rbox(T, .08, .1, .08, .02, 2), yellow, [s * .64, .78, .38]));
+    g.add(mk(T, rbox(T, .04, .08, 1.2, .01, 2), dark, [s * .625, .48, 0]));
   });
   // 四個車輪（貼地 y=0）
   [[-.62, .7], [.62, .7], [-.62, -.7], [.62, -.7]].forEach(([x, z]) => {
-    g.add(mk(T, new T.CylinderGeometry(.26, .26, .18, 12), black, [x, .26, z], [0, 0, 90 * D]));
-    g.add(mk(T, new T.CylinderGeometry(.13, .13, .2, 8), '#cfd8dc', [x, .26, z], [0, 0, 90 * D]));
+    g.add(mk(T, new T.CylinderGeometry(.26, .26, .18, 24), tire, [x, .26, z], [0, 0, 90 * D]));
+    g.add(mk(T, new T.CylinderGeometry(.14, .14, .2, 20), metal, [x, .26, z], [0, 0, 90 * D]));
+    g.add(mk(T, new T.CylinderGeometry(.055, .055, .22, 16), dark, [x, .26, z], [0, 0, 90 * D]));
   });
   return g;
 });
@@ -1246,49 +1600,76 @@ W3D.add('taxi', '計程車', '交通工具', T => {
 // 1. 城堡
 W3D.add('castle', '城堡', '建築與自然', T => {
   const g = new T.Group();
-  const stone = '#e8dfd1', roof = '#3949ab', door = '#6d4c41', flag = '#e53935';
-  // 主堡牆體與中央高塔
-  g.add(mk(T, new T.BoxGeometry(1.72, 1.18, 1.38), stone, [0, .59, 0]));
-  g.add(mk(T, new T.BoxGeometry(.74, 1.88, .74), stone, [0, .94, -.06]));
-  g.add(mk(T, new T.ConeGeometry(.58, .82, 4), roof, [0, 2.28, -.06], [0, 45 * D, 0]));
-  // 拱門大門
-  g.add(mk(T, new T.BoxGeometry(.44, .56, .08), door, [0, .28, .71]));
-  g.add(mk(T, new T.CylinderGeometry(.22, .22, .08, 10), door, [0, .56, .71], [90 * D, 0, 0]));
-  // 四角圓塔與藍尖頂
+  const stone = mat(T, '#efe7da', { roughness: .68 });
+  const trim = mat(T, '#d7cbb8', { roughness: .65 });
+  const roof = mat(T, '#3f51b5', { roughness: .42 });
+  const door = mat(T, '#6d4c41', { roughness: .65 });
+  const flag = mat(T, '#ef5350', { roughness: .5 });
+  const gold = mat(T, '#ffd24d', { metalness: .7, roughness: .22 });
+  const win = mat(T, '#81d4fa', { roughness: .15 });
+  // 主堡牆體與中央高塔（貼地 y=0）
+  g.add(mk(T, rbox(T, 1.74, 1.18, 1.38, .06, 3), stone, [0, .59, 0]));
+  g.add(mk(T, rbox(T, .76, 1.88, .76, .06, 3), stone, [0, .94, -.06]));
+  g.add(mk(T, new T.ConeGeometry(.58, .84, 24), roof, [0, 2.28, -.06]));
+  g.add(mk(T, new T.TorusGeometry(.52, .04, 10, 24), trim, [0, 1.88, -.06], [90 * D, 0, 0]));
+  // 拱門大門、門框與金門環
+  g.add(mk(T, rbox(T, .54, .62, .1, .04, 3), trim, [0, .31, .69]));
+  g.add(mk(T, rbox(T, .42, .52, .12, .03, 3), door, [0, .26, .71]));
+  g.add(mk(T, new T.CylinderGeometry(.21, .21, .12, 20), door, [0, .52, .71], [90 * D, 0, 0]));
+  [-.08, .08].forEach(x => {
+    g.add(mk(T, new T.TorusGeometry(.035, .012, 8, 14), gold, [x, .34, .78]));
+  });
+  // 四角圓塔、藍尖頂與塔窗
   [[-.86, .66], [.86, .66], [-.86, -.66], [.86, -.66]].forEach(([x, z]) => {
-    g.add(mk(T, new T.CylinderGeometry(.28, .3, 1.54, 10), stone, [x, .77, z]));
-    g.add(mk(T, new T.ConeGeometry(.38, .66, 10), roof, [x, 1.86, z]));
+    g.add(mk(T, new T.CylinderGeometry(.28, .3, 1.54, 24), stone, [x, .77, z]));
+    g.add(mk(T, new T.TorusGeometry(.29, .035, 10, 22), trim, [x, 1.52, z], [90 * D, 0, 0]));
+    g.add(mk(T, new T.ConeGeometry(.38, .66, 24), roof, [x, 1.86, z]));
+    g.add(mk(T, new T.SphereGeometry(.055, 14, 12), gold, [x, 2.2, z]));
+    if (z > 0) g.add(mk(T, rbox(T, .14, .24, .06, .03, 2), win, [x, 1.18, z + .28]));
   });
   // 女兒牆垛口
-  [-.52, 0, .52].forEach(x => {
-    g.add(mk(T, new T.BoxGeometry(.22, .18, .18), stone, [x, 1.27, .64]));
+  [-.46, 0, .46].forEach(x => {
+    g.add(mk(T, rbox(T, .22, .18, .16, .03, 2), trim, [x, 1.26, .62]));
   });
-  // 旗杆與紅旗
-  g.add(mk(T, new T.CylinderGeometry(.025, .025, .44, 6), '#ffd54f', [0, 2.86, -.06]));
-  g.add(mk(T, new T.ConeGeometry(.12, .3, 3), flag, [.14, 2.98, -.06], [0, 0, -90 * D]));
+  // 中央窗、旗杆與飄揚紅旗
+  g.add(mk(T, rbox(T, .18, .28, .06, .04, 2), win, [0, 1.54, .34]));
+  g.add(mk(T, capsule(T, .022, .44, 10), gold, [0, 2.86, -.06]));
+  g.add(mk(T, rbox(T, .34, .18, .03, .01, 2), flag, [.17, 2.98, -.06]));
   return g;
 });
 
 // 2. 風車
 W3D.add('windmill', '風車', '建築與自然', T => {
   const g = new T.Group();
-  const wall = '#f5ede0', roof = '#c62828', wood = '#8d6e63', sail = '#fff8e1';
-  // 草地底座與錐形塔身
-  g.add(mk(T, new T.CylinderGeometry(.92, 1.0, .14, 12), '#66bb6a', [0, .07, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.46, .72, 1.76, 8), wall, [0, 1.02, 0]));
-  g.add(mk(T, new T.ConeGeometry(.58, .66, 8), roof, [0, 2.22, 0]));
-  // 木門與小窗
-  g.add(mk(T, new T.BoxGeometry(.32, .52, .08), wood, [0, .4, .68]));
-  g.add(mk(T, new T.BoxGeometry(.22, .26, .08), '#81d4fa', [0, 1.24, .56]));
-  // 轉軸與四片大風車葉片
-  g.add(mk(T, new T.CylinderGeometry(.1, .1, .28, 8), wood, [0, 1.76, .58], [90 * D, 0, 0]));
+  const wall = mat(T, '#f8efe2', { roughness: .65 });
+  const roof = mat(T, '#cf362d', { roughness: .45 });
+  const wood = mat(T, '#8d5d3c', { roughness: .62 });
+  const sail = mat(T, '#fff9e6', { roughness: .75 });
+  const glass = mat(T, '#a8e6ff', { roughness: .12 });
+  // 圓潤塔身直接立於 y=0（移除大綠盤）
+  g.add(mk(T, new T.CylinderGeometry(.74, .78, .22, 28), mat(T, '#b0a699', { roughness: .72 }), [0, .11, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.46, .72, 1.66, 28), wall, [0, 1.05, 0]));
+  g.add(mk(T, new T.TorusGeometry(.49, .045, 12, 24), wood, [0, 1.88, 0], [90 * D, 0, 0]));
+  g.add(mk(T, new T.ConeGeometry(.58, .66, 26), roof, [0, 2.22, 0]));
+  g.add(mk(T, new T.SphereGeometry(.07, 14, 12), mat(T, '#ffd24d', { metalness: .7, roughness: .22 }), [0, 2.57, 0]));
+  // 拱頂木門與帶框小窗
+  g.add(mk(T, rbox(T, .36, .54, .1, .04, 3), wood, [0, .42, .68]));
+  g.add(mk(T, new T.SphereGeometry(.035, 12, 10), mat(T, '#ffd24d', { metalness: .7 }), [.1, .42, .74]));
+  g.add(mk(T, rbox(T, .28, .3, .08, .03, 2), wood, [0, 1.24, .56]));
+  g.add(mk(T, rbox(T, .2, .22, .09, .02, 2), glass, [0, 1.24, .57]));
+  // 轉軸與 4 片木格大風車葉片
+  g.add(mk(T, new T.CylinderGeometry(.11, .11, .3, 20), wood, [0, 1.76, .58], [90 * D, 0, 0]));
+  g.add(mk(T, new T.SphereGeometry(.12, 18, 14), roof, [0, 1.76, .74]));
   for (let i = 0; i < 4; i++) {
     const a = (i * 90 + 25) * D;
     const arm = new T.Group();
-    arm.position.set(0, 1.76, .72);
+    arm.position.set(0, 1.76, .7);
     arm.rotation.z = a;
-    arm.add(mk(T, new T.BoxGeometry(.07, 1.06, .06), wood, [0, .54, 0]));
-    arm.add(mk(T, new T.BoxGeometry(.34, .78, .03), sail, [.18, .66, .02]));
+    arm.add(mk(T, rbox(T, .07, 1.06, .06, .02, 2), wood, [0, .54, 0]));
+    arm.add(mk(T, rbox(T, .34, .78, .035, .01, 2), sail, [.18, .66, .02]));
+    arm.add(mk(T, rbox(T, .36, .035, .045, .01, 2), wood, [.18, .44, .025]));
+    arm.add(mk(T, rbox(T, .36, .035, .045, .01, 2), wood, [.18, .72, .025]));
+    arm.add(mk(T, rbox(T, .36, .035, .045, .01, 2), wood, [.18, .98, .025]));
     g.add(arm);
   }
   return g;
@@ -1297,148 +1678,202 @@ W3D.add('windmill', '風車', '建築與自然', T => {
 // 3. 燈塔
 W3D.add('lighthouse', '燈塔', '建築與自然', T => {
   const g = new T.Group();
-  const red = '#e53935', white = '#fafafa', dark = '#37474f';
-  // 礁岩基座（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.82, 1.05, .36, 9), '#78909c', [0, .18, 0]));
-  // 紅白相間塔身（5 層）
-  const colors = [white, red, white, red, white];
-  colors.forEach((c, i) => {
-    const rBot = .56 - i * .05, rTop = .51 - i * .05;
-    g.add(mk(T, new T.CylinderGeometry(rTop, rBot, .38, 12), c, [0, .55 + i * .38, 0]));
+  const red = mat(T, '#e53935', { roughness: .4 });
+  const white = mat(T, '#fafafa', { roughness: .42 });
+  const dark = mat(T, '#37474f', { roughness: .5 });
+  const gold = mat(T, '#ffd24d', { metalness: .7, roughness: .22 });
+  // 階梯石座（貼地 y=0）
+  g.add(mk(T, new T.CylinderGeometry(.68, .78, .24, 24), mat(T, '#78909c', { roughness: .7 }), [0, .12, 0]));
+  // 紅白相間圓滑塔身（5 層）
+  [white, red, white, red, white].forEach((m, i) => {
+    g.add(mk(T, new T.CylinderGeometry(.52 - i * .045, .57 - i * .045, .4, 28), m, [0, .44 + i * .4, 0]));
   });
-  // 觀景陽台與玻璃燈室
-  g.add(mk(T, new T.CylinderGeometry(.44, .44, .1, 12), dark, [0, 2.3, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.28, .28, .44, 10), '#fff59d', [0, 2.56, 0], [0, 0, 0], [1, 1, 1], { emissive: '#ffeb3b', emissiveIntensity: .8 }));
-  g.add(mk(T, new T.ConeGeometry(.38, .38, 10), red, [0, 2.96, 0]));
-  g.add(mk(T, new T.SphereGeometry(.07, 8, 8), '#ffd54f', [0, 3.18, 0]));
-  // 小門與窗戶
-  g.add(mk(T, new T.BoxGeometry(.24, .38, .08), dark, [0, .55, .54]));
-  g.add(mk(T, new T.BoxGeometry(.16, .2, .08), '#81d4fa', [0, 1.32, .45]));
+  // 觀景陽台、欄杆支柱與發光玻璃燈室
+  g.add(mk(T, new T.CylinderGeometry(.46, .42, .1, 26), dark, [0, 2.26, 0]));
+  g.add(mk(T, new T.TorusGeometry(.44, .024, 10, 26), dark, [0, 2.42, 0], [90 * D, 0, 0]));
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    g.add(mk(T, capsule(T, .016, .14, 8), dark, [Math.cos(a) * .44, 2.34, Math.sin(a) * .44]));
+  }
+  g.add(mk(T, new T.CylinderGeometry(.28, .28, .44, 24), mat(T, '#fff59d', { emissive: '#ffeb3b', emissiveIntensity: .85, roughness: .15 }), [0, 2.52, 0]));
+  g.add(mk(T, new T.ConeGeometry(.38, .38, 24), red, [0, 2.92, 0]));
+  g.add(mk(T, new T.SphereGeometry(.075, 16, 12), gold, [0, 3.14, 0]));
+  // 小門與兩扇圓窗
+  g.add(mk(T, rbox(T, .26, .4, .1, .04, 2), dark, [0, .44, .54]));
+  g.add(mk(T, new T.CylinderGeometry(.1, .1, .08, 18), dark, [0, 1.24, .46], [90 * D, 0, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.07, .07, .09, 16), mat(T, '#a8e6ff', { roughness: .1 }), [0, 1.24, .47], [90 * D, 0, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.09, .09, .08, 18), dark, [0, 1.84, .39], [90 * D, 0, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.062, .062, .09, 16), mat(T, '#a8e6ff', { roughness: .1 }), [0, 1.84, .4], [90 * D, 0, 0]));
   return g;
 });
 
 // 4. 學校
 W3D.add('school', '學校', '建築與自然', T => {
   const g = new T.Group();
-  const wall = '#ffe0b2', roof = '#d84315', win = '#81d4fa', white = '#ffffff';
-  // 主校舍與左右翼
-  g.add(mk(T, new T.BoxGeometry(2.38, 1.18, .92), wall, [0, .59, 0]));
-  g.add(mk(T, new T.BoxGeometry(2.5, .14, 1.04), roof, [0, 1.24, 0]));
-  // 中央鐘樓與三角山牆
-  g.add(mk(T, new T.BoxGeometry(.76, 1.62, 1.06), wall, [0, .81, .04]));
-  g.add(mk(T, new T.ConeGeometry(.6, .56, 4), roof, [0, 1.9, .04], [0, 45 * D, 0]));
-  // 時鐘
-  g.add(mk(T, new T.CylinderGeometry(.18, .18, .06, 12), white, [0, 1.38, .58], [90 * D, 0, 0]));
-  g.add(mk(T, new T.BoxGeometry(.03, .12, .08), '#212121', [0, 1.42, .6]));
-  g.add(mk(T, new T.BoxGeometry(.1, .03, .08), '#212121', [.04, 1.38, .6]));
-  // 大門與階梯
-  g.add(mk(T, new T.BoxGeometry(.38, .56, .08), '#6d4c41', [0, .28, .58]));
-  g.add(mk(T, new T.BoxGeometry(.66, .08, .28), '#cfd8dc', [0, .04, .68]));
-  // 兩排教室窗戶
-  [-.88, -.54, .54, .88].forEach(x => {
-    g.add(mk(T, new T.BoxGeometry(.22, .28, .06), win, [x, .42, .47]));
-    g.add(mk(T, new T.BoxGeometry(.22, .28, .06), win, [x, .86, .47]));
+  const wall = mat(T, '#ffe2b8', { roughness: .62 });
+  const roof = mat(T, '#d94826', { roughness: .48 });
+  const white = mat(T, '#ffffff', { roughness: .45 });
+  const glass = mat(T, '#a8e6ff', { roughness: .1, metalness: .15 });
+  const wood = mat(T, '#6d4c41', { roughness: .6 });
+  // 圓角主校舍、屋簷與中央鐘樓（貼地 y=0）
+  g.add(mk(T, rbox(T, 2.38, 1.18, .92, .06, 3), wall, [0, .59, 0]));
+  g.add(mk(T, rbox(T, 2.52, .14, 1.06, .04, 3), roof, [0, 1.24, 0]));
+  g.add(mk(T, rbox(T, .78, 1.62, 1.06, .06, 3), wall, [0, .81, .04]));
+  g.add(mk(T, new T.ConeGeometry(.62, .56, 4), roof, [0, 1.88, .04], [0, 45 * D, 0]));
+  // 鐘樓大時鐘
+  g.add(mk(T, new T.CylinderGeometry(.2, .2, .06, 24), wood, [0, 1.38, .57], [90 * D, 0, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.17, .17, .07, 24), white, [0, 1.38, .58], [90 * D, 0, 0]));
+  g.add(mk(T, rbox(T, .025, .11, .03, .01, 2), mat(T, '#212121', { roughness: .4 }), [0, 1.42, .62]));
+  g.add(mk(T, rbox(T, .09, .025, .03, .01, 2), mat(T, '#212121', { roughness: .4 }), [.035, 1.38, .62]));
+  // 雙開大門、階梯與雨遮
+  g.add(mk(T, rbox(T, .42, .56, .08, .03, 2), wood, [0, .28, .57]));
+  g.add(mk(T, rbox(T, .54, .07, .22, .02, 2), roof, [0, .62, .64]));
+  g.add(mk(T, rbox(T, .68, .08, .28, .02, 2), mat(T, '#cfd8dc', { roughness: .6 }), [0, .04, .68]));
+  // 兩排 8 扇帶白框教室窗戶
+  [-.9, -.56, .56, .9].forEach(x => {
+    [.44, .88].forEach(y => {
+      g.add(mk(T, rbox(T, .26, .3, .05, .02, 2), white, [x, y, .465]));
+      g.add(mk(T, rbox(T, .2, .24, .06, .01, 2), glass, [x, y, .47]));
+    });
   });
-  // 旗杆與國旗感小旗
-  g.add(mk(T, new T.CylinderGeometry(.025, .025, 1.2, 6), '#cfd8dc', [-1.42, .6, .45]));
-  g.add(mk(T, new T.BoxGeometry(.36, .22, .03), '#e53935', [-1.24, 1.08, .45]));
+  // 旗杆與飄旗
+  g.add(mk(T, capsule(T, .024, 1.2, 10), mat(T, '#cfd8dc', { metalness: .7, roughness: .22 }), [-1.42, .62, .45]));
+  g.add(mk(T, rbox(T, .38, .24, .03, .01, 2), mat(T, '#ef5350', { roughness: .5 }), [-1.22, 1.1, .45]));
   return g;
 });
 
 // 5. 台北 101
 W3D.add('taipei_101', '台北 101', '建築與自然', T => {
   const g = new T.Group();
-  const glass = '#26a69a', trim = '#b2dfdb', base = '#546e7a';
-  // 基座裙樓（貼地 y=0）
-  g.add(mk(T, new T.BoxGeometry(1.16, .62, 1.16), base, [0, .31, 0]));
-  g.add(mk(T, new T.BoxGeometry(.84, .58, .84), glass, [0, .9, 0]));
-  // 經典 8 節倒梯形竹節塔身
+  const glass = mat(T, '#28b3a5', { roughness: .16, metalness: .25 });
+  const trim = mat(T, '#c4f0ec', { roughness: .32, metalness: .35 });
+  const base = mat(T, '#546e7a', { roughness: .55 });
+  const gold = mat(T, '#ffd24d', { metalness: .7, roughness: .25 });
+  // 基座裙樓與門廊（貼地 y=0）
+  g.add(mk(T, rbox(T, 1.2, .56, 1.2, .06, 3), base, [0, .28, 0]));
+  g.add(mk(T, rbox(T, .86, .56, .86, .05, 3), glass, [0, .84, 0]));
+  g.add(mk(T, rbox(T, .44, .32, .08, .03, 2), trim, [0, .2, .61]));
+  // 經典 8 節倒梯形竹節塔身 + 轉角雲紋裝飾
   for (let i = 0; i < 8; i++) {
-    const y = 1.34 + i * .34;
+    const y = 1.28 + i * .34;
     const s = 1 - i * .018;
-    g.add(mk(T, new T.CylinderGeometry(.42 * s, .33 * s, .32, 4), glass, [0, y, 0], [0, 45 * D, 0]));
-    g.add(mk(T, new T.CylinderGeometry(.44 * s, .44 * s, .04, 4), trim, [0, y + .15, 0], [0, 45 * D, 0]));
+    g.add(mk(T, new T.CylinderGeometry(.43 * s, .33 * s, .32, 4), glass, [0, y, 0], [0, 45 * D, 0]));
+    g.add(mk(T, new T.CylinderGeometry(.45 * s, .44 * s, .045, 4), trim, [0, y + .155, 0], [0, 45 * D, 0]));
+    if (i === 0) {
+      // 如意銅錢圖騰
+      g.add(mk(T, new T.TorusGeometry(.11, .022, 10, 18), gold, [0, y, .28]));
+    }
   }
   // 頂部收窄塔冠與避雷針尖塔
-  g.add(mk(T, new T.BoxGeometry(.44, .34, .44), glass, [0, 4.06, 0]));
-  g.add(mk(T, new T.BoxGeometry(.28, .3, .28), trim, [0, 4.36, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.025, .07, .66, 6), '#cfd8dc', [0, 4.82, 0]));
+  g.add(mk(T, rbox(T, .46, .34, .46, .04, 3), glass, [0, 4.0, 0]));
+  g.add(mk(T, rbox(T, .3, .3, .3, .04, 3), trim, [0, 4.3, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.024, .075, .68, 18), mat(T, '#dce4e8', { metalness: .75, roughness: .2 }), [0, 4.76, 0]));
+  g.add(mk(T, new T.SphereGeometry(.045, 14, 12), mat(T, '#ef5350', { emissive: '#ff1744', emissiveIntensity: .7 }), [0, 5.12, 0]));
   return g;
 });
 
 // 6. 涼亭
 W3D.add('pavilion', '涼亭', '建築與自然', T => {
   const g = new T.Group();
-  const red = '#c62828', roof = '#2e7d32', stone = '#d7ccc8', gold = '#ffd54f';
-  // 八角石基台（貼地 y=0）
+  const red = mat(T, '#cf322d', { roughness: .42 });
+  const roof = mat(T, '#2e8540', { roughness: .42 });
+  const stone = mat(T, '#e3dad0', { roughness: .68 });
+  const gold = mat(T, '#ffd24d', { metalness: .72, roughness: .22 });
+  // 六角石基台與前階梯（貼地 y=0）
   g.add(mk(T, new T.CylinderGeometry(1.06, 1.16, .2, 6), stone, [0, .1, 0]));
-  g.add(mk(T, new T.BoxGeometry(.56, .1, .34), stone, [0, .05, 1.1]));
-  // 6 根紅柱與護欄座椅
+  g.add(mk(T, rbox(T, .56, .1, .32, .02, 2), stone, [0, .05, 1.08]));
+  // 6 根朱紅立柱、柱礎與橫欄座椅
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2 + 30 * D;
     const x = Math.cos(a) * .84, z = Math.sin(a) * .84;
-    g.add(mk(T, new T.CylinderGeometry(.065, .07, 1.24, 8), red, [x, .82, z]));
+    g.add(mk(T, new T.CylinderGeometry(.065, .072, 1.24, 20), red, [x, .82, z]));
+    g.add(mk(T, new T.CylinderGeometry(.1, .11, .1, 18), stone, [x, .24, z]));
+    if (i !== 1) {
+      const a2 = ((i + 1) / 6) * Math.PI * 2 + 30 * D;
+      const mx = (x + Math.cos(a2) * .84) / 2, mz = (z + Math.sin(a2) * .84) / 2;
+      g.add(mk(T, rbox(T, .76, .08, .16, .02, 2), red, [mx, .48, mz], [0, -a - 60 * D, 0]));
+    }
   }
-  // 中央小石桌
-  g.add(mk(T, new T.CylinderGeometry(.28, .22, .42, 8), stone, [0, .41, 0]));
-  // 雙層飛簷六角屋頂與寶頂
-  g.add(mk(T, new T.ConeGeometry(1.28, .58, 6), roof, [0, 1.72, 0]));
+  // 中央石圓桌
+  g.add(mk(T, new T.CylinderGeometry(.28, .22, .42, 20), stone, [0, .41, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.34, .34, .06, 22), stone, [0, .62, 0]));
+  // 雙層飛簷六角瓦頂與金葫蘆寶頂
+  g.add(mk(T, new T.ConeGeometry(1.3, .58, 6), roof, [0, 1.72, 0]));
   g.add(mk(T, new T.CylinderGeometry(.56, .66, .24, 6), red, [0, 2.02, 0]));
-  g.add(mk(T, new T.ConeGeometry(.78, .52, 6), roof, [0, 2.38, 0]));
-  g.add(mk(T, new T.SphereGeometry(.1, 8, 8), gold, [0, 2.68, 0], [0, 0, 0], [1, 1, 1], { metalness: .5 }));
+  g.add(mk(T, new T.ConeGeometry(.8, .52, 6), roof, [0, 2.38, 0]));
+  g.add(mk(T, new T.SphereGeometry(.11, 18, 14), gold, [0, 2.68, 0]));
+  g.add(mk(T, new T.SphereGeometry(.065, 14, 12), gold, [0, 2.8, 0]));
   return g;
 });
 
 // 7. 帳篷
 W3D.add('tent', '帳篷', '建築與自然', T => {
   const g = new T.Group();
-  const orange = '#ff7043', cream = '#fff8e1', dark = '#3e2723', grass = '#66bb6a';
-  // 草地底墊
-  g.add(mk(T, new T.CylinderGeometry(1.24, 1.28, .08, 12), grass, [0, .04, 0]));
-  // 三角帳篷主體（ExtrudeGeometry）
+  const orange = mat(T, '#ff7342', { roughness: .75 });
+  const cream = mat(T, '#fff8e5', { roughness: .78 });
+  const dark = mat(T, '#3e2723', { roughness: .8 });
+  const wood = mat(T, '#8d5b34', { roughness: .7 });
+  // 圓潤三角帳篷直接立於 y=0（移除大綠盤）
   const s = new T.Shape();
-  s.moveTo(-.88, 0); s.lineTo(.88, 0); s.lineTo(0, 1.28); s.closePath();
-  g.add(mk(T, new T.ExtrudeGeometry(s, { depth: 1.56, bevelEnabled: false }), orange, [0, .08, -.78]));
-  // 門簾開口與內側深色空間
-  const door = new T.Shape();
-  door.moveTo(-.44, 0); door.lineTo(.44, 0); door.lineTo(0, .86); door.closePath();
-  g.add(mk(T, new T.ExtrudeGeometry(door, { depth: .04, bevelEnabled: false }), dark, [0, .08, .77]));
-  // 翻開的門布
+  s.moveTo(-.88, 0); s.lineTo(.88, 0); s.quadraticCurveTo(.42, .68, 0, 1.28); s.quadraticCurveTo(-.42, .68, -.88, 0);
+  g.add(mk(T, new T.ExtrudeGeometry(s, { depth: 1.56, bevelEnabled: true, bevelSize: .04, bevelThickness: .04, bevelSegments: 3 }), orange, [0, .04, -.78]));
+  // 門簾深色內裡與捲起門布
+  const d = new T.Shape();
+  d.moveTo(-.44, 0); d.lineTo(.44, 0); d.lineTo(0, .86); d.closePath();
+  g.add(mk(T, new T.ExtrudeGeometry(d, { depth: .04, bevelEnabled: false }), dark, [0, .04, .79]));
   [-1, 1].forEach(side => {
-    g.add(mk(T, new T.ConeGeometry(.24, .82, 3), cream, [side * .48, .48, .82], [0, 0, side * 22 * D]));
+    g.add(mk(T, capsule(T, .09, .62, 14), cream, [side * .38, .44, .84], [0, 0, side * 26 * D]));
   });
-  // 營柱與小營火
-  g.add(mk(T, new T.CylinderGeometry(.03, .03, 1.4, 6), '#8d6e63', [0, .74, .78]));
-  g.add(mk(T, new T.CylinderGeometry(.03, .03, 1.4, 6), '#8d6e63', [0, .74, -.78]));
-  g.add(mk(T, new T.ConeGeometry(.14, .32, 6), '#ffb300', [.76, .24, .88], [0, 0, 0], [1, 1, 1], { emissive: '#ff6f00', emissiveIntensity: .6 }));
-  g.add(mk(T, new T.CylinderGeometry(.04, .04, .36, 6), dark, [.76, .12, .88], [90 * D, 45 * D, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.04, .04, .36, 6), dark, [.76, .12, .88], [90 * D, -45 * D, 0]));
+  // 營柱、頂樑、小旗與石頭圍營火
+  g.add(mk(T, capsule(T, .03, 1.34, 10), wood, [0, .7, .8]));
+  g.add(mk(T, capsule(T, .03, 1.34, 10), wood, [0, .7, -.8]));
+  g.add(mk(T, capsule(T, .026, 1.66, 10), wood, [0, 1.34, 0], [90 * D, 0, 0]));
+  g.add(mk(T, rbox(T, .26, .16, .03, .01, 2), mat(T, '#ffca28', { roughness: .5 }), [.14, 1.46, .8]));
+  // 營火木柴、火苗與圍石
+  g.add(mk(T, capsule(T, .045, .36, 10), wood, [.86, .08, .72], [90 * D, 40 * D, 0]));
+  g.add(mk(T, capsule(T, .045, .36, 10), wood, [.86, .08, .72], [90 * D, -40 * D, 0]));
+  g.add(mk(T, new T.ConeGeometry(.14, .34, 16), mat(T, '#ff9800', { emissive: '#ff6f00', emissiveIntensity: .7 }), [.86, .22, .72]));
+  g.add(mk(T, new T.ConeGeometry(.08, .22, 14), mat(T, '#fff176', { emissive: '#ffeb3b', emissiveIntensity: .8 }), [.86, .19, .72]));
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    g.add(mk(T, new T.SphereGeometry(.07, 12, 10), mat(T, '#90a4ae', { roughness: .8 }), [.86 + Math.cos(a) * .24, .06, .72 + Math.sin(a) * .24], [0, 0, 0], [1, .75, 1]));
+  }
   return g;
 });
 
 // 8. 樹屋
 W3D.add('treehouse', '樹屋', '建築與自然', T => {
   const g = new T.Group();
-  const trunk = '#6d4c41', wood = '#c88a4b', roof = '#d84315', leaf = '#4caf50';
-  // 粗壯樹幹與草地
-  g.add(mk(T, new T.CylinderGeometry(.92, 1.0, .1, 12), '#81c784', [0, .05, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.32, .44, 1.42, 8), trunk, [0, .76, 0]));
-  // 木造平台與繩梯
-  g.add(mk(T, new T.BoxGeometry(1.36, .12, 1.24), wood, [0, 1.44, .06]));
+  const trunk = mat(T, '#6e4b3a', { roughness: .8 });
+  const wood = mat(T, '#cf8f52', { roughness: .68 });
+  const wall = mat(T, '#f0c68c', { roughness: .65 });
+  const roof = mat(T, '#d94826', { roughness: .48 });
+  const leaf = mat(T, '#4db854', { roughness: .75 });
+  const leaf2 = mat(T, '#6ad166', { roughness: .75 });
+  // 粗壯樹幹與盤根（貼地 y=0，無大圓盤）
+  g.add(mk(T, lathe(T, [[.54, 0], [.42, .25], [.32, .9], [.34, 1.44]], 24), trunk, [0, 0, 0]));
+  // 木平台、護欄與繩梯
+  g.add(mk(T, rbox(T, 1.42, .12, 1.28, .04, 3), wood, [0, 1.44, .06]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.CylinderGeometry(.025, .025, 1.38, 6), '#d7ccc8', [s * .18, .75, .64]));
+    g.add(mk(T, capsule(T, .022, 1.38, 10), mat(T, '#e0d3c3', { roughness: .8 }), [s * .18, .72, .64]));
+    g.add(mk(T, capsule(T, .035, .36, 10), wood, [s * .64, 1.66, .62]));
   });
+  g.add(mk(T, rbox(T, 1.34, .05, .05, .02, 2), wood, [0, 1.82, .62]));
   for (let i = 0; i < 5; i++) {
-    g.add(mk(T, new T.BoxGeometry(.36, .04, .06), wood, [0, .28 + i * .24, .64]));
+    g.add(mk(T, rbox(T, .38, .045, .06, .01, 2), wood, [0, .24 + i * .24, .64]));
   }
-  // 小木屋與斜屋頂
-  g.add(mk(T, new T.BoxGeometry(.96, .76, .88), '#e6b87c', [0, 1.88, -.02]));
-  g.add(mk(T, new T.ConeGeometry(.86, .58, 4), roof, [0, 2.54, -.02], [0, 45 * D, 0]));
-  g.add(mk(T, new T.BoxGeometry(.26, .42, .06), trunk, [0, 1.72, .43]));
-  g.add(mk(T, new T.BoxGeometry(.22, .22, .06), '#fff59d', [.32, 1.98, .43]));
-  // 茂密樹冠球簇
-  [[-.76, 1.96, -.1], [.76, 1.96, -.1], [0, 2.34, -.64], [-.54, 2.48, -.42], [.54, 2.48, -.42]].forEach(([x, y, z]) => {
-    g.add(mk(T, new T.IcosahedronGeometry(.48, 1), leaf, [x, y, z]));
+  // 圓角小木屋、斜屋頂、門與發亮暖窗
+  g.add(mk(T, rbox(T, .98, .76, .88, .06, 3), wall, [0, 1.88, -.02]));
+  g.add(mk(T, new T.ConeGeometry(.86, .58, 4), roof, [0, 2.52, -.02], [0, 45 * D, 0]));
+  g.add(mk(T, rbox(T, .28, .44, .08, .03, 2), trunk, [-.12, 1.72, .43]));
+  g.add(mk(T, rbox(T, .24, .24, .07, .02, 2), wood, [.26, 1.98, .43]));
+  g.add(mk(T, rbox(T, .18, .18, .08, .02, 2), mat(T, '#fff59d', { emissive: '#ffeb3b', emissiveIntensity: .45 }), [.26, 1.98, .44]));
+  // 蓬鬆圓球樹冠簇
+  [
+    [-.78, 1.96, -.08, .46], [.78, 1.96, -.08, .46], [0, 2.34, -.64, .5],
+    [-.56, 2.48, -.42, .42], [.56, 2.48, -.42, .42], [0, 2.74, -.32, .38]
+  ].forEach(([x, y, z, r], i) => {
+    g.add(mk(T, new T.SphereGeometry(r, 22, 16), i % 2 ? leaf2 : leaf, [x, y, z]));
   });
   return g;
 });
@@ -1446,48 +1881,59 @@ W3D.add('treehouse', '樹屋', '建築與自然', T => {
 // 9. 溜滑梯
 W3D.add('slide', '溜滑梯', '建築與自然', T => {
   const g = new T.Group();
-  const blue = '#1e88e5', yellow = '#ffca28', red = '#ef5350';
-  // 後方四根支柱與平台（貼地 y=0）
+  const blue = mat(T, '#2484e5', { roughness: .38 });
+  const yellow = mat(T, '#ffca28', { roughness: .35 });
+  const red = mat(T, '#ef5350', { roughness: .38 });
+  // 四根圓柱支柱與防滑腳墊（貼地 y=0）
   [[-.34, -.68], [.34, -.68], [-.34, -.12], [.34, -.12]].forEach(([x, z]) => {
-    g.add(mk(T, new T.CylinderGeometry(.055, .055, 1.48, 8), blue, [x, .74, z]));
+    g.add(mk(T, capsule(T, .052, 1.44, 14), blue, [x, .77, z]));
+    g.add(mk(T, new T.CylinderGeometry(.085, .095, .06, 18), red, [x, .03, z]));
   });
-  g.add(mk(T, new T.BoxGeometry(.76, .1, .64), red, [0, 1.18, -.4]));
-  // 頂部安全護欄
+  // 平台與頂部圓弧護欄
+  g.add(mk(T, rbox(T, .78, .1, .66, .04, 3), red, [0, 1.18, -.4]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.BoxGeometry(.06, .06, .64), red, [s * .34, 1.48, -.4]));
+    g.add(mk(T, capsule(T, .035, .58, 12), red, [s * .34, 1.5, -.4], [90 * D, 0, 0]));
+    g.add(mk(T, capsule(T, .035, 1.24, 12), blue, [s * .34, .62, -.82], [-18 * D, 0, 0]));
   });
-  // 階梯（5 階）
+  // 5 階圓角踏板
   for (let i = 0; i < 5; i++) {
-    g.add(mk(T, new T.BoxGeometry(.64, .06, .14), yellow, [0, .2 + i * .22, -.92 + i * .06]));
+    g.add(mk(T, rbox(T, .66, .065, .15, .025, 2), yellow, [0, .2 + i * .22, -.94 + i * .065]));
   }
-  // 滑道與兩側護邊（朝 +z 滑下至 y=0）
-  g.add(mk(T, new T.BoxGeometry(.64, .08, 1.66), yellow, [0, .64, .56], [42 * D, 0, 0]));
+  // 光滑圓弧滑道、兩側護邊與緩衝尾段
+  g.add(mk(T, rbox(T, .66, .08, 1.64, .03, 3), yellow, [0, .64, .54], [42 * D, 0, 0]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.BoxGeometry(.07, .2, 1.68), red, [s * .32, .72, .56], [42 * D, 0, 0]));
+    g.add(mk(T, rbox(T, .08, .22, 1.66, .035, 3), red, [s * .33, .72, .54], [42 * D, 0, 0]));
+    g.add(mk(T, rbox(T, .08, .18, .38, .03, 2), red, [s * .33, .13, 1.3]));
   });
-  // 滑道末端緩衝段
-  g.add(mk(T, new T.BoxGeometry(.64, .08, .36), yellow, [0, .06, 1.32]));
+  g.add(mk(T, rbox(T, .66, .08, .38, .03, 3), yellow, [0, .05, 1.3]));
   return g;
 });
 
 // 10. 鞦韆
 W3D.add('swing', '鞦韆', '建築與自然', T => {
   const g = new T.Group();
-  const red = '#e53935', yellow = '#ffb300', rope = '#8d6e63', seat = '#1e88e5';
-  // 左右 A 字支架（貼地 y=0）
+  const red = mat(T, '#e53935', { roughness: .38 });
+  const yellow = mat(T, '#ffb81c', { roughness: .38 });
+  const metal = mat(T, '#cfd8dc', { metalness: .72, roughness: .22 });
+  const seat = mat(T, '#2484e5', { roughness: .42 });
+  // 左右 A 字圓管支架與腳座（貼地 y=0）
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.CylinderGeometry(.055, .06, 1.98, 8), red, [s * .96, .92, .42], [-22 * D, 0, 0]));
-    g.add(mk(T, new T.CylinderGeometry(.055, .06, 1.98, 8), red, [s * .96, .92, -.42], [22 * D, 0, 0]));
-    g.add(mk(T, new T.CylinderGeometry(.04, .04, .96, 6), yellow, [s * .96, .76, 0], [90 * D, 0, 0]));
+    g.add(mk(T, capsule(T, .052, 1.92, 14), red, [s * .96, .92, .42], [-22 * D, 0, 0]));
+    g.add(mk(T, capsule(T, .052, 1.92, 14), red, [s * .96, .92, -.42], [22 * D, 0, 0]));
+    g.add(mk(T, capsule(T, .038, .9, 12), yellow, [s * .96, .78, 0], [90 * D, 0, 0]));
+    g.add(mk(T, new T.SphereGeometry(.095, 16, 12), yellow, [s * .96, 1.84, 0]));
+    g.add(mk(T, new T.CylinderGeometry(.08, .09, .06, 16), yellow, [s * .96, .03, .78]));
+    g.add(mk(T, new T.CylinderGeometry(.08, .09, .06, 16), yellow, [s * .96, .03, -.78]));
   });
-  // 頂部橫樑
-  g.add(mk(T, new T.CylinderGeometry(.07, .07, 2.26, 8), yellow, [0, 1.84, 0], [0, 0, 90 * D]));
-  // 兩組鞦韆吊繩與坐墊
+  // 頂部粗橫樑
+  g.add(mk(T, capsule(T, .068, 2.12, 16), yellow, [0, 1.84, 0], [0, 0, 90 * D]));
+  // 兩組金屬吊環、吊鍊與圓角坐墊
   [-.38, .38].forEach(cx => {
     [-.16, .16].forEach(dx => {
-      g.add(mk(T, new T.CylinderGeometry(.02, .02, 1.28, 6), rope, [cx + dx, 1.18, 0]));
+      g.add(mk(T, new T.TorusGeometry(.055, .016, 8, 16), metal, [cx + dx, 1.78, 0], [0, 90 * D, 0]));
+      g.add(mk(T, tube(T, [[cx + dx, 1.76, 0], [cx + dx, 1.12, .04], [cx + dx, .52, 0]], .018, 14, 8, false), metal));
     });
-    g.add(mk(T, new T.BoxGeometry(.44, .07, .24), seat, [cx, .52, 0]));
+    g.add(mk(T, rbox(T, .46, .08, .26, .03, 3), seat, [cx, .5, 0]));
   });
   return g;
 });
@@ -1495,91 +1941,127 @@ W3D.add('swing', '鞦韆', '建築與自然', T => {
 // 11. 向日葵
 W3D.add('sunflower', '向日葵', '建築與自然', T => {
   const g = new T.Group();
-  const stem = '#43a047', center = '#5d4037', petal = '#ffca28', pot = '#d86c3b';
-  // 花盆底座（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.42, .32, .48, 10), pot, [0, .24, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.46, .44, .1, 10), '#e87e4c', [0, .48, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.38, .38, .06, 10), '#4e342e', [0, .5, 0]));
-  // 莖與兩片大葉子
-  g.add(mk(T, new T.CylinderGeometry(.065, .08, 1.28, 8), stem, [0, 1.14, 0]));
+  const pot = mat(T, '#d96c3b', { roughness: .55 });
+  const stem = mat(T, '#43a047', { roughness: .52 });
+  const leaf = mat(T, '#5ec258', { roughness: .55 });
+  const center = mat(T, '#543828', { roughness: .75 });
+  const petal = mat(T, '#ffca28', { roughness: .42 });
+  const petal2 = mat(T, '#ffa726', { roughness: .42 });
+  // 圓潤旋轉體陶盆與土壤（貼地 y=0）
+  g.add(mk(T, lathe(T, [[0, 0], [.32, 0], [.42, .44], [.47, .46], [.47, .56], [.38, .56], [.36, .48]], 26), pot));
+  g.add(mk(T, new T.CylinderGeometry(.38, .38, .06, 22), center, [0, .49, 0]));
+  // 微彎花莖與兩片飽滿綠葉
+  g.add(mk(T, tube(T, [[0, .5, 0], [-.04, 1.12, 0], [0, 1.76, .06]], .065, 18, 12, false), stem));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.26, 8, 6), '#66bb6a', [s * .28, .96, .04], [0, 0, -s * 28 * D], [1.2, .35, .85]));
+    g.add(mk(T, new T.SphereGeometry(.28, 20, 14), leaf, [s * .32, 1.0, .02], [0, 0, -s * 28 * D], [1.2, .25, .82]));
   });
-  // 花盤（朝 +z 微笑綻放）
-  g.add(mk(T, new T.CylinderGeometry(.34, .34, .14, 12), center, [0, 1.82, .08], [76 * D, 0, 0]));
-  // 12 片黃花瓣
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2;
-    g.add(mk(T, new T.ConeGeometry(.12, .36, 4), petal, [Math.cos(a) * .46, 1.82 + Math.sin(a) * .46, .08], [0, 0, a - 90 * D], [1, 1, .35]));
+  // 花盤與雙層 16 片飽滿向日葵花瓣（朝 +z）
+  g.add(mk(T, new T.SphereGeometry(.34, 24, 18), center, [0, 1.82, .12], [0, 0, 0], [1, 1, .45]));
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const isBack = i % 2 === 1;
+    g.add(mk(T, new T.SphereGeometry(.14, 16, 12), isBack ? petal2 : petal, [Math.cos(a) * .44, 1.82 + Math.sin(a) * .44, isBack ? .06 : .1], [0, 0, a], [1.45, .65, .3]));
   }
+  // 可愛小笑臉
+  [-1, 1].forEach(s => {
+    g.add(mk(T, new T.SphereGeometry(.045, 14, 10), mat(T, '#1a120d', { roughness: .1 }), [s * .12, 1.88, .26]));
+    g.add(mk(T, new T.SphereGeometry(.016, 10, 8), mat(T, '#ffffff', { roughness: .1 }), [s * .108, 1.895, .3]));
+  });
   return g;
 });
 
 // 12. 仙人掌
 W3D.add('cactus', '仙人掌', '建築與自然', T => {
   const g = new T.Group();
-  const green = '#43a047', pot = '#d8703c', flower = '#ff5252';
-  // 陶盆（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.52, .38, .54, 10), pot, [0, .27, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.56, .54, .1, 10), '#e8824c', [0, .54, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.46, .46, .06, 10), '#d7b377', [0, .56, 0]));
-  // 主柱與頂圓帽
-  g.add(mk(T, new T.CylinderGeometry(.24, .26, 1.24, 8), green, [0, 1.18, 0]));
-  g.add(mk(T, new T.SphereGeometry(.24, 8, 8), green, [0, 1.8, 0]));
-  // 左右兩根彎曲分支
-  g.add(mk(T, new T.CylinderGeometry(.14, .14, .44, 7), green, [-.34, 1.12, 0], [0, 0, 90 * D]));
-  g.add(mk(T, new T.CylinderGeometry(.14, .14, .54, 7), green, [-.52, 1.38, 0]));
-  g.add(mk(T, new T.SphereGeometry(.14, 7, 7), green, [-.52, 1.65, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.13, .13, .38, 7), green, [.32, 1.32, 0], [0, 0, 90 * D]));
-  g.add(mk(T, new T.CylinderGeometry(.13, .13, .44, 7), green, [.48, 1.54, 0]));
-  g.add(mk(T, new T.SphereGeometry(.13, 7, 7), green, [.48, 1.76, 0]));
-  // 頂端小紅花
-  g.add(mk(T, new T.IcosahedronGeometry(.13, 0), flower, [0, 2.08, 0]));
+  const pot = mat(T, '#db723f', { roughness: .55 });
+  const green = mat(T, '#46a84c', { roughness: .58 });
+  const darkG = mat(T, '#2e7d32', { roughness: .6 });
+  const flower = mat(T, '#ff5c77', { roughness: .42 });
+  // 旋轉體陶盆與黃沙（貼地 y=0）
+  g.add(mk(T, lathe(T, [[0, 0], [.38, 0], [.5, .48], [.56, .5], [.56, .62], [.46, .62], [.44, .54]], 26), pot));
+  g.add(mk(T, new T.CylinderGeometry(.46, .46, .06, 24), mat(T, '#e6c280', { roughness: .8 }), [0, .55, 0]));
+  // 圓潤膠囊主幹與稜肋條紋
+  g.add(mk(T, capsule(T, .25, 1.06, 22), green, [0, 1.24, 0]));
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    g.add(mk(T, capsule(T, .03, 1.02, 8), darkG, [Math.cos(a) * .235, 1.24, Math.sin(a) * .235]));
+  }
+  // 左右兩支圓弧彎手臂
+  g.add(mk(T, tube(T, [[-.2, 1.12, 0], [-.5, 1.12, 0], [-.52, 1.62, 0]], .135, 18, 14, false), green));
+  g.add(mk(T, new T.SphereGeometry(.135, 18, 14), green, [-.52, 1.62, 0]));
+  g.add(mk(T, tube(T, [[.2, 1.3, 0], [.46, 1.3, 0], [.48, 1.72, 0]], .125, 18, 14, false), green));
+  g.add(mk(T, new T.SphereGeometry(.125, 18, 14), green, [.48, 1.72, 0]));
+  // 頂部盛開 6 瓣小紅花
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    g.add(mk(T, new T.SphereGeometry(.095, 14, 12), flower, [Math.cos(a) * .12, 2.06, Math.sin(a) * .12], [0, 0, 0], [1, .6, 1]));
+  }
+  g.add(mk(T, new T.SphereGeometry(.085, 14, 12), mat(T, '#ffeb3b', { roughness: .4 }), [0, 2.1, 0]));
+  // 兩顆小石子裝飾
+  g.add(mk(T, new T.SphereGeometry(.07, 12, 10), mat(T, '#b0bec5', { roughness: .8 }), [.28, .6, .24], [0, 0, 0], [1.2, .65, 1]));
+  g.add(mk(T, new T.SphereGeometry(.055, 12, 10), mat(T, '#cfd8dc', { roughness: .8 }), [-.26, .6, .28], [0, 0, 0], [1, .7, 1.2]));
   return g;
 });
 
 // 13. 蘑菇
 W3D.add('mushroom', '蘑菇', '建築與自然', T => {
   const g = new T.Group();
-  const cap = '#e53935', stem = '#fff3e0', spot = '#ffffff';
-  // 粗蘑菇柄（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.28, .38, .86, 10), stem, [0, .43, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.68, .68, .08, 12), '#ffe0b2', [0, .86, 0]));
-  // 紅傘蓋
-  g.add(mk(T, new T.SphereGeometry(.76, 14, 10, 0, Math.PI * 2, 0, Math.PI * .52), cap, [0, .86, 0], [0, 0, 0], [1, .84, 1]));
-  // 白色圓點（7 顆）
-  [[0, 1.48, 0], [.42, 1.24, .32], [-.42, 1.24, .32], [.46, 1.18, -.28], [-.46, 1.18, -.28], [0, 1.26, .54], [0, 1.26, -.54]].forEach(([x, y, z]) => {
-    g.add(mk(T, new T.SphereGeometry(.12, 8, 6), spot, [x, y, z]));
+  const cap = mat(T, '#e63935', { roughness: .35 });
+  const stem = mat(T, '#fff3e0', { roughness: .6 });
+  const gill = mat(T, '#f5d9b5', { roughness: .65 });
+  const spot = mat(T, '#ffffff', { roughness: .4 });
+  // 圓潤旋轉體蘑菇柄（貼地 y=0）
+  g.add(mk(T, lathe(T, [[0, 0], [.36, 0], [.38, .22], [.28, .58], [.26, .88]], 26), stem));
+  g.add(mk(T, new T.CylinderGeometry(.68, .66, .08, 26), gill, [0, .86, 0]));
+  // 飽滿亮面紅傘蓋
+  g.add(mk(T, new T.SphereGeometry(.76, 28, 20, 0, Math.PI * 2, 0, Math.PI * .52), cap, [0, .86, 0], [0, 0, 0], [1, .84, 1]));
+  // 9 顆圓潤白色斑點
+  [
+    [0, 1.48, 0, .14], [.44, 1.24, .32, .12], [-.44, 1.24, .32, .12],
+    [.46, 1.18, -.3, .11], [-.46, 1.18, -.3, .11], [0, 1.24, .56, .12],
+    [0, 1.24, -.56, .11], [.58, 1.02, .02, .1], [-.58, 1.02, .02, .1]
+  ].forEach(([x, y, z, r]) => {
+    g.add(mk(T, new T.SphereGeometry(r, 16, 12), spot, [x, y, z]));
   });
-  // 旁邊迷你小蘑菇
-  g.add(mk(T, new T.CylinderGeometry(.1, .14, .32, 8), stem, [.56, .16, .34]));
-  g.add(mk(T, new T.SphereGeometry(.26, 10, 8, 0, Math.PI * 2, 0, Math.PI * .52), cap, [.56, .32, .34]));
+  // 旁邊可愛迷你小蘑菇與小草葉
+  g.add(mk(T, lathe(T, [[0, 0], [.14, 0], [.1, .34]], 18), stem, [.56, 0, .34]));
+  g.add(mk(T, new T.SphereGeometry(.26, 22, 16, 0, Math.PI * 2, 0, Math.PI * .52), cap, [.56, .32, .34]));
+  [[.56, .56, .34], [.68, .44, .44], [.44, .44, .42]].forEach(([x, y, z]) => {
+    g.add(mk(T, new T.SphereGeometry(.05, 12, 10), spot, [x, y, z]));
+  });
   return g;
 });
 
 // 14. 椰子樹
 W3D.add('coconut_tree', '椰子樹', '建築與自然', T => {
   const g = new T.Group();
-  const trunk = '#8d6e63', leaf = '#43a047', nut = '#5d4037', sand = '#ffe082';
-  // 沙丘小島底座（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.72, .96, .18, 10), sand, [0, .09, 0]));
-  // 微彎節狀樹幹
-  for (let i = 0; i < 6; i++) {
-    const r = .2 - i * .016;
-    g.add(mk(T, new T.CylinderGeometry(r * .92, r, .34, 7), trunk, [Math.sin(i * .25) * .18, .32 + i * .3, 0], [0, 0, -i * 3 * D]));
+  const trunk = mat(T, '#966b4e', { roughness: .78 });
+  const ring = mat(T, '#755038', { roughness: .8 });
+  const leaf = mat(T, '#46ab4c', { roughness: .52 });
+  const leaf2 = mat(T, '#62c45e', { roughness: .52 });
+  const nut = mat(T, '#5c3d28', { roughness: .7 });
+  // 小巧微拱沙丘（貼地 y=0）
+  g.add(mk(T, new T.SphereGeometry(.62, 22, 14, 0, Math.PI * 2, 0, Math.PI * .5), mat(T, '#ffe28a', { roughness: .82 }), [0, 0, 0], [0, 0, 0], [1, .28, 1]));
+  // 弧形樹幹與節環（7 節）
+  for (let i = 0; i < 7; i++) {
+    const r = .2 - i * .014;
+    const x = Math.sin(i * .24) * .22, y = .22 + i * .28;
+    g.add(mk(T, new T.CylinderGeometry(r * .9, r, .3, 20), trunk, [x, y, 0], [0, 0, -i * 3 * D]));
+    g.add(mk(T, new T.TorusGeometry(r * .96, .016, 8, 18), ring, [x, y + .13, 0], [90 * D, -i * 3 * D, 0]));
   }
-  const topX = Math.sin(5 * .25) * .18, topY = 2.02;
-  // 3 顆椰子
+  const topX = Math.sin(6 * .24) * .22, topY = 2.04;
+  // 3 顆飽滿椰子
   [[.16, .14], [-.16, .14], [0, -.18]].forEach(([dx, dz]) => {
-    g.add(mk(T, new T.SphereGeometry(.14, 8, 8), nut, [topX + dx, topY - .12, dz]));
+    g.add(mk(T, new T.SphereGeometry(.14, 18, 14), nut, [topX + dx, topY - .1, dz]));
   });
-  // 6 片放射下垂大椰葉
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
+  // 8 片雙層柔美下垂大椰葉
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
     const arm = new T.Group();
-    arm.position.set(topX, topY, 0);
+    arm.position.set(topX, topY + .04, 0);
     arm.rotation.y = a;
-    arm.add(mk(T, new T.ConeGeometry(.24, 1.15, 4), leaf, [0, .1, .56], [68 * D, 0, 0], [1, 1, .28]));
+    arm.add(mk(T, tube(T, [[0, 0, 0], [0, .28, .48], [0, -.08, 1.08]], .035, 16, 8, false), leaf));
+    arm.add(mk(T, new T.SphereGeometry(.24, 18, 12), i % 2 ? leaf2 : leaf, [0, .18, .54], [26 * D, 0, 0], [.95, .18, 2.2]));
     g.add(arm);
   }
   return g;
@@ -1588,21 +2070,25 @@ W3D.add('coconut_tree', '椰子樹', '建築與自然', T => {
 // 15. 盆栽
 W3D.add('potted_plant', '盆栽', '建築與自然', T => {
   const g = new T.Group();
-  const pot = '#e07a5f', soil = '#4e342e', leaf1 = '#2e7d32', leaf2 = '#66bb6a';
-  // 圓花盆與盆緣（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.5, .36, .62, 12), pot, [0, .31, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.55, .52, .12, 12), '#f29479', [0, .62, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.44, .44, .06, 12), soil, [0, .65, 0]));
-  // 8 片茂盛放射綠葉
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    const c = i % 2 === 0 ? leaf1 : leaf2;
-    const h = i % 2 === 0 ? .76 : .58;
+  const pot = mat(T, '#e37b5e', { roughness: .52 });
+  const rim = mat(T, '#f29479', { roughness: .5 });
+  const soil = mat(T, '#4e342e', { roughness: .85 });
+  const l1 = mat(T, '#2e8540', { roughness: .48 });
+  const l2 = mat(T, '#5ec258', { roughness: .48 });
+  // 圓滑旋轉體花盆（貼地 y=0）
+  g.add(mk(T, lathe(T, [[0, 0], [.36, 0], [.48, .54], [.55, .56], [.55, .68], [.44, .68], [.42, .6]], 28), pot));
+  g.add(mk(T, new T.TorusGeometry(.51, .035, 10, 26), rim, [0, .62, 0], [90 * D, 0, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.44, .44, .06, 24), soil, [0, .61, 0]));
+  // 10 片飽滿龜背/觀葉植物葉叢
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    const tall = i % 2 === 0;
+    const h = tall ? .84 : .58;
     const grp = new T.Group();
-    grp.position.set(0, .68, 0);
+    grp.position.set(0, .64, 0);
     grp.rotation.y = a;
-    grp.add(mk(T, new T.CylinderGeometry(.03, .035, h * .55, 6), leaf1, [0, h * .25, .14], [24 * D, 0, 0]));
-    grp.add(mk(T, new T.SphereGeometry(.22, 8, 6), c, [0, h * .65, .3], [32 * D, 0, 0], [.85, 1.35, .28]));
+    grp.add(mk(T, tube(T, [[0, 0, 0], [0, h * .45, .14], [0, h * .82, .32]], .028, 12, 8, false), l1));
+    grp.add(mk(T, new T.SphereGeometry(tall ? .22 : .18, 18, 14), tall ? l1 : l2, [0, h * .84, .36], [36 * D, 0, 0], [.9, 1.38, .22]));
     g.add(grp);
   }
   return g;
@@ -1611,59 +2097,90 @@ W3D.add('potted_plant', '盆栽', '建築與自然', T => {
 // 16. 鬱金香
 W3D.add('tulip', '鬱金香', '建築與自然', T => {
   const g = new T.Group();
-  const petal = '#ec407a', petal2 = '#f48fb1', stem = '#43a047', pot = '#f5f5f5';
-  // 白色小花盆（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.4, .3, .48, 10), pot, [0, .24, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.44, .42, .08, 10), '#e0e0e0', [0, .48, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.35, .35, .05, 10), '#5d4037', [0, .5, 0]));
-  // 細長花莖與兩片長葉
-  g.add(mk(T, new T.CylinderGeometry(.045, .05, 1.02, 8), stem, [0, 1.0, 0]));
+  const pot = mat(T, '#f8f9fa', { roughness: .35 });
+  const stripe = mat(T, '#ffb3c1', { roughness: .4 });
+  const stem = mat(T, '#46a84c', { roughness: .5 });
+  const leaf = mat(T, '#62c45e', { roughness: .5 });
+  const p1 = mat(T, '#ec407a', { roughness: .42 });
+  const p2 = mat(T, '#f48fb1', { roughness: .42 });
+  // 圓滑白色陶瓷花盆與粉紅條紋（貼地 y=0）
+  g.add(mk(T, lathe(T, [[0, 0], [.3, 0], [.4, .42], [.45, .44], [.45, .54], [.36, .54], [.34, .46]], 26), pot));
+  g.add(mk(T, new T.TorusGeometry(.36, .022, 10, 24), stripe, [0, .28, 0], [90 * D, 0, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.36, .36, .06, 22), mat(T, '#5d4037', { roughness: .85 }), [0, .47, 0]));
+  // 柔彎花莖與 3 片流線長葉
+  g.add(mk(T, tube(T, [[0, .48, 0], [.03, .96, 0], [0, 1.48, 0]], .045, 16, 10, false), stem));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.ConeGeometry(.14, .78, 4), '#66bb6a', [s * .22, .86, 0], [0, 0, -s * 24 * D], [1, 1, .3]));
+    g.add(mk(T, new T.SphereGeometry(.2, 18, 14), leaf, [s * .22, .86, .04], [0, 0, -s * 26 * D], [.52, 2.2, .18]));
   });
-  // 杯狀花苞（6 片立體花瓣）
-  g.add(mk(T, new T.SphereGeometry(.24, 10, 8), petal, [0, 1.62, 0], [0, 0, 0], [1, 1.15, 1]));
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    g.add(mk(T, new T.ConeGeometry(.14, .46, 5), i % 2 ? petal2 : petal, [Math.cos(a) * .16, 1.72, Math.sin(a) * .16], [Math.sin(a) * 16 * D, 0, -Math.cos(a) * 16 * D]));
+  g.add(mk(T, new T.SphereGeometry(.18, 16, 12), leaf, [0, .82, -.16], [-22 * D, 0, 0], [.45, 2.0, .18]));
+  // 飽滿鬱金香花苞（8 片重疊弧形花瓣 + 金黃花蕊）
+  g.add(mk(T, new T.SphereGeometry(.22, 20, 16), p1, [0, 1.62, 0], [0, 0, 0], [1, 1.12, 1]));
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    g.add(mk(T, new T.SphereGeometry(.16, 18, 14), i % 2 ? p2 : p1, [Math.cos(a) * .16, 1.72, Math.sin(a) * .16], [Math.sin(a) * 18 * D, 0, -Math.cos(a) * 18 * D], [.85, 1.55, .45]));
   }
+  g.add(mk(T, new T.SphereGeometry(.09, 14, 12), mat(T, '#ffd54f', { roughness: .4 }), [0, 1.82, 0]));
   return g;
 });
 
 // 17. 雲朵
 W3D.add('cloud', '雲朵', '建築與自然', T => {
   const g = new T.Group();
-  const white = '#ffffff', shade = '#e3f2fd';
-  // 蓬鬆雲朵本體（底部貼地於 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.82, .88, .12, 12), '#bbdefb', [0, .06, 0], [0, 0, 0], [1.3, 1, .75]));
-  [[0, .72, 0, .54], [-.56, .56, .04, .44], [.58, .54, -.02, .42], [-.26, .88, -.08, .38], [.28, .82, .08, .36], [0, .48, .22, .36], [0, .48, -.22, .34]].forEach(([x, y, z, r]) => {
-    g.add(mk(T, new T.IcosahedronGeometry(r, 1), white, [x, y, z]));
+  const white = mat(T, '#ffffff', { roughness: .72 });
+  const shade = mat(T, '#d6eeff', { roughness: .75 });
+  const rain = mat(T, '#4fc3f7', { roughness: .22, metalness: .1 });
+  const eyeB = mat(T, '#2c3e50', { roughness: .1 });
+  const blush = mat(T, '#ff9eb5', { roughness: .5 });
+  // 蓬鬆立體、聚攏飽滿的雲朵主體（底部自然貼近 y=0，帶淡藍陰影底部）
+  [
+    [0, .58, 0, .52, white], [-.5, .46, .02, .42, white], [.52, .46, -.02, .42, white],
+    [-.24, .82, -.04, .4, white], [.26, .78, .04, .38, white], [0, .94, 0, .36, white],
+    [-.72, .34, 0, .32, shade], [.72, .34, 0, .32, shade], [0, .3, 0, .42, shade],
+    [-.36, .3, .14, .34, shade], [.36, .3, .14, .34, shade], [0, .34, -.2, .36, shade]
+  ].forEach(([x, y, z, r, m]) => {
+    g.add(mk(T, new T.SphereGeometry(r, 24, 18), m, [x, y, z]));
   });
-  // 可愛小雨滴裝飾
+  // 可愛微笑表情（朝 +z）
+  [-1, 1].forEach(s => {
+    g.add(mk(T, new T.SphereGeometry(.058, 16, 12), eyeB, [s * .18, .64, .47]));
+    g.add(mk(T, new T.SphereGeometry(.02, 10, 8), white, [s * .165, .66, .52]));
+    g.add(mk(T, new T.SphereGeometry(.065, 14, 10), blush, [s * .3, .54, .44], [0, 0, 0], [1.15, .65, .45]));
+  });
+  g.add(mk(T, tube(T, [[-.08, .54, .49], [0, .5, .51], [.08, .54, .49]], .016, 10, 8, false), eyeB));
+  // 3 顆立體水滴點綴
   [-.36, 0, .36].forEach(x => {
-    g.add(mk(T, new T.ConeGeometry(.07, .18, 6), '#4fc3f7', [x, .24, .32]));
+    g.add(mk(T, new T.SphereGeometry(.075, 14, 12), rain, [x, .08, .38]));
+    g.add(mk(T, new T.ConeGeometry(.072, .14, 14), rain, [x, .16, .38]));
   });
-  g.add(mk(T, new T.SphereGeometry(.26, 8, 6), shade, [-.66, .42, -.12]));
   return g;
 });
 
 // 18. 高山
 W3D.add('mountain', '高山', '建築與自然', T => {
   const g = new T.Group();
-  const rock = '#546e7a', green = '#4caf50', snow = '#ffffff', trunk = '#6d4c41';
-  // 草地底座（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(1.36, 1.46, .14, 12), green, [0, .07, 0]));
-  // 主峰與白雪山頂
-  g.add(mk(T, new T.ConeGeometry(.96, 2.08, 6), rock, [0, 1.14, -.08]));
-  g.add(mk(T, new T.ConeGeometry(.38, .82, 6), snow, [0, 1.79, -.08]));
-  // 左右側峰
-  g.add(mk(T, new T.ConeGeometry(.68, 1.38, 6), '#607d8b', [-.74, .79, .18]));
-  g.add(mk(T, new T.ConeGeometry(.24, .48, 6), snow, [-.74, 1.25, .18]));
-  g.add(mk(T, new T.ConeGeometry(.58, 1.14, 6), '#455a64', [.76, .67, .24]));
-  // 山腳小針葉樹（3 棵）
-  [[-.42, .84], [.36, .92], [.08, .78]].forEach(([x, z]) => {
-    g.add(mk(T, new T.CylinderGeometry(.04, .05, .2, 6), trunk, [x, .22, z]));
-    g.add(mk(T, new T.ConeGeometry(.16, .38, 6), '#2e7d32', [x, .44, z]));
+  const rock1 = mat(T, '#546e7a', { roughness: .75, flatShading: true });
+  const rock2 = mat(T, '#607d8b', { roughness: .75, flatShading: true });
+  const rock3 = mat(T, '#455a64', { roughness: .75, flatShading: true });
+  const snow = mat(T, '#ffffff', { roughness: .55, flatShading: true });
+  const trunk = mat(T, '#6d4c41', { roughness: .78 });
+  const pine = mat(T, '#2e8540', { roughness: .65 });
+  const pine2 = mat(T, '#43a047', { roughness: .65 });
+  // 三座層次分明的山峰直接坐落於 y=0（無醜大圓盤）
+  g.add(mk(T, new T.ConeGeometry(1.02, 2.08, 7), rock1, [0, 1.04, -.12]));
+  g.add(mk(T, new T.ConeGeometry(.42, .86, 7), snow, [0, 1.66, -.12]));
+  g.add(mk(T, new T.ConeGeometry(.74, 1.4, 7), rock2, [-.74, .7, .16]));
+  g.add(mk(T, new T.ConeGeometry(.26, .5, 7), snow, [-.74, 1.16, .16]));
+  g.add(mk(T, new T.ConeGeometry(.66, 1.18, 7), rock3, [.76, .59, .2]));
+  g.add(mk(T, new T.ConeGeometry(.22, .4, 7), snow, [.76, .99, .2]));
+  // 5 棵雙層小針葉樹點綴山腳（貼地 y=0）
+  [[-.48, .76, 1], [-.14, .88, .85], [.22, .84, 1.05], [.56, .74, .8], [-.82, .62, .75]].forEach(([x, z, sc], i) => {
+    g.add(mk(T, new T.CylinderGeometry(.04 * sc, .05 * sc, .22 * sc, 12), trunk, [x, .11 * sc, z]));
+    g.add(mk(T, new T.ConeGeometry(.18 * sc, .36 * sc, 14), i % 2 ? pine : pine2, [x, .34 * sc, z]));
+    g.add(mk(T, new T.ConeGeometry(.13 * sc, .28 * sc, 14), i % 2 ? pine2 : pine, [x, .52 * sc, z]));
+  });
+  // 山腰一朵小飄雲
+  [[.54, 1.56, .34, .14], [.68, 1.52, .34, .11], [.42, 1.52, .34, .1]].forEach(([x, y, z, r]) => {
+    g.add(mk(T, new T.SphereGeometry(r, 16, 12), mat(T, '#ffffff', { roughness: .75 }), [x, y, z]));
   });
   return g;
 });
@@ -1671,26 +2188,39 @@ W3D.add('mountain', '高山', '建築與自然', T => {
 // 19. 雪人
 W3D.add('snowman', '雪人', '建築與自然', T => {
   const g = new T.Group();
-  const snow = '#ffffff', red = '#e53935', black = '#212121', wood = '#6d4c41';
-  // 下身球（貼地 y=0）與頭球
-  g.add(mk(T, new T.SphereGeometry(.62, 14, 10), snow, [0, .56, 0]));
-  g.add(mk(T, new T.SphereGeometry(.42, 12, 10), snow, [0, 1.38, 0]));
-  // 紅圍巾與垂擺
-  g.add(mk(T, new T.TorusGeometry(.34, .09, 8, 14), red, [0, 1.04, 0], [90 * D, 0, 0]));
-  g.add(mk(T, new T.BoxGeometry(.16, .42, .08), red, [.22, .86, .34], [0, 0, 12 * D]));
-  // 黑色大禮帽
-  g.add(mk(T, new T.CylinderGeometry(.44, .44, .06, 12), black, [0, 1.76, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.28, .26, .42, 12), black, [0, 1.98, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.285, .285, .08, 12), red, [0, 1.82, 0]));
-  // 胡蘿蔔鼻、黑煤球眼與鈕扣
-  g.add(mk(T, new T.ConeGeometry(.07, .34, 7), '#ff7043', [0, 1.38, .52], [90 * D, 0, 0]));
+  const snow = mat(T, '#ffffff', { roughness: .65 });
+  const red = mat(T, '#e53935', { roughness: .62 });
+  const black = mat(T, '#24272b', { roughness: .42 });
+  const wood = mat(T, '#755038', { roughness: .75 });
+  const carrot = mat(T, '#ff7043', { roughness: .45 });
+  // 圓潤雙層雪球（貼地 y=0）
+  g.add(mk(T, new T.SphereGeometry(.62, 28, 22), snow, [0, .56, 0]));
+  g.add(mk(T, new T.SphereGeometry(.42, 26, 20), snow, [0, 1.38, 0]));
+  // 編織紅圍巾、垂擺與流蘇
+  g.add(mk(T, new T.TorusGeometry(.34, .09, 14, 26), red, [0, 1.04, 0], [90 * D, 0, 0]));
+  g.add(mk(T, rbox(T, .18, .44, .08, .03, 3), red, [.22, .84, .34], [0, 0, 12 * D]));
+  g.add(mk(T, rbox(T, .18, .06, .085, .02, 2), mat(T, '#ffca28', { roughness: .6 }), [.25, .64, .34], [0, 0, 12 * D]));
+  // 黑色大禮帽與金扣紅帽帶
+  g.add(mk(T, new T.CylinderGeometry(.44, .44, .06, 26), black, [0, 1.76, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.29, .26, .42, 24), black, [0, 1.98, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.285, .285, .08, 24), red, [0, 1.82, 0]));
+  g.add(mk(T, rbox(T, .1, .09, .04, .02, 2), mat(T, '#ffd24d', { metalness: .7, roughness: .22 }), [0, 1.82, .29]));
+  // 胡蘿蔔鼻、黑煤眼、微笑煤點、腮紅與鈕扣
+  g.add(mk(T, new T.ConeGeometry(.07, .36, 18), carrot, [0, 1.38, .52], [90 * D, 0, 0]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.055, 8, 8), black, [s * .16, 1.48, .36]));
-    // 樹枝手臂
-    g.add(mk(T, new T.CylinderGeometry(.03, .035, .62, 6), wood, [s * .68, .92, 0], [0, 0, -s * 55 * D]));
+    g.add(mk(T, new T.SphereGeometry(.06, 16, 12), black, [s * .16, 1.48, .36]));
+    g.add(mk(T, new T.SphereGeometry(.02, 10, 8), snow, [s * .145, 1.5, .41]));
+    g.add(mk(T, new T.SphereGeometry(.06, 14, 10), mat(T, '#ff9aa8', { roughness: .55 }), [s * .26, 1.36, .34], [0, 0, 0], [1, .65, .45]));
+    // 分岔樹枝手臂
+    g.add(mk(T, capsule(T, .03, .56, 12), wood, [s * .68, .92, 0], [0, 0, -s * 54 * D]));
+    g.add(mk(T, capsule(T, .02, .18, 8), wood, [s * .9, 1.06, 0], [0, 0, -s * 20 * D]));
+    g.add(mk(T, capsule(T, .02, .16, 8), wood, [s * .92, .94, .06], [20 * D, 0, -s * 82 * D]));
   });
-  [.72, .52, .34].forEach(y => {
-    g.add(mk(T, new T.SphereGeometry(.055, 6, 6), black, [0, y, .58]));
+  [-.14, -.07, 0, .07, .14].forEach(x => {
+    g.add(mk(T, new T.SphereGeometry(.026, 12, 10), black, [x, 1.26 - Math.abs(x) * .18, .39]));
+  });
+  [.76, .54, .34].forEach(y => {
+    g.add(mk(T, new T.SphereGeometry(.058, 16, 12), black, [0, y, .58]));
   });
   return g;
 });
@@ -1698,18 +2228,25 @@ W3D.add('snowman', '雪人', '建築與自然', T => {
 // 20. 彩虹
 W3D.add('rainbow', '彩虹', '建築與自然', T => {
   const g = new T.Group();
-  const colors = ['#ef5350', '#ffa726', '#ffee58', '#66bb6a', '#42a5f5', '#ab47bc'];
-  // 六道半圓彩虹拱門
-  colors.forEach((c, i) => {
-    const r = 1.18 - i * .12;
-    g.add(mk(T, new T.TorusGeometry(r, .065, 8, 22, Math.PI), c, [0, .34, 0]));
+  const cols = ['#ef5350', '#ff9800', '#ffeb3b', '#66bb6a', '#42a5f5', '#5c6bc0', '#ab47bc'];
+  const white = mat(T, '#ffffff', { roughness: .72 });
+  const shade = mat(T, '#d8efff', { roughness: .75 });
+  // 七彩圓潤立體彩虹拱門
+  cols.forEach((c, i) => {
+    const r = 1.24 - i * .105;
+    g.add(mk(T, new T.TorusGeometry(r, .058, 14, 32, Math.PI), mat(T, c, { roughness: .35 }), [0, .34, 0]));
   });
-  // 左右兩端白雲底座（貼地 y=0）
+  // 左右兩朵蓬鬆白雲底座（貼地 y=0）
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.IcosahedronGeometry(.36, 1), '#ffffff', [s * .9, .34, 0]));
-    g.add(mk(T, new T.IcosahedronGeometry(.28, 1), '#ffffff', [s * 1.16, .26, .08]));
-    g.add(mk(T, new T.IcosahedronGeometry(.28, 1), '#ffffff', [s * .66, .26, -.06]));
+    g.add(mk(T, new T.SphereGeometry(.34, 22, 16), white, [s * .92, .36, 0]));
+    g.add(mk(T, new T.SphereGeometry(.26, 20, 14), white, [s * 1.18, .28, .08]));
+    g.add(mk(T, new T.SphereGeometry(.26, 20, 14), white, [s * .66, .28, -.06]));
+    g.add(mk(T, new T.SphereGeometry(.24, 18, 14), shade, [s * .92, .22, .12]));
+    g.add(mk(T, new T.SphereGeometry(.22, 18, 14), white, [s * .96, .52, -.04]));
   });
+  // 兩顆小金星點綴
+  g.add(mk(T, new T.OctahedronGeometry(.1, 0), mat(T, '#ffeb3b', { emissive: '#fbc02d', emissiveIntensity: .5 }), [-.88, 1.38, .1]));
+  g.add(mk(T, new T.OctahedronGeometry(.08, 0), mat(T, '#ffeb3b', { emissive: '#fbc02d', emissiveIntensity: .5 }), [.92, 1.28, .12]));
   return g;
 });
 
@@ -1741,24 +2278,42 @@ W3D.add('rainbow', '彩虹', '建築與自然', T => {
 // 1. 土星
 W3D.add('saturn', '土星', '太空與科學', T => {
   const g = new T.Group();
-  const base = '#263238', planet = '#f4c27a', band = '#d9934c', ring1 = '#ffe0b2', ring2 = '#bcaaa4';
-  // 天文展示底座（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.56, .66, .12, 14), base, [0, .06, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.05, .06, .58, 8), '#78909c', [0, .36, 0]));
-  // 土星球體與條紋
+  const base = mat(T, '#2c3a47', { metalness: .55, roughness: .3 });
+  const rod = mat(T, '#b0bec5', { metalness: .75, roughness: .22 });
+  const planet = mat(T, '#f5c47c', { roughness: .48 });
+  const b1 = mat(T, '#de984c', { roughness: .5 });
+  const b2 = mat(T, '#ffe2b0', { roughness: .48 });
+  const r1 = mat(T, '#ffe6bd', { roughness: .4 });
+  const r2 = mat(T, '#d4b59e', { roughness: .45 });
+  const r3 = mat(T, '#f5d09b', { roughness: .42 });
+  // 低調小巧金屬底座（貼地 y=0）
+  g.add(mk(T, lathe(T, [[0, 0], [.36, 0], [.34, .06], [.14, .12], [.04, .12]], 24), base));
+  g.add(mk(T, capsule(T, .032, .48, 12), rod, [0, .36, 0]));
+  // 傾斜土星本體、5 層大氣條紋與多環系統
   const body = new T.Group();
-  body.position.set(0, 1.18, 0);
+  body.position.set(0, 1.12, 0);
   body.rotation.z = -24 * D;
-  body.add(mk(T, new T.SphereGeometry(.56, 14, 12), planet));
-  body.add(mk(T, new T.TorusGeometry(.54, .055, 6, 18), band, [0, .14, 0], [90 * D, 0, 0]));
-  body.add(mk(T, new T.TorusGeometry(.55, .05, 6, 18), '#e6a85c', [0, -.12, 0], [90 * D, 0, 0]));
-  // 多層土星環
-  body.add(mk(T, new T.TorusGeometry(.86, .09, 6, 24), ring1, [0, 0, 0], [90 * D, 0, 0], [1, 1, .16]));
-  body.add(mk(T, new T.TorusGeometry(1.04, .06, 6, 24), ring2, [0, 0, 0], [90 * D, 0, 0], [1, 1, .14]));
-  body.add(mk(T, new T.TorusGeometry(1.16, .04, 6, 24), ring1, [0, 0, 0], [90 * D, 0, 0], [1, 1, .12]));
-  // 兩顆小衛星
-  body.add(mk(T, new T.SphereGeometry(.08, 8, 8), '#cfd8dc', [1.18, .22, .32]));
-  body.add(mk(T, new T.SphereGeometry(.06, 8, 8), '#eceff1', [-.98, -.18, .42]));
+  body.add(mk(T, new T.SphereGeometry(.56, 30, 22), planet));
+  [
+    [.32, .455, .03, b2], [.16, .535, .045, b1], [0, .555, .035, b2],
+    [-.16, .535, .045, b1], [-.32, .455, .03, b2]
+  ].forEach(([y, rad, t, m]) => {
+    body.add(mk(T, new T.TorusGeometry(rad, t, 10, 32), m, [0, y, 0], [90 * D, 0, 0]));
+  });
+  // 多圈細緻土星環
+  body.add(mk(T, new T.TorusGeometry(.78, .055, 10, 36), r2, [0, 0, 0], [90 * D, 0, 0], [1, 1, .16]));
+  body.add(mk(T, new T.TorusGeometry(.9, .075, 10, 36), r1, [0, 0, 0], [90 * D, 0, 0], [1, 1, .14]));
+  body.add(mk(T, new T.TorusGeometry(1.06, .05, 10, 36), r3, [0, 0, 0], [90 * D, 0, 0], [1, 1, .14]));
+  body.add(mk(T, new T.TorusGeometry(1.16, .03, 10, 36), r1, [0, 0, 0], [90 * D, 0, 0], [1, 1, .12]));
+  // 3 顆環繞小衛星與小星點
+  [[1.18, .22, .32, .085, '#dce4e8'], [-.98, -.18, .42, .065, '#f5f5f5'], [.42, .56, -.74, .055, '#ffe0b2']].forEach(([x, y, z, r, c]) => {
+    body.add(mk(T, new T.SphereGeometry(r, 16, 12), mat(T, c, { roughness: .4 }), [x, y, z]));
+  });
+  // 細軌道環裝飾
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    body.add(mk(T, new T.SphereGeometry(.016, 8, 6), r1, [Math.cos(a) * .98, 0, Math.sin(a) * .98]));
+  }
   g.add(body);
   return g;
 });
@@ -1766,100 +2321,160 @@ W3D.add('saturn', '土星', '太空與科學', T => {
 // 2. 太陽
 W3D.add('sun', '太陽', '太空與科學', T => {
   const g = new T.Group();
-  const core = '#ffca28', ray = '#ff8f00', base = '#263238';
-  // 展示底座（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.52, .62, .12, 12), base, [0, .06, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.05, .06, .52, 8), '#78909c', [0, .34, 0]));
-  // 太陽主球體
-  g.add(mk(T, new T.IcosahedronGeometry(.58, 1), core, [0, 1.24, 0], [0, 0, 0], [1, 1, 1], { emissive: '#ff9800', emissiveIntensity: .45 }));
-  // 12 道放射狀太陽光芒
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2;
-    g.add(mk(T, new T.ConeGeometry(.14, .38, 4), ray, [Math.cos(a) * .8, 1.24 + Math.sin(a) * .8, 0], [0, 0, a - 90 * D], [1, 1, 1], { emissive: '#ff6f00', emissiveIntensity: .35 }));
+  const base = mat(T, '#2c3a47', { metalness: .55, roughness: .3 });
+  const rod = mat(T, '#b0bec5', { metalness: .75, roughness: .22 });
+  const core = mat(T, '#ffd43b', { roughness: .32, emissive: '#ff9800', emissiveIntensity: .38 });
+  const ray1 = mat(T, '#ff9800', { roughness: .35, emissive: '#ff6f00', emissiveIntensity: .35 });
+  const ray2 = mat(T, '#ffca28', { roughness: .35, emissive: '#ffa000', emissiveIntensity: .35 });
+  const eyeB = mat(T, '#3e2723', { roughness: .1 });
+  const white = mat(T, '#ffffff', { roughness: .15 });
+  // 小巧低調底座（貼地 y=0）
+  g.add(mk(T, lathe(T, [[0, 0], [.34, 0], [.32, .06], [.12, .12], [.04, .12]], 24), base));
+  g.add(mk(T, capsule(T, .032, .44, 12), rod, [0, .34, 0]));
+  // 圓滑發亮太陽球體
+  g.add(mk(T, new T.SphereGeometry(.58, 28, 22), core, [0, 1.18, 0]));
+  // 16 道長短交錯圓潤太陽光芒
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const isLong = i % 2 === 0;
+    const dist = isLong ? .78 : .72;
+    g.add(mk(T, new T.ConeGeometry(isLong ? .12 : .09, isLong ? .36 : .24, 16), isLong ? ray1 : ray2, [Math.cos(a) * dist, 1.18 + Math.sin(a) * dist, 0], [0, 0, a - 90 * D]));
   }
-  // 可愛笑臉（朝 +z）
+  // 溫暖笑臉（眼白、瞳孔、高光、腮紅、微笑）
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.06, 8, 8), '#4e342e', [s * .2, 1.32, .54]));
-    g.add(mk(T, new T.SphereGeometry(.07, 6, 6), '#ff7043', [s * .32, 1.18, .5], [0, 0, 0], [1, .6, .5]));
+    g.add(mk(T, new T.SphereGeometry(.072, 18, 14), eyeB, [s * .19, 1.25, .52]));
+    g.add(mk(T, new T.SphereGeometry(.024, 12, 10), white, [s * .17, 1.275, .58]));
+    g.add(mk(T, new T.SphereGeometry(.08, 14, 12), mat(T, '#ff7043', { roughness: .5 }), [s * .32, 1.12, .48], [0, 0, 0], [1.1, .65, .45]));
   });
+  g.add(mk(T, tube(T, [[-.12, 1.1, .56], [0, 1.04, .58], [.12, 1.1, .56]], .02, 12, 8, false), eyeB));
   return g;
 });
 
 // 3. 月亮
 W3D.add('moon', '月亮', '太空與科學', T => {
   const g = new T.Group();
-  const moon = '#ffe066', star = '#fff59d', base = '#1a237e';
-  // 星空底座（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.56, .66, .12, 12), base, [0, .06, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.045, .055, .42, 8), '#ffd54f', [0, .28, 0]));
-  // 彎月造型（ExtrudeGeometry）
+  const base = mat(T, '#263568', { roughness: .42, metalness: .3 });
+  const rod = mat(T, '#ffd24d', { metalness: .72, roughness: .22 });
+  const moon = mat(T, '#ffe570', { roughness: .38, emissive: '#fbc02d', emissiveIntensity: .28 });
+  const crater = mat(T, '#f0c438', { roughness: .5 });
+  const star = mat(T, '#fff59d', { roughness: .25, emissive: '#ffeb3b', emissiveIntensity: .65 });
+  const cloud = mat(T, '#f0f4ff', { roughness: .75 });
+  // 小巧底座與白雲點綴（貼地 y=0）
+  g.add(mk(T, lathe(T, [[0, 0], [.38, 0], [.36, .06], [.14, .12], [.04, .12]], 24), base));
+  g.add(mk(T, capsule(T, .03, .34, 12), rod, [0, .28, 0]));
+  [[-.28, .16, .16, .14], [.28, .16, .16, .14], [0, .14, .22, .12]].forEach(([x, y, z, r]) => {
+    g.add(mk(T, new T.SphereGeometry(r, 16, 12), cloud, [x, y, z]));
+  });
+  // 圓潤彎月（ExtrudeGeometry 帶平滑倒角）
   const s = new T.Shape();
   s.absarc(0, 0, .68, 35 * D, 325 * D, false);
   s.absarc(.28, 0, .54, 310 * D, 50 * D, true);
-  g.add(mk(T, new T.ExtrudeGeometry(s, { depth: .26, bevelEnabled: true, bevelSize: .04, bevelThickness: .04, bevelSegments: 2 }), moon, [0, 1.16, -.13], [0, 0, 12 * D], [1, 1, 1], { emissive: '#fbc02d', emissiveIntensity: .3 }));
-  // 4 顆環繞小星星
-  [[.46, 1.36, .08], [.62, .94, -.04], [.28, 1.66, .04], [-.56, 1.72, .06]].forEach(([x, y, z]) => {
-    g.add(mk(T, new T.OctahedronGeometry(.11, 0), star, [x, y, z], [0, 0, 0], [1, 1, 1], { emissive: '#fff176', emissiveIntensity: .6 }));
+  g.add(mk(T, new T.ExtrudeGeometry(s, { depth: .26, bevelEnabled: true, bevelSize: .06, bevelThickness: .06, bevelSegments: 4 }), moon, [0, 1.12, -.13], [0, 0, 12 * D]));
+  // 月表小隕石坑（5 個）
+  [[-.36, 1.38, .18, .08], [-.48, 1.1, .18, .065], [-.32, .82, .18, .075], [-.22, 1.54, .17, .05], [-.44, .92, -.18, .07]].forEach(([x, y, z, r]) => {
+    g.add(mk(T, new T.CylinderGeometry(r, r, .03, 18), crater, [x, y, z], [90 * D, 0, 0]));
   });
-  // 底座裝飾雲與月表隕石坑
-  [-.36, 0, .36].forEach((x, i) => {
-    g.add(mk(T, new T.IcosahedronGeometry(i === 1 ? .14 : .18, 1), '#e8eaf6', [x, .18, .22]));
+  // 6 顆懸掛閃亮小星星與細吊線
+  [[.44, 1.34, .06, .1], [.62, .96, -.04, .08], [.28, 1.66, .04, .07], [-.58, 1.68, .06, .085], [.18, 1.14, .08, .09], [.48, .66, .04, .065]].forEach(([x, y, z, r]) => {
+    g.add(mk(T, new T.OctahedronGeometry(r, 0), star, [x, y, z]));
   });
-  g.add(mk(T, new T.CylinderGeometry(.09, .09, .04, 8), '#fbc02d', [-.34, 1.32, .14], [90 * D, 0, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.06, .06, .04, 8), '#fbc02d', [-.42, 1.02, .14], [90 * D, 0, 0]));
+  g.add(mk(T, capsule(T, .008, .28, 6), rod, [.18, 1.32, .08]));
+  // 可愛睡眼微笑
+  g.add(mk(T, tube(T, [[-.32, 1.24, .19], [-.24, 1.2, .195], [-.16, 1.24, .19]], .016, 10, 8, false), mat(T, '#5d4037', { roughness: .3 })));
+  g.add(mk(T, new T.SphereGeometry(.055, 14, 10), mat(T, '#ff9aa8', { roughness: .5 }), [-.24, 1.1, .185], [0, 0, 0], [1.1, .65, .4]));
   return g;
 });
 
 // 4. 太空人
 W3D.add('astronaut', '太空人', '太空與科學', T => {
   const g = new T.Group();
-  const suit = '#f5f7fa', trim = '#1e88e5', visor = '#ffb300', gray = '#78909c';
-  // 雙靴與雙腿（貼地 y=0）
+  const suit = mat(T, '#f5f7fa', { roughness: .42 });
+  const joint = mat(T, '#cfd8dc', { roughness: .52 });
+  const blue = mat(T, '#2484e5', { roughness: .38 });
+  const orange = mat(T, '#ff7043', { roughness: .4 });
+  const visor = mat(T, '#152438', { metalness: .85, roughness: .08 });
+  const metal = mat(T, '#b0bec5', { metalness: .72, roughness: .22 });
+  // 雙靴、雙腿與膝關節環（貼地 y=0）
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.BoxGeometry(.24, .14, .34), gray, [s * .18, .07, .05]));
-    g.add(mk(T, new T.CylinderGeometry(.11, .12, .5, 8), suit, [s * .18, .38, 0]));
-    g.add(mk(T, new T.CylinderGeometry(.115, .115, .08, 8), trim, [s * .18, .24, 0]));
+    g.add(mk(T, rbox(T, .24, .16, .34, .06, 3), joint, [s * .18, .08, .04]));
+    g.add(mk(T, rbox(T, .25, .05, .36, .02, 2), mat(T, '#37474f', { roughness: .75 }), [s * .18, .025, .04]));
+    g.add(mk(T, capsule(T, .11, .34, 16), suit, [s * .18, .4, 0]));
+    g.add(mk(T, new T.TorusGeometry(.112, .022, 10, 20), blue, [s * .18, .36, 0], [90 * D, 0, 0]));
   });
-  // 太空服軀幹、胸前控制面板與維生背包
-  g.add(mk(T, new T.BoxGeometry(.64, .74, .4), suit, [0, 1.0, 0]));
-  g.add(mk(T, new T.BoxGeometry(.34, .24, .08), gray, [0, 1.08, .22]));
-  g.add(mk(T, new T.BoxGeometry(.08, .08, .09), '#ef5350', [-.08, 1.1, .23]));
-  g.add(mk(T, new T.BoxGeometry(.08, .08, .09), '#4caf50', [.08, 1.1, .23]));
-  g.add(mk(T, new T.BoxGeometry(.52, .64, .26), '#e0e0e0', [0, 1.04, -.32]));
-  // 雙臂與手套（右手舉起打招呼）
-  g.add(mk(T, new T.CylinderGeometry(.095, .09, .54, 8), suit, [-.44, 1.02, 0], [0, 0, 16 * D]));
-  g.add(mk(T, new T.SphereGeometry(.1, 8, 8), trim, [-.52, .74, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.095, .09, .54, 8), suit, [.48, 1.24, .06], [0, 0, -135 * D]));
-  g.add(mk(T, new T.SphereGeometry(.1, 8, 8), trim, [.68, 1.44, .06]));
-  // 頭盔與金色反光面罩
-  g.add(mk(T, new T.SphereGeometry(.38, 12, 10), suit, [0, 1.66, .02]));
-  g.add(mk(T, new T.SphereGeometry(.3, 10, 8), visor, [0, 1.66, .16], [0, 0, 0], [1, .86, .9], { metalness: .65, roughness: .2 }));
-  g.add(mk(T, new T.CylinderGeometry(.02, .02, .24, 5), gray, [.34, 1.88, -.08]));
+  // 圓角太空服軀幹、腰帶、胸前控制面板與維生背包
+  g.add(mk(T, rbox(T, .66, .74, .42, .14, 4), suit, [0, .98, 0]));
+  g.add(mk(T, rbox(T, .68, .1, .44, .04, 3), blue, [0, .68, 0]));
+  g.add(mk(T, rbox(T, .14, .11, .06, .02, 2), metal, [0, .68, .22]));
+  // 胸前儀表盒與彩色按鈕
+  g.add(mk(T, rbox(T, .36, .24, .1, .04, 3), joint, [0, 1.06, .22]));
+  g.add(mk(T, rbox(T, .07, .07, .04, .02, 2), mat(T, '#ef5350', { emissive: '#e53935', emissiveIntensity: .4 }), [-.1, 1.1, .27]));
+  g.add(mk(T, rbox(T, .07, .07, .04, .02, 2), mat(T, '#4caf50', { emissive: '#43a047', emissiveIntensity: .4 }), [0, 1.1, .27]));
+  g.add(mk(T, rbox(T, .07, .07, .04, .02, 2), mat(T, '#ffca28', { emissive: '#ffb300', emissiveIntensity: .4 }), [.1, 1.1, .27]));
+  g.add(mk(T, rbox(T, .26, .05, .03, .01, 2), blue, [0, .99, .27]));
+  // 圓角雙槽維生背包
+  g.add(mk(T, rbox(T, .54, .66, .26, .08, 4), joint, [0, 1.02, -.32]));
+  [-1, 1].forEach(s => {
+    g.add(mk(T, capsule(T, .09, .38, 14), suit, [s * .14, 1.02, -.42]));
+  });
+  // 雙臂與手套（右手高舉揮手）
+  g.add(mk(T, capsule(T, .095, .38, 14), suit, [-.44, 1.0, 0], [0, 0, 16 * D]));
+  g.add(mk(T, new T.TorusGeometry(.096, .02, 8, 18), orange, [-.48, .84, 0], [90 * D, 16 * D, 0]));
+  g.add(mk(T, new T.SphereGeometry(.105, 16, 12), joint, [-.52, .72, 0]));
+  g.add(mk(T, capsule(T, .095, .38, 14), suit, [.48, 1.24, .06], [0, 0, -135 * D]));
+  g.add(mk(T, new T.TorusGeometry(.096, .02, 8, 18), orange, [.6, 1.36, .06], [90 * D, -135 * D, 0]));
+  g.add(mk(T, new T.SphereGeometry(.105, 16, 12), joint, [.68, 1.44, .06]));
+  // 頸環、圓滑大頭盔與深色高光反射面罩
+  g.add(mk(T, new T.TorusGeometry(.26, .055, 12, 24), metal, [0, 1.38, 0], [90 * D, 0, 0]));
+  g.add(mk(T, new T.SphereGeometry(.4, 28, 22), suit, [0, 1.72, 0]));
+  g.add(mk(T, new T.SphereGeometry(.33, 26, 20), visor, [0, 1.72, .14], [0, 0, 0], [1.02, .86, .88]));
+  // 面罩高光反光點與耳側通訊天線
+  g.add(mk(T, new T.SphereGeometry(.06, 14, 10), mat(T, '#9ce2ff', { emissive: '#81d4fa', emissiveIntensity: .6 }), [-.14, 1.82, .41], [0, 0, 0], [1.2, .65, .35]));
+  [-1, 1].forEach(s => {
+    g.add(mk(T, new T.CylinderGeometry(.1, .1, .08, 18), blue, [s * .4, 1.72, -.02], [0, 0, 90 * D]));
+  });
+  g.add(mk(T, capsule(T, .018, .28, 8), metal, [.42, 1.96, -.02]));
+  g.add(mk(T, new T.SphereGeometry(.04, 12, 10), orange, [.42, 2.12, -.02]));
   return g;
 });
 
 // 5. 人造衛星
 W3D.add('satellite', '人造衛星', '太空與科學', T => {
   const g = new T.Group();
-  const gold = '#ffb300', panel = '#1565c0', silver = '#cfd8dc', base = '#263238';
-  // 底座與支架（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.56, .66, .12, 12), base, [0, .06, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.05, .06, .68, 8), '#78909c', [0, .42, 0]));
-  // 金箔八角衛星主體
-  g.add(mk(T, new T.CylinderGeometry(.38, .38, .76, 8), gold, [0, 1.14, 0], [0, 0, 0], [1, 1, 1], { metalness: .55, roughness: .35 }));
-  // 前方碟形通訊天線（朝 +z）
-  g.add(mk(T, new T.CylinderGeometry(.06, .06, .22, 8), silver, [0, 1.14, .44], [90 * D, 0, 0]));
-  g.add(mk(T, new T.ConeGeometry(.32, .16, 12), silver, [0, 1.14, .58], [-90 * D, 0, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.02, .02, .24, 6), '#ef5350', [0, 1.14, .68], [90 * D, 0, 0]));
-  // 頂部天線
-  g.add(mk(T, new T.CylinderGeometry(.02, .02, .38, 6), silver, [0, 1.7, 0]));
-  g.add(mk(T, new T.SphereGeometry(.06, 8, 8), '#ef5350', [0, 1.9, 0]));
-  // 左右兩片大片太陽能電池板
+  const base = mat(T, '#2c3a47', { metalness: .55, roughness: .3 });
+  const gold = mat(T, '#ffb81c', { metalness: .72, roughness: .26 });
+  const panel = mat(T, '#1565c0', { roughness: .18, metalness: .35 });
+  const grid = mat(T, '#90caf9', { metalness: .5, roughness: .25 });
+  const metal = mat(T, '#dce4e8', { metalness: .75, roughness: .22 });
+  // 小巧低調底座（貼地 y=0）
+  g.add(mk(T, lathe(T, [[0, 0], [.36, 0], [.34, .06], [.12, .12], [.04, .12]], 24), base));
+  g.add(mk(T, capsule(T, .032, .56, 12), metal, [0, .4, 0]));
+  // 金箔八角主機身與上下金屬法蘭環
+  g.add(mk(T, new T.CylinderGeometry(.38, .38, .76, 8), gold, [0, 1.12, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.41, .41, .06, 20), metal, [0, 1.5, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.41, .41, .06, 20), metal, [0, .74, 0]));
+  // 前方拋物面通訊碟型天線（lathe 旋轉體，朝 +z）
+  g.add(mk(T, capsule(T, .045, .18, 12), metal, [0, 1.12, .42], [90 * D, 0, 0]));
+  g.add(mk(T, lathe(T, [[0, 0], [.14, .02], [.28, .09], [.36, .18], [.34, .2], [.14, .05], [0, .03]], 24), metal, [0, 1.12, .5], [90 * D, 0, 0]));
+  g.add(mk(T, capsule(T, .016, .24, 8), metal, [0, 1.12, .64], [90 * D, 0, 0]));
+  g.add(mk(T, new T.SphereGeometry(.045, 14, 12), mat(T, '#ef5350', { emissive: '#ff1744', emissiveIntensity: .6 }), [0, 1.12, .77]));
+  // 頂部天線與信號燈
+  g.add(mk(T, capsule(T, .018, .34, 8), metal, [0, 1.7, 0]));
+  g.add(mk(T, new T.SphereGeometry(.055, 14, 12), mat(T, '#4caf50', { emissive: '#00e676', emissiveIntensity: .6 }), [0, 1.88, 0]));
+  // 左右太陽能板陣列（帶格線與支架）
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.CylinderGeometry(.04, .04, .34, 6), silver, [s * .52, 1.14, 0], [0, 0, 90 * D]));
-    g.add(mk(T, new T.BoxGeometry(.96, .58, .05), panel, [s * 1.12, 1.14, 0], [18 * D, 0, 0]));
-    g.add(mk(T, new T.BoxGeometry(.98, .04, .07), silver, [s * 1.12, 1.14, 0], [18 * D, 0, 0]));
-    g.add(mk(T, new T.BoxGeometry(.04, .6, .07), silver, [s * 1.12, 1.14, 0], [18 * D, 0, 0]));
+    g.add(mk(T, capsule(T, .035, .36, 10), metal, [s * .52, 1.12, 0], [0, 0, 90 * D]));
+    const wing = new T.Group();
+    wing.position.set(s * 1.18, 1.12, 0);
+    wing.rotation.x = 18 * D;
+    wing.add(mk(T, rbox(T, 1.06, .62, .05, .02, 2), metal));
+    wing.add(mk(T, rbox(T, .98, .54, .06, .01, 2), panel));
+    [-.26, 0, .26].forEach(x => {
+      wing.add(mk(T, rbox(T, .02, .54, .07, .005, 2), grid, [x, 0, 0]));
+    });
+    [-.14, .14].forEach(y => {
+      wing.add(mk(T, rbox(T, .98, .02, .07, .005, 2), grid, [0, y, 0]));
+    });
+    g.add(wing);
   });
   return g;
 });
@@ -1867,61 +2482,81 @@ W3D.add('satellite', '人造衛星', '太空與科學', T => {
 // 6. 望遠鏡
 W3D.add('telescope', '望遠鏡', '太空與科學', T => {
   const g = new T.Group();
-  const tube = '#f5f7fa', trim = '#1e88e5', dark = '#37474f', tripod = '#546e7a';
-  // 三腳架（三隻腳皆精準貼地 y=0）
+  const tubeM = mat(T, '#f7f9fc', { roughness: .3 });
+  const blue = mat(T, '#2484e5', { roughness: .35 });
+  const dark = mat(T, '#2c3a47', { roughness: .48 });
+  const metal = mat(T, '#b0bec5', { metalness: .75, roughness: .22 });
+  const glass = mat(T, '#7ce0ff', { roughness: .08, metalness: .35 });
+  // 精緻三腳架與防滑腳墊（貼地 y=0）
   for (let i = 0; i < 3; i++) {
     const a = (i / 3) * Math.PI * 2 + 30 * D;
-    const x = Math.cos(a) * .36, z = Math.sin(a) * .36;
     const leg = new T.Group();
     leg.position.set(0, 1.12, 0);
     leg.rotation.y = -a;
-    leg.add(mk(T, new T.CylinderGeometry(.035, .04, 1.28, 7), tripod, [.26, -.58, 0], [0, 0, 24 * D]));
+    leg.add(mk(T, capsule(T, .036, 1.18, 12), metal, [.26, -.56, 0], [0, 0, 24 * D]));
+    leg.add(mk(T, new T.CylinderGeometry(.045, .05, .14, 14), dark, [.48, -1.04, 0], [0, 0, 24 * D]));
+    leg.add(mk(T, capsule(T, .02, .44, 8), dark, [.14, -.54, 0], [0, 0, 90 * D]));
     g.add(leg);
-    g.add(mk(T, new T.SphereGeometry(.05, 6, 6), dark, [x * 1.48, .04, z * 1.48]));
   }
-  // 雲台支架
-  g.add(mk(T, new T.CylinderGeometry(.12, .14, .18, 10), dark, [0, 1.18, 0]));
-  g.add(mk(T, new T.BoxGeometry(.16, .24, .16), dark, [0, 1.36, 0]));
+  // 中央三角撐盤與俯仰雲台
+  g.add(mk(T, new T.CylinderGeometry(.12, .12, .05, 18), dark, [0, .58, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.12, .14, .18, 20), dark, [0, 1.18, 0]));
+  g.add(mk(T, rbox(T, .18, .26, .18, .04, 3), dark, [0, 1.36, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.06, .06, .26, 16), metal, [0, 1.44, 0], [0, 0, 90 * D]));
   // 主鏡筒（朝 +z 仰角 28 度）
-  const scope = new T.Group();
-  scope.position.set(0, 1.54, .04);
-  scope.rotation.x = -28 * D;
-  scope.add(mk(T, new T.CylinderGeometry(.16, .12, 1.42, 12), tube, [0, 0, .06], [90 * D, 0, 0]));
-  scope.add(mk(T, new T.CylinderGeometry(.19, .17, .24, 12), trim, [0, 0, .78], [90 * D, 0, 0]));
-  scope.add(mk(T, new T.CylinderGeometry(.15, .15, .06, 12), '#81d4fa', [0, 0, .9], [90 * D, 0, 0]));
-  // 目鏡與尋星鏡
-  scope.add(mk(T, new T.CylinderGeometry(.06, .08, .28, 8), dark, [0, 0, -.76], [90 * D, 0, 0]));
-  scope.add(mk(T, new T.CylinderGeometry(.045, .045, .48, 8), trim, [0, .24, .12], [90 * D, 0, 0]));
-  scope.add(mk(T, new T.CylinderGeometry(.025, .025, .16, 6), dark, [0, .16, .12]));
-  g.add(scope);
+  const sc = new T.Group();
+  sc.position.set(0, 1.54, .04);
+  sc.rotation.x = -28 * D;
+  sc.add(mk(T, new T.CylinderGeometry(.17, .12, 1.42, 26), tubeM, [0, 0, .06], [90 * D, 0, 0]));
+  sc.add(mk(T, new T.TorusGeometry(.16, .025, 10, 24), blue, [0, 0, .38]));
+  sc.add(mk(T, new T.TorusGeometry(.14, .025, 10, 24), blue, [0, 0, -.26]));
+  sc.add(mk(T, new T.CylinderGeometry(.2, .18, .26, 26), blue, [0, 0, .8], [90 * D, 0, 0]));
+  sc.add(mk(T, new T.CylinderGeometry(.16, .16, .06, 24), glass, [0, 0, .92], [90 * D, 0, 0]));
+  // 調焦座、目鏡與尋星鏡
+  sc.add(mk(T, new T.CylinderGeometry(.07, .09, .26, 18), dark, [0, 0, -.76], [90 * D, 0, 0]));
+  sc.add(mk(T, new T.CylinderGeometry(.05, .05, .14, 16), metal, [0, 0, -.92], [90 * D, 0, 0]));
+  sc.add(mk(T, new T.CylinderGeometry(.045, .045, .18, 14), metal, [0, -.04, -.72], [0, 0, 90 * D]));
+  sc.add(mk(T, new T.CylinderGeometry(.048, .042, .48, 16), blue, [0, .25, .12], [90 * D, 0, 0]));
+  sc.add(mk(T, capsule(T, .02, .14, 8), dark, [0, .17, .24]));
+  sc.add(mk(T, capsule(T, .02, .14, 8), dark, [0, .17, -.02]));
+  g.add(sc);
   return g;
 });
 
 // 7. 顯微鏡
 W3D.add('microscope', '顯微鏡', '太空與科學', T => {
   const g = new T.Group();
-  const body = '#f5f7fa', dark = '#263238', metal = '#90a4ae', accent = '#1e88e5';
-  // 馬蹄形重底座（貼地 y=0）
-  g.add(mk(T, new T.BoxGeometry(.96, .16, 1.18), dark, [0, .08, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.16, .16, .08, 10), '#fff59d', [0, .2, .16], [0, 0, 0], [1, 1, 1], { emissive: '#ffeb3b', emissiveIntensity: .4 }));
-  // 彎臂支架與調焦旋鈕
-  g.add(mk(T, new T.BoxGeometry(.22, .96, .26), body, [0, .64, -.42]));
-  g.add(mk(T, new T.BoxGeometry(.22, .22, .68), body, [0, 1.12, -.16]));
+  const body = mat(T, '#f5f7fa', { roughness: .32 });
+  const dark = mat(T, '#263238', { roughness: .45 });
+  const metal = mat(T, '#cfd8dc', { metalness: .75, roughness: .22 });
+  const blue = mat(T, '#2484e5', { roughness: .35 });
+  const glass = mat(T, '#a8e6ff', { roughness: .1, metalness: .2 });
+  // 圓角重底座與發光光源（貼地 y=0）
+  g.add(mk(T, rbox(T, .96, .16, 1.18, .06, 4), dark, [0, .08, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.17, .19, .08, 22), metal, [0, .19, .16]));
+  g.add(mk(T, new T.CylinderGeometry(.13, .13, .09, 20), mat(T, '#fff59d', { emissive: '#ffeb3b', emissiveIntensity: .6 }), [0, .2, .16]));
+  // 優雅彎臂支架與雙層調焦旋鈕
+  g.add(mk(T, tube(T, [[0, .18, -.36], [0, .74, -.46], [0, 1.14, -.28], [0, 1.18, .08]], .11, 22, 14, false), body));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.CylinderGeometry(.13, .13, .08, 10), accent, [s * .18, .72, -.42], [0, 0, 90 * D]));
+    g.add(mk(T, new T.CylinderGeometry(.14, .14, .08, 20), blue, [s * .16, .68, -.44], [0, 0, 90 * D]));
+    g.add(mk(T, new T.CylinderGeometry(.08, .08, .12, 18), metal, [s * .19, .68, -.44], [0, 0, 90 * D]));
   });
-  // 載物台與玻片夾
-  g.add(mk(T, new T.BoxGeometry(.76, .08, .66), dark, [0, .58, .08]));
-  g.add(mk(T, new T.BoxGeometry(.44, .03, .18), '#81d4fa', [0, .64, .1]));
+  // 圓角載物台、玻片與雙金屬夾
+  g.add(mk(T, rbox(T, .78, .08, .66, .03, 3), dark, [0, .58, .08]));
+  g.add(mk(T, rbox(T, .48, .025, .18, .01, 2), glass, [0, .635, .1]));
+  g.add(mk(T, new T.CylinderGeometry(.06, .06, .03, 16), mat(T, '#66bb6a', { roughness: .4 }), [0, .645, .1]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.BoxGeometry(.06, .04, .26), metal, [s * .24, .65, .04]));
+    g.add(mk(T, rbox(T, .05, .035, .28, .01, 2), metal, [s * .24, .65, .04]));
   });
-  // 鏡筒、物鏡轉盤與目鏡
-  g.add(mk(T, new T.CylinderGeometry(.12, .12, .64, 10), body, [0, 1.38, .12], [-18 * D, 0, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.09, .1, .28, 10), dark, [0, 1.76, .0], [-18 * D, 0, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.18, .18, .08, 10), dark, [0, 1.02, .14]));
-  [-.08, .08].forEach(dx => {
-    g.add(mk(T, new T.CylinderGeometry(.045, .035, .24, 8), metal, [dx, .88, .14]));
+  // 鏡筒、目鏡、物鏡轉盤與 3 支不同倍率物鏡
+  g.add(mk(T, new T.CylinderGeometry(.125, .125, .64, 24), body, [0, 1.4, .12], [-18 * D, 0, 0]));
+  g.add(mk(T, new T.TorusGeometry(.13, .02, 10, 22), blue, [0, 1.66, .04], [72 * D, 0, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.095, .11, .28, 22), dark, [0, 1.78, -.01], [-18 * D, 0, 0]));
+  g.add(mk(T, new T.TorusGeometry(.095, .018, 10, 20), metal, [0, 1.9, -.05], [72 * D, 0, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.19, .19, .08, 22), dark, [0, 1.04, .14]));
+  [[0, .24, '#ef5350'], [-.1, .2, '#ffca28'], [.1, .16, '#42a5f5']].forEach(([dx, h, col]) => {
+    g.add(mk(T, new T.CylinderGeometry(.045, .038, h, 16), metal, [dx, 1.0 - h / 2, .14 + (dx === 0 ? .06 : -.03)]));
+    g.add(mk(T, new T.TorusGeometry(.042, .01, 8, 16), mat(T, col, { roughness: .3 }), [dx, 1.0 - h + .04, .14 + (dx === 0 ? .06 : -.03)], [90 * D, 0, 0]));
   });
   return g;
 });
@@ -1929,107 +2564,166 @@ W3D.add('microscope', '顯微鏡', '太空與科學', T => {
 // 8. 燒杯
 W3D.add('beaker', '燒杯', '太空與科學', T => {
   const g = new T.Group();
-  // 底座與透明玻璃杯壁（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.56, .56, .06, 16), '#e1f5fe', [0, .03, 0], [0, 0, 0], [1, 1, 1], { transparent: true, opacity: .65, roughness: .15 }));
-  g.add(mk(T, new T.CylinderGeometry(.56, .56, 1.38, 16, 1, true), '#b3e5fc', [0, .72, 0], [0, 0, 0], [1, 1, 1], { transparent: true, opacity: .45, roughness: .1, side: 2 }));
-  g.add(mk(T, new T.TorusGeometry(.56, .035, 8, 20), '#e1f5fe', [0, 1.42, 0], [90 * D, 0, 0]));
-  // 內部發亮綠色實驗液體
-  g.add(mk(T, new T.CylinderGeometry(.5, .5, .82, 14), '#00e676', [0, .47, 0], [0, 0, 0], [1, 1, 1], { emissive: '#00c853', emissiveIntensity: .25, roughness: .25 }));
-  // 浮動氣泡（5 顆）
-  [[.18, .98, .12, .09], [-.16, 1.12, -.08, .07], [.04, 1.28, .16, .06], [-.22, .94, .18, .06], [.12, 1.48, -.06, .08]].forEach(([x, y, z, r]) => {
-    g.add(mk(T, new T.SphereGeometry(r, 8, 8), '#b9f6ca', [x, y, z]));
+  const glass = mat(T, '#dff6ff', { transparent: true, opacity: .42, roughness: .08, metalness: .15, side: 2 });
+  const rim = mat(T, '#eefaff', { roughness: .12, metalness: .15 });
+  const liq = mat(T, '#00e676', { roughness: .18, emissive: '#00c853', emissiveIntensity: .28 });
+  const bub = mat(T, '#b9f6ca', { roughness: .15, emissive: '#69f0ae', emissiveIntensity: .3 });
+  const white = mat(T, '#ffffff', { roughness: .3 });
+  // 光滑玻璃燒杯底與杯壁（貼地 y=0）
+  g.add(mk(T, new T.CylinderGeometry(.56, .56, .06, 30), rim, [0, .03, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.56, .56, 1.38, 30, 1, true), glass, [0, .72, 0]));
+  g.add(mk(T, new T.TorusGeometry(.56, .036, 12, 30), rim, [0, 1.41, 0], [90 * D, 0, 0]));
+  // 燒杯尖嘴
+  g.add(mk(T, new T.ConeGeometry(.09, .18, 14), rim, [.58, 1.38, 0], [0, 0, -90 * D]));
+  // 發亮實驗液體與液面光環
+  g.add(mk(T, new T.CylinderGeometry(.5, .5, .82, 28), liq, [0, .47, 0]));
+  g.add(mk(T, new T.TorusGeometry(.49, .022, 10, 26), bub, [0, .88, 0], [90 * D, 0, 0]));
+  // 8 顆上升氣泡
+  [
+    [.18, .98, .12, .09], [-.16, 1.12, -.08, .075], [.04, 1.28, .16, .065],
+    [-.22, .94, .18, .06], [.12, 1.48, -.06, .08], [-.06, 1.62, .06, .06],
+    [.24, .64, -.12, .055], [-.18, .48, .22, .05]
+  ].forEach(([x, y, z, r]) => {
+    g.add(mk(T, new T.SphereGeometry(r, 16, 12), bub, [x, y, z]));
   });
-  // 外側白色刻度線（5 條）
-  for (let i = 0; i < 5; i++) {
-    g.add(mk(T, new T.BoxGeometry(i % 2 === 0 ? .24 : .14, .025, .02), '#ffffff', [0, .28 + i * .22, .57]));
+  // 9 條清晰刻度線與小攪拌棒
+  for (let i = 0; i < 9; i++) {
+    g.add(mk(T, rbox(T, i % 2 === 0 ? .24 : .13, .022, .02, .005, 2), white, [0, .24 + i * .12, .57]));
   }
+  g.add(mk(T, capsule(T, .024, 1.62, 10), rim, [-.22, .94, 0], [0, 0, 18 * D]));
   return g;
 });
 
 // 9. U 型磁鐵
 W3D.add('u_magnet', 'U 型磁鐵', '太空與科學', T => {
   const g = new T.Group();
-  const red = '#e53935', blue = '#1e88e5', silver = '#cfd8dc';
-  // 兩根垂直磁臂（站立於 y=0）與銀色磁極端
-  g.add(mk(T, new T.BoxGeometry(.3, .36, .3), silver, [-.48, .18, 0]));
-  g.add(mk(T, new T.BoxGeometry(.3, .36, .3), silver, [.48, .18, 0]));
-  g.add(mk(T, new T.BoxGeometry(.3, .76, .3), red, [-.48, .74, 0]));
-  g.add(mk(T, new T.BoxGeometry(.3, .76, .3), blue, [.48, .74, 0]));
-  // 頂部 U 型彎弧（左右分紅藍兩半）
-  g.add(mk(T, new T.TorusGeometry(.48, .15, 8, 14, Math.PI / 2), blue, [0, 1.12, 0], [0, 0, 0]));
-  g.add(mk(T, new T.TorusGeometry(.48, .15, 8, 14, Math.PI / 2), red, [0, 1.12, 0], [0, 0, 90 * D]));
-  // 兩側被吸住的小金屬釘裝飾
+  const red = mat(T, '#e53935', { roughness: .32 });
+  const blue = mat(T, '#1e88e5', { roughness: .32 });
+  const metal = mat(T, '#dce4e8', { metalness: .78, roughness: .2 });
+  const nail = mat(T, '#90a4ae', { metalness: .75, roughness: .22 });
+  // 圓角雙磁臂與銀色磁極（貼地 y=0）
+  g.add(mk(T, rbox(T, .32, .36, .32, .05, 3), metal, [-.48, .18, 0]));
+  g.add(mk(T, rbox(T, .32, .36, .32, .05, 3), metal, [.48, .18, 0]));
+  g.add(mk(T, rbox(T, .32, .78, .32, .05, 3), red, [-.48, .73, 0]));
+  g.add(mk(T, rbox(T, .32, .78, .32, .05, 3), blue, [.48, .73, 0]));
+  // 圓滑半圓頂弧（紅藍對分）
+  g.add(mk(T, new T.TorusGeometry(.48, .16, 16, 24, Math.PI / 2), blue, [0, 1.1, 0]));
+  g.add(mk(T, new T.TorusGeometry(.48, .16, 16, 24, Math.PI / 2), red, [0, 1.1, 0], [0, 0, 90 * D]));
+  // N / S 標示凸牌
+  g.add(mk(T, rbox(T, .16, .16, .03, .02, 2), mat(T, '#ffffff', { roughness: .35 }), [-.48, .58, .17]));
+  g.add(mk(T, rbox(T, .16, .16, .03, .02, 2), mat(T, '#ffffff', { roughness: .35 }), [.48, .58, .17]));
+  // 吸在兩側的螺絲釘與小鐵球（營造磁力感）
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.CylinderGeometry(.035, .035, .28, 6), '#78909c', [s * .76, .16, .08], [0, 0, 90 * D]));
-    g.add(mk(T, new T.CylinderGeometry(.03, .03, .22, 6), '#90a4ae', [s * .74, .28, -.08], [0, 20 * D, 90 * D]));
+    g.add(mk(T, capsule(T, .032, .26, 10), nail, [s * .76, .14, .06], [0, 0, 90 * D]));
+    g.add(mk(T, new T.CylinderGeometry(.065, .065, .04, 14), nail, [s * .9, .14, .06], [0, 0, 90 * D]));
+    g.add(mk(T, capsule(T, .028, .22, 10), nail, [s * .74, .28, -.08], [0, 18 * D, 84 * D]));
+    g.add(mk(T, new T.SphereGeometry(.075, 16, 12), metal, [s * .71, .08, -.12]));
+    g.add(mk(T, new T.SphereGeometry(.06, 14, 12), metal, [s * .72, .24, .14]));
   });
+  // 兩道發亮小閃電磁場弧線
+  g.add(mk(T, tube(T, [[-.3, .22, 0], [0, .34, 0], [.3, .22, 0]], .016, 14, 8, false), mat(T, '#ffeb3b', { emissive: '#ffca28', emissiveIntensity: .7 })));
+  g.add(mk(T, tube(T, [[-.3, .1, 0], [0, .18, 0], [.3, .1, 0]], .016, 14, 8, false), mat(T, '#ffeb3b', { emissive: '#ffca28', emissiveIntensity: .7 })));
   return g;
 });
 
 // 10. 書本
 W3D.add('book', '書本', '學校與文具', T => {
   const g = new T.Group();
-  const cover = '#1e88e5', page = '#fffdf5', gold = '#ffd54f', ribbon = '#e53935';
-  // 書本底層（平放略微展開立於 y=0）
-  g.add(mk(T, new T.BoxGeometry(1.18, .08, 1.52), cover, [0, .04, 0]));
-  // 白色書頁疊層
-  g.add(mk(T, new T.BoxGeometry(1.08, .28, 1.42), page, [.03, .22, 0]));
-  // 上封面與書背
-  g.add(mk(T, new T.BoxGeometry(1.18, .08, 1.52), cover, [0, .4, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.22, .22, 1.52, 10, 1, false, 0, Math.PI), '#1565c0', [-.58, .22, 0], [90 * D, 0, 180 * D]));
-  // 封面金色框飾與星星徽章
-  g.add(mk(T, new T.BoxGeometry(.84, .03, 1.12), gold, [.04, .45, 0]));
-  g.add(mk(T, new T.BoxGeometry(.72, .04, 1.0), cover, [.04, .455, 0]));
-  g.add(mk(T, new T.OctahedronGeometry(.14, 0), gold, [.04, .5, -.1], [0, 0, 0], [1, .35, 1]));
-  g.add(mk(T, new T.BoxGeometry(.52, .03, .08), gold, [.04, .46, .26]));
-  // 紅色書籤緞帶與四角金釦
-  g.add(mk(T, new T.BoxGeometry(.14, .03, .52), ribbon, [.14, .18, .86], [20 * D, 0, 0]));
-  [[.54, .7], [.54, -.7]].forEach(([x, z]) => {
-    g.add(mk(T, new T.BoxGeometry(.12, .1, .12), gold, [x, .4, z]));
+  const cover = mat(T, '#2484e5', { roughness: .42 });
+  const spine = mat(T, '#1565c0', { roughness: .45 });
+  const page = mat(T, '#fffdf5', { roughness: .75 });
+  const gold = mat(T, '#ffd24d', { metalness: .7, roughness: .22 });
+  const ribbon = mat(T, '#ef5350', { roughness: .6 });
+  // 兩本疊放微錯開的精裝書（立於 y=0，更有立體份量）
+  g.add(mk(T, rbox(T, 1.24, .08, 1.56, .03, 3), mat(T, '#43a047', { roughness: .45 }), [0, .04, 0], [0, 8 * D, 0]));
+  g.add(mk(T, rbox(T, 1.14, .22, 1.46, .02, 2), page, [.03, .18, 0], [0, 8 * D, 0]));
+  g.add(mk(T, rbox(T, 1.24, .08, 1.56, .03, 3), mat(T, '#43a047', { roughness: .45 }), [0, .32, 0], [0, 8 * D, 0]));
+  // 上方主藍精裝書
+  const top = new T.Group();
+  top.position.set(0, .36, 0);
+  top.add(mk(T, rbox(T, 1.2, .08, 1.52, .03, 3), cover, [0, .04, 0]));
+  top.add(mk(T, rbox(T, 1.1, .28, 1.42, .02, 2), page, [.03, .22, 0]));
+  top.add(mk(T, rbox(T, 1.2, .08, 1.52, .03, 3), cover, [0, .4, 0]));
+  top.add(mk(T, new T.CylinderGeometry(.22, .22, 1.52, 20, 1, false, 0, Math.PI), spine, [-.58, .22, 0], [90 * D, 0, 180 * D]));
+  // 書脊金線（3 條）
+  [-.45, 0, .45].forEach(z => {
+    top.add(mk(T, new T.TorusGeometry(.225, .016, 8, 18, Math.PI), gold, [-.58, .22, z], [0, 0, 90 * D]));
   });
+  // 封面金框、四角包角與立體金星
+  top.add(mk(T, rbox(T, .86, .03, 1.14, .02, 2), gold, [.04, .445, 0]));
+  top.add(mk(T, rbox(T, .76, .04, 1.04, .02, 2), cover, [.04, .45, 0]));
+  top.add(mk(T, new T.OctahedronGeometry(.14, 0), gold, [.04, .5, -.12], [0, 0, 0], [1, .35, 1]));
+  top.add(mk(T, rbox(T, .54, .03, .08, .01, 2), gold, [.04, .465, .24]));
+  top.add(mk(T, rbox(T, .38, .03, .06, .01, 2), gold, [.04, .465, .36]));
+  [[.54, .7], [.54, -.7]].forEach(([x, z]) => {
+    top.add(mk(T, rbox(T, .14, .1, .14, .02, 2), gold, [x, .4, z]));
+  });
+  // 垂落紅色書籤緞帶
+  top.add(mk(T, tube(T, [[.14, .22, .68], [.14, .18, .88], [.14, -.04, .98]], .045, 14, 8, false), ribbon));
+  g.add(top);
   return g;
 });
 
 // 11. 鉛筆
 W3D.add('pencil', '鉛筆', '學校與文具', T => {
   const g = new T.Group();
-  const yellow = '#ffca28', wood = '#f3d2a2', lead = '#263238', metal = '#cfd8dc', pink = '#ff8a9e';
-  // 底座小筆座（讓鉛筆斜立於 y=0 更生動）
-  g.add(mk(T, new T.CylinderGeometry(.46, .52, .12, 12), '#5c6bc0', [0, .06, 0]));
+  const yellow = mat(T, '#ffca28', { roughness: .38 });
+  const stripe = mat(T, '#f5a623', { roughness: .4 });
+  const wood = mat(T, '#f5d6a7', { roughness: .65 });
+  const lead = mat(T, '#263238', { roughness: .35 });
+  const metal = mat(T, '#dce4e8', { metalness: .78, roughness: .2 });
+  const pink = mat(T, '#ff8da3', { roughness: .68 });
+  // 無底座！直接自然斜靠平躺於地面 y=0（搭配一旁小削筆捲屑）
   const p = new T.Group();
-  p.position.set(0, .12, 0);
-  p.rotation.z = -18 * D;
-  // 六角形黃色筆身
-  p.add(mk(T, new T.CylinderGeometry(.16, .16, 1.68, 6), yellow, [0, 1.16, 0]));
-  // 筆尖木頭與石墨筆芯
-  p.add(mk(T, new T.ConeGeometry(.16, .34, 6), wood, [0, .18, 0], [180 * D, 0, 0]));
-  p.add(mk(T, new T.ConeGeometry(.06, .14, 6), lead, [0, .05, 0], [180 * D, 0, 0]));
-  // 金屬套環與粉紅橡皮擦
-  p.add(mk(T, new T.CylinderGeometry(.165, .165, .2, 12), metal, [0, 2.08, 0], [0, 0, 0], [1, 1, 1], { metalness: .6 }));
-  p.add(mk(T, new T.TorusGeometry(.165, .016, 6, 14), '#90a4ae', [0, 2.04, 0], [90 * D, 0, 0]));
-  p.add(mk(T, new T.TorusGeometry(.165, .016, 6, 14), '#90a4ae', [0, 2.12, 0], [90 * D, 0, 0]));
-  p.add(mk(T, new T.CylinderGeometry(.155, .155, .24, 12), pink, [0, 2.28, 0]));
-  p.add(mk(T, new T.SphereGeometry(.155, 10, 8, 0, Math.PI * 2, 0, Math.PI * .5), pink, [0, 2.4, 0]));
-  p.add(mk(T, new T.BoxGeometry(.03, 1.48, .02), '#fbc02d', [0, 1.16, .155]));
-  p.add(mk(T, new T.CylinderGeometry(.18, .22, .06, 12), '#3949ab', [0, .06, 0]));
+  p.position.set(0, .18, 0);
+  p.rotation.set(0, 18 * D, 90 * D);
+  // 六角黃色筆身與 6 條稜線條紋
+  p.add(mk(T, new T.CylinderGeometry(.17, .17, 1.72, 6), yellow, [0, 0, 0]));
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + 30 * D;
+    p.add(mk(T, rbox(T, .03, 1.66, .02, .005, 2), stripe, [Math.cos(a) * .152, 0, Math.sin(a) * .152], [0, -a, 0]));
+  }
+  // 削尖木頭與石墨筆芯
+  p.add(mk(T, new T.ConeGeometry(.17, .42, 20), wood, [0, -1.07, 0], [180 * D, 0, 0]));
+  p.add(mk(T, new T.ConeGeometry(.062, .16, 16), lead, [0, -1.21, 0], [180 * D, 0, 0]));
+  // 金屬套環與 3 道壓紋
+  p.add(mk(T, new T.CylinderGeometry(.175, .175, .24, 24), metal, [0, .98, 0]));
+  [.91, .98, 1.05].forEach(y => {
+    p.add(mk(T, new T.TorusGeometry(.176, .014, 8, 22), mat(T, '#90a4ae', { metalness: .7, roughness: .25 }), [0, y, 0], [90 * D, 0, 0]));
+  });
+  // 圓潤粉紅橡皮擦尾
+  p.add(mk(T, capsule(T, .165, .16, 18), pink, [0, 1.2, 0]));
   g.add(p);
+  // 兩道鉛筆畫出的可愛波浪線條（貼地 y=0.01）
+  g.add(mk(T, tube(T, [[1.32, .02, -.38], [1.48, .02, -.14], [1.34, .02, .12], [1.54, .02, .36]], .02, 18, 8, false), lead));
   return g;
 });
 
 // 12. 橡皮擦
 W3D.add('eraser', '橡皮擦', '學校與文具', T => {
   const g = new T.Group();
-  const white = '#fafafa', blue = '#1e88e5', black = '#263238';
-  // 經典藍白黑紙套橡皮擦（立於 y=0）
-  g.add(mk(T, new T.BoxGeometry(.76, .34, 1.24), white, [0, .17, 0]));
-  // 紙套本體
-  g.add(mk(T, new T.BoxGeometry(.8, .38, .82), blue, [0, .19, -.16]));
-  g.add(mk(T, new T.BoxGeometry(.81, .39, .24), white, [0, .19, .02]));
-  g.add(mk(T, new T.BoxGeometry(.81, .39, .14), black, [0, .19, -.16]));
-  // 可愛小橡皮擦屑與紙套紅線
-  g.add(mk(T, new T.BoxGeometry(.815, .395, .04), '#ef5350', [0, .19, .18]));
-  [[.54, .05, .36], [-.48, .04, .54], [.32, .04, .76], [-.24, .04, .82], [.58, .04, -.12], [-.56, .04, -.18]].forEach(([x, y, z]) => {
-    g.add(mk(T, new T.DodecahedronGeometry(.06, 0), white, [x, y, z]));
+  const white = mat(T, '#fafafa', { roughness: .65 });
+  const blue = mat(T, '#2484e5', { roughness: .42 });
+  const black = mat(T, '#263238', { roughness: .45 });
+  const red = mat(T, '#ef5350', { roughness: .45 });
+  // 厚實圓潤橡皮擦主體（斜立 28 度展現厚度與立體感，貼地 y=0）
+  const er = new T.Group();
+  er.position.set(0, .54, 0);
+  er.rotation.set(-22 * D, 18 * D, 18 * D);
+  er.add(mk(T, rbox(T, .86, .48, 1.38, .09, 4), white, [0, 0, .14]));
+  // 經典藍白黑紙套
+  er.add(mk(T, rbox(T, .9, .52, .88, .06, 4), blue, [0, 0, -.16]));
+  er.add(mk(T, rbox(T, .91, .53, .26, .03, 3), white, [0, 0, .02]));
+  er.add(mk(T, rbox(T, .91, .53, .14, .02, 3), black, [0, 0, -.16]));
+  er.add(mk(T, rbox(T, .915, .535, .04, .01, 2), red, [0, 0, .2]));
+  g.add(er);
+  // 地面可愛捲曲橡皮擦屑（貼地 y=0）
+  [
+    [.58, .05, .44, .065], [-.52, .04, .56, .055], [.36, .04, .78, .05],
+    [-.26, .04, .82, .055], [.62, .04, -.12, .05], [-.6, .04, -.18, .05],
+    [.12, .04, .88, .045]
+  ].forEach(([x, y, z, r]) => {
+    g.add(mk(T, new T.SphereGeometry(r, 14, 10), white, [x, y, z], [0, 0, 0], [1.3, .7, .9]));
   });
   return g;
 });
@@ -2037,121 +2731,174 @@ W3D.add('eraser', '橡皮擦', '學校與文具', T => {
 // 13. 直尺
 W3D.add('ruler', '直尺', '學校與文具', T => {
   const g = new T.Group();
-  const wood = '#f5c76b', mark = '#4e342e';
-  // 站立微傾展示（貼地 y=0）
-  g.add(mk(T, new T.BoxGeometry(2.4, .56, .1), wood, [0, .28, 0]));
-  g.add(mk(T, new T.BoxGeometry(2.4, .12, .04), '#e0a943', [0, .5, .04], [-25 * D, 0, 0]));
-  // 刻度線（11 條長短交錯）
+  const wood = mat(T, '#f5c768', { roughness: .48 });
+  const bevel = mat(T, '#e5ac44', { roughness: .45 });
+  const mark = mat(T, '#4e342e', { roughness: .5 });
+  // Canvas 繪製清晰公分數字與刻度
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 128;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#f5c768'; ctx.fillRect(0, 0, 512, 128);
+    ctx.fillStyle = '#4e342e';
+    for (let i = 0; i <= 15; i++) {
+      const x = 32 + i * 30;
+      ctx.fillRect(x, 0, 3, i % 5 === 0 ? 44 : 26);
+      if (i % 5 === 0) {
+        ctx.font = 'bold 26px sans-serif';
+        ctx.fillText(String(i), x - 8, 76);
+      }
+    }
+  }
+  const tex = new T.CanvasTexture(c);
+  // 厚實直尺微傾站立（朝 +z 傾斜 22 度，從預設視角一眼看清！）
+  const r = new T.Group();
+  r.position.set(0, .38, 0);
+  r.rotation.x = -24 * D;
+  r.add(mk(T, rbox(T, 2.48, .66, .16, .04, 3), wood));
+  r.add(mk(T, rbox(T, 2.44, .6, .03, .01, 2), mat(T, '#ffffff', { map: tex, roughness: .45 }), [0, 0, .075]));
+  r.add(mk(T, rbox(T, 2.46, .12, .05, .02, 2), bevel, [0, .28, .06], [-24 * D, 0, 0]));
+  // 立體凸出長刻度線（11 條）
   for (let i = 0; i <= 10; i++) {
     const x = -1.0 + i * .2;
     const h = i % 5 === 0 ? .22 : .13;
-    g.add(mk(T, new T.BoxGeometry(.025, h, .02), mark, [x, .54 - h / 2, .055]));
+    r.add(mk(T, rbox(T, .025, h, .02, .005, 2), mark, [x, .3 - h / 2, .085]));
   }
-  // 掛孔
-  g.add(mk(T, new T.CylinderGeometry(.06, .06, .12, 10), '#795548', [-1.05, .28, 0], [90 * D, 0, 0]));
+  // 圓形掛孔環
+  r.add(mk(T, new T.TorusGeometry(.075, .02, 10, 18), mark, [-1.08, -.08, .08]));
+  g.add(r);
   return g;
 });
 
 // 14. 書包
 W3D.add('backpack', '書包', '學校與文具', T => {
   const g = new T.Group();
-  const main = '#ef5350', pocket = '#ffca28', strap = '#37474f', buckle = '#cfd8dc';
-  // 主包身（貼地 y=0）
-  g.add(mk(T, new T.BoxGeometry(1.06, 1.24, .54), main, [0, .62, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.53, .53, .54, 12, 1, false, 0, Math.PI), main, [0, 1.24, 0], [90 * D, 0, -90 * D]));
-  // 前方拉鍊小口袋（朝 +z）
-  g.add(mk(T, new T.BoxGeometry(.78, .54, .22), pocket, [0, .38, .36]));
-  g.add(mk(T, new T.BoxGeometry(.64, .05, .04), buckle, [0, .58, .48]));
+  const main = mat(T, '#ef5350', { roughness: .72 });
+  const pocket = mat(T, '#ffca28', { roughness: .68 });
+  const strap = mat(T, '#37474f', { roughness: .75 });
+  const metal = mat(T, '#dce4e8', { metalness: .72, roughness: .22 });
+  // 圓潤書包主體與弧頂（貼地 y=0）
+  g.add(mk(T, rbox(T, 1.12, 1.32, .58, .18, 4), main, [0, .66, 0]));
+  g.add(mk(T, rbox(T, .84, .56, .24, .1, 4), pocket, [0, .4, .36]));
+  // 拉鍊條、拉鍊頭與可愛名牌徽章
+  g.add(mk(T, rbox(T, .68, .045, .04, .01, 2), metal, [0, .6, .48]));
+  g.add(mk(T, capsule(T, .028, .08, 10), metal, [.26, .54, .5]));
+  g.add(mk(T, rbox(T, .34, .18, .04, .03, 2), mat(T, '#ffffff', { roughness: .5 }), [0, .96, .3]));
+  g.add(mk(T, new T.OctahedronGeometry(.07, 0), mat(T, '#ffca28', { roughness: .3 }), [-.08, .96, .33], [0, 0, 0], [1, 1, .35]));
   // 頂部手提把
-  g.add(mk(T, new T.TorusGeometry(.16, .045, 6, 12, Math.PI), strap, [0, 1.64, 0]));
-  // 兩側水壺網袋與水壺
+  g.add(mk(T, new T.TorusGeometry(.16, .048, 12, 20, Math.PI), strap, [0, 1.32, 0]));
+  // 兩側水壺網袋、水壺與背後圓弧雙肩背帶
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.BoxGeometry(.16, .42, .32), '#d32f2f', [s * .58, .32, 0]));
-    // 背後雙肩背帶
-    g.add(mk(T, new T.BoxGeometry(.16, .98, .12), strap, [s * .28, .68, -.32]));
-    g.add(mk(T, new T.BoxGeometry(.18, .08, .14), buckle, [s * .28, .36, -.32]));
+    g.add(mk(T, rbox(T, .18, .44, .34, .06, 3), mat(T, '#c62828', { roughness: .75 }), [s * .6, .32, 0]));
+    g.add(mk(T, tube(T, [[s * .28, 1.14, -.26], [s * .32, .72, -.48], [s * .3, .22, -.26]], .075, 16, 10, false), strap));
+    g.add(mk(T, rbox(T, .16, .07, .06, .02, 2), metal, [s * .31, .46, -.44]));
   });
-  g.add(mk(T, new T.CylinderGeometry(.09, .09, .38, 8), '#4fc3f7', [.58, .56, 0]));
+  // 右側水壺與蓋子
+  g.add(mk(T, capsule(T, .095, .34, 16), mat(T, '#4fc3f7', { roughness: .25 }), [.62, .58, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.075, .085, .1, 16), mat(T, '#1565c0', { roughness: .35 }), [.62, .84, 0]));
   return g;
 });
 
 // 15. 黑板
 W3D.add('blackboard', '黑板', '學校與文具', T => {
   const g = new T.Group();
-  const wood = '#a1683a', board = '#1b5e20', chalk = '#ffffff';
-  // 畫板內容 Canvas
+  const wood = mat(T, '#a87042', { roughness: .62 });
+  const darkW = mat(T, '#7a4d2a', { roughness: .65 });
+  // Canvas 繪製可愛國小數學與插圖黑板字
   const c = document.createElement('canvas');
-  c.width = 256; c.height = 128;
+  c.width = 512; c.height = 256;
   const ctx = c.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = '#1b5e20'; ctx.fillRect(0, 0, 256, 128);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 28px sans-serif';
-    ctx.fillText('1 + 1 = 2', 32, 52);
-    ctx.fillStyle = '#fff59d'; ctx.fillText('ABC', 150, 100);
+    ctx.fillStyle = '#1b5e20'; ctx.fillRect(0, 0, 512, 256);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 52px sans-serif';
+    ctx.fillText('1 + 2 = 3', 48, 96);
+    ctx.fillStyle = '#fff59d'; ctx.font = 'bold 46px sans-serif';
+    ctx.fillText('ABC ★', 260, 192);
+    ctx.strokeStyle = '#ffab91'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(120, 175, 36, 0, Math.PI * 2); ctx.stroke();
   }
   const tex = new T.CanvasTexture(c);
-  // 落地支架（貼地 y=0）
+  // 圓角雙木腳架（貼地 y=0）
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.BoxGeometry(.1, 1.72, .1), wood, [s * .96, .86, 0]));
-    g.add(mk(T, new T.BoxGeometry(.12, .1, .68), wood, [s * .96, .05, 0]));
+    g.add(mk(T, rbox(T, .1, 1.72, .1, .03, 2), wood, [s * .96, .86, 0]));
+    g.add(mk(T, rbox(T, .12, .1, .72, .03, 2), darkW, [s * .96, .05, 0]));
+    g.add(mk(T, capsule(T, .03, .36, 8), darkW, [s * .96, .2, .18], [45 * D, 0, 0]));
+    g.add(mk(T, capsule(T, .03, .36, 8), darkW, [s * .96, .2, -.18], [-45 * D, 0, 0]));
   });
-  // 黑板面與四邊木框
-  g.add(mk(T, new T.BoxGeometry(1.88, 1.06, .06), mat(T, '#ffffff', { map: tex, flatShading: false }), [0, 1.18, 0]));
-  g.add(mk(T, new T.BoxGeometry(2.04, .1, .12), wood, [0, 1.72, 0]));
-  g.add(mk(T, new T.BoxGeometry(2.04, .1, .18), wood, [0, .64, .04]));
-  // 板擦與三支彩色粉筆
-  g.add(mk(T, new T.BoxGeometry(.26, .1, .1), '#ef5350', [-.58, .74, .09]));
-  g.add(mk(T, new T.CylinderGeometry(.02, .02, .18, 6), chalk, [.3, .71, .09], [0, 0, 90 * D]));
-  g.add(mk(T, new T.CylinderGeometry(.02, .02, .18, 6), '#fff176', [.52, .71, .09], [0, 0, 90 * D]));
+  // 黑板面與四邊圓角木框、粉筆槽
+  g.add(mk(T, rbox(T, 1.88, 1.08, .06, .02, 2), mat(T, '#ffffff', { map: tex, roughness: .75 }), [0, 1.18, 0]));
+  g.add(mk(T, rbox(T, 2.06, .1, .12, .03, 2), wood, [0, 1.74, 0]));
+  g.add(mk(T, rbox(T, 2.06, .1, .22, .03, 2), wood, [0, .62, .05]));
+  // 板擦與四支彩色粉筆
+  g.add(mk(T, rbox(T, .28, .08, .1, .02, 2), mat(T, '#ef5350', { roughness: .5 }), [-.58, .73, .09]));
+  g.add(mk(T, rbox(T, .28, .04, .1, .01, 2), mat(T, '#37474f', { roughness: .85 }), [-.58, .68, .09]));
+  [['#ffffff', .18], ['#fff176', .38], ['#ff8a80', .58], ['#81d4fa', .76]].forEach(([col, x]) => {
+    g.add(mk(T, capsule(T, .018, .14, 8), mat(T, col, { roughness: .85 }), [x, .69, .09], [0, 0, 90 * D]));
+  });
+  // 三顆小磁鐵吸在黑板右上
+  [['#ef5350', .78, 1.54], ['#ffca28', .78, 1.38], ['#42a5f5', .78, 1.22]].forEach(([col, x, y]) => {
+    g.add(mk(T, new T.CylinderGeometry(.045, .045, .03, 16), mat(T, col, { roughness: .35 }), [x, y, .04], [90 * D, 0, 0]));
+  });
   return g;
 });
 
 // 16. 電腦
 W3D.add('computer', '電腦', '學校與文具', T => {
   const g = new T.Group();
-  const body = '#eceff1', dark = '#263238', screen = '#4fc3f7';
-  // 螢幕底座與支柱（貼地 y=0）
-  g.add(mk(T, new T.BoxGeometry(.64, .06, .46), '#b0bec5', [0, .03, -.24]));
-  g.add(mk(T, new T.BoxGeometry(.18, .38, .12), '#90a4ae', [0, .24, -.28]));
-  // 顯示器外殼與彩色桌面螢幕
-  g.add(mk(T, new T.BoxGeometry(1.52, .96, .1), dark, [0, .86, -.24]));
-  g.add(mk(T, new T.BoxGeometry(1.4, .82, .04), screen, [0, .88, -.18], [0, 0, 0], [1, 1, 1], { emissive: '#0288d1', emissiveIntensity: .35 }));
-  // 螢幕上的可愛視窗方塊
-  g.add(mk(T, new T.BoxGeometry(.56, .38, .03), '#ffffff', [-.22, .94, -.15]));
-  g.add(mk(T, new T.BoxGeometry(.56, .08, .035), '#ffca28', [-.22, 1.1, -.145]));
-  g.add(mk(T, new T.BoxGeometry(.36, .32, .03), '#fff9c4', [.36, .82, -.15]));
-  // 鍵盤與按鍵排
-  g.add(mk(T, new T.BoxGeometry(1.16, .06, .42), body, [-.12, .03, .38], [6 * D, 0, 0]));
+  const silver = mat(T, '#dce4e8', { metalness: .65, roughness: .25 });
+  const dark = mat(T, '#263238', { roughness: .38 });
+  const white = mat(T, '#f5f7fa', { roughness: .38 });
+  const screen = mat(T, '#4fc3f7', { roughness: .1, emissive: '#0288d1', emissiveIntensity: .35 });
+  // 圓角金屬顯示器底座與支柱（貼地 y=0）
+  g.add(mk(T, rbox(T, .66, .06, .46, .03, 3), silver, [0, .03, -.24]));
+  g.add(mk(T, rbox(T, .18, .4, .1, .03, 3), silver, [0, .24, -.28]));
+  // 圓角超薄螢幕外殼與桌面畫面
+  g.add(mk(T, rbox(T, 1.56, .98, .1, .06, 4), dark, [0, .86, -.24]));
+  g.add(mk(T, rbox(T, 1.44, .84, .04, .02, 2), screen, [0, .88, -.18]));
+  g.add(mk(T, new T.SphereGeometry(.024, 12, 10), mat(T, '#69f0ae', { emissive: '#00e676', emissiveIntensity: .8 }), [0, 1.32, -.19]));
+  // 螢幕上的雙視窗介面
+  g.add(mk(T, rbox(T, .58, .4, .03, .02, 2), white, [-.22, .94, -.15]));
+  g.add(mk(T, rbox(T, .58, .08, .035, .01, 2), mat(T, '#ffca28', { roughness: .3 }), [-.22, 1.1, -.145]));
+  g.add(mk(T, rbox(T, .38, .34, .03, .02, 2), mat(T, '#fff9c4', { roughness: .3 }), [.36, .82, -.15]));
+  // 圓角鍵盤與 12 顆獨立按鍵方塊
+  g.add(mk(T, rbox(T, 1.18, .06, .44, .025, 3), white, [-.12, .03, .38], [6 * D, 0, 0]));
   for (let r = 0; r < 3; r++) {
-    g.add(mk(T, new T.BoxGeometry(1.02, .03, .07), '#90a4ae', [-.12, .065 + r * .005, .28 + r * .1]));
+    for (let c = 0; c < 4; c++) {
+      g.add(mk(T, rbox(T, .22, .03, .08, .01, 2), mat(T, '#cfd8dc', { roughness: .4 }), [-.48 + c * .25, .07 - r * .005, .26 + r * .11]));
+    }
   }
-  // 滑鼠
-  g.add(mk(T, new T.SphereGeometry(.12, 10, 8), body, [.72, .06, .38], [0, 0, 0], [.85, .55, 1.3]));
-  g.add(mk(T, new T.BoxGeometry(.03, .04, .07), dark, [.72, .11, .34]));
+  // 圓潤滑鼠與滾輪
+  g.add(mk(T, new T.SphereGeometry(.125, 20, 16), white, [.72, .065, .38], [0, 0, 0], [.85, .52, 1.32]));
+  g.add(mk(T, new T.CylinderGeometry(.02, .02, .05, 12), dark, [.72, .12, .32], [0, 0, 90 * D]));
   return g;
 });
 
 // 17. 平板
 W3D.add('tablet', '平板', '學校與文具', T => {
   const g = new T.Group();
-  const body = '#37474f', screen = '#e3f2fd', stand = '#90a4ae';
-  // 後方斜撐架（貼地 y=0）
-  g.add(mk(T, new T.BoxGeometry(.64, .06, .52), stand, [0, .03, -.12]));
-  g.add(mk(T, new T.BoxGeometry(.18, .66, .08), stand, [0, .34, -.26], [24 * D, 0, 0]));
-  // 平板機身（朝 +z 略仰）
+  const body = mat(T, '#2c3a47', { roughness: .35, metalness: .3 });
+  const silver = mat(T, '#cfd8dc', { metalness: .7, roughness: .22 });
+  const screen = mat(T, '#eaf6ff', { roughness: .1 });
+  // 簡潔支架（貼地 y=0）
+  g.add(mk(T, rbox(T, .62, .05, .48, .02, 3), silver, [0, .025, -.12]));
+  g.add(mk(T, rbox(T, .16, .64, .07, .02, 3), silver, [0, .34, -.26], [24 * D, 0, 0]));
+  // 圓角平板機身（微仰朝 +z）
   const tab = new T.Group();
   tab.position.set(0, .64, .06);
   tab.rotation.x = -16 * D;
-  tab.add(mk(T, new T.BoxGeometry(1.36, .96, .09), body));
-  tab.add(mk(T, new T.BoxGeometry(1.2, .8, .04), screen, [0, 0, .04]));
-  // 6 個彩色 App 圖示
-  const cols = ['#ef5350', '#ffca28', '#66bb6a', '#42a5f5', '#ab47bc', '#ff7043'];
+  tab.add(mk(T, rbox(T, 1.38, .98, .09, .06, 4), body));
+  tab.add(mk(T, rbox(T, 1.22, .82, .04, .03, 3), screen, [0, 0, .04]));
+  // 8 個圓角彩色 App 圖示 + 底部 Dock 欄
+  const cols = ['#ef5350', '#ffca28', '#66bb6a', '#42a5f5', '#ab47bc', '#ff7043', '#26c6da', '#ec407a'];
   cols.forEach((c, i) => {
-    const col = i % 3, row = Math.floor(i / 3);
-    tab.add(mk(T, new T.BoxGeometry(.22, .22, .04), c, [-.32 + col * .32, .16 - row * .32, .055]));
+    const col = i % 4, row = Math.floor(i / 4);
+    tab.add(mk(T, rbox(T, .19, .19, .04, .04, 3), mat(T, c, { roughness: .32 }), [-.39 + col * .26, .19 - row * .27, .055]));
   });
-  // Home 鍵
-  tab.add(mk(T, new T.CylinderGeometry(.04, .04, .04, 10), '#cfd8dc', [.63, 0, .045], [90 * D, 0, 0]));
+  tab.add(mk(T, rbox(T, .86, .1, .035, .04, 3), mat(T, '#cfd8dc', { roughness: .3 }), [0, -.32, .055]));
+  tab.add(mk(T, new T.CylinderGeometry(.038, .038, .04, 18), silver, [.64, 0, .045], [90 * D, 0, 0]));
+  // 觸控筆靠在平板右側
+  g.add(mk(T, capsule(T, .032, .86, 12), mat(T, '#ffffff', { roughness: .3 }), [.86, .035, .14], [90 * D, 0, 12 * D]));
+  g.add(mk(T, new T.ConeGeometry(.032, .12, 12), body, [.96, .035, .6], [90 * D, 0, 12 * D]));
   g.add(tab);
   return g;
 });
@@ -2159,74 +2906,95 @@ W3D.add('tablet', '平板', '學校與文具', T => {
 // 18. 時鐘
 W3D.add('clock', '時鐘', '學校與文具', T => {
   const g = new T.Group();
-  const frame = '#ef5350', face = '#ffffff', metal = '#ffd54f', dark = '#212121';
-  // 兩隻鬧鐘小腳（貼地 y=0）
+  const red = mat(T, '#ef5350', { roughness: .35 });
+  const white = mat(T, '#ffffff', { roughness: .3 });
+  const gold = mat(T, '#ffd24d', { metalness: .75, roughness: .2 });
+  const dark = mat(T, '#212529', { roughness: .35 });
+  // 雙金屬鬧鐘小腳（貼地 y=0）
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.CylinderGeometry(.06, .08, .22, 8), metal, [s * .38, .11, 0], [0, 0, -s * 24 * D]));
+    g.add(mk(T, capsule(T, .065, .16, 14), gold, [s * .38, .12, 0], [0, 0, -s * 24 * D]));
   });
-  // 圓形鐘身與白色鐘面
-  g.add(mk(T, new T.CylinderGeometry(.66, .66, .34, 16), frame, [0, .78, 0], [90 * D, 0, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.56, .56, .36, 16), face, [0, .78, 0], [90 * D, 0, 0]));
-  // 12 個鐘點刻度
+  // 圓潤鐘殼、金屬邊框與雪白鐘面
+  g.add(mk(T, new T.CylinderGeometry(.66, .66, .34, 32), red, [0, .78, 0], [90 * D, 0, 0]));
+  g.add(mk(T, new T.TorusGeometry(.64, .045, 12, 32), gold, [0, .78, .16]));
+  g.add(mk(T, new T.CylinderGeometry(.57, .57, .36, 32), white, [0, .78, 0], [90 * D, 0, 0]));
+  // 12 個立體鐘點刻度
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2;
     const isMain = i % 3 === 0;
-    g.add(mk(T, new T.BoxGeometry(isMain ? .05 : .03, isMain ? .12 : .07, .03), dark, [Math.sin(a) * .45, .78 + Math.cos(a) * .45, .19], [0, 0, -a]));
+    g.add(mk(T, rbox(T, isMain ? .055 : .03, isMain ? .12 : .07, .03, .01, 2), isMain ? red : dark, [Math.sin(a) * .45, .78 + Math.cos(a) * .45, .19], [0, 0, -a]));
   }
-  // 時針、分針與中心軸
-  g.add(mk(T, new T.BoxGeometry(.05, .28, .03), dark, [-.08, .88, .21], [0, 0, 42 * D]));
-  g.add(mk(T, new T.BoxGeometry(.035, .38, .03), dark, [.08, .92, .22], [0, 0, -28 * D]));
-  g.add(mk(T, new T.SphereGeometry(.055, 8, 8), frame, [0, .78, .22]));
-  // 頂部兩個金屬鬧鈴與小錘
+  // 時針、分針、秒針與中心軸蓋
+  g.add(mk(T, rbox(T, .055, .28, .03, .02, 2), dark, [-.08, .88, .21], [0, 0, 42 * D]));
+  g.add(mk(T, rbox(T, .038, .38, .03, .015, 2), dark, [.08, .92, .22], [0, 0, -28 * D]));
+  g.add(mk(T, rbox(T, .018, .42, .02, .005, 2), red, [.14, .7, .23], [0, 0, -120 * D]));
+  g.add(mk(T, new T.SphereGeometry(.055, 16, 12), gold, [0, .78, .23]));
+  // 頂部雙金屬鬧鈴、支架與敲鈴小錘
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.22, 10, 8, 0, Math.PI * 2, 0, Math.PI * .55), metal, [s * .46, 1.34, 0], [0, 0, -s * 35 * D], [1, 1, 1], { metalness: .5 }));
+    g.add(mk(T, capsule(T, .025, .18, 10), gold, [s * .42, 1.3, 0], [0, 0, -s * 34 * D]));
+    g.add(mk(T, new T.SphereGeometry(.22, 22, 16, 0, Math.PI * 2, 0, Math.PI * .55), gold, [s * .48, 1.36, 0], [0, 0, -s * 34 * D]));
   });
-  g.add(mk(T, new T.CylinderGeometry(.03, .03, .22, 6), metal, [0, 1.48, 0]));
+  g.add(mk(T, capsule(T, .025, .2, 10), gold, [0, 1.5, 0]));
+  g.add(mk(T, new T.SphereGeometry(.055, 14, 12), red, [0, 1.62, 0]));
   return g;
 });
 
 // 19. 獎盃
 W3D.add('trophy', '獎盃', '學校與文具', T => {
   const g = new T.Group();
-  const gold = '#ffca28', base = '#4e342e', plaque = '#ffe082';
-  // 雙層深木底座與銘牌（貼地 y=0）
-  g.add(mk(T, new T.BoxGeometry(.84, .18, .84), base, [0, .09, 0]));
-  g.add(mk(T, new T.BoxGeometry(.68, .22, .68), '#5d4037', [0, .29, 0]));
-  g.add(mk(T, new T.BoxGeometry(.44, .14, .04), plaque, [0, .28, .35]));
-  // 金色盃腳與盃身
-  g.add(mk(T, new T.CylinderGeometry(.1, .22, .42, 10), gold, [0, .61, 0], [0, 0, 0], [1, 1, 1], { metalness: .6, roughness: .25 }));
-  g.add(mk(T, new T.CylinderGeometry(.46, .22, .76, 12), gold, [0, 1.18, 0], [0, 0, 0], [1, 1, 1], { metalness: .6, roughness: .25 }));
-  g.add(mk(T, new T.TorusGeometry(.46, .045, 8, 16), gold, [0, 1.56, 0], [90 * D, 0, 0], [1, 1, 1], { metalness: .6 }));
-  // 左右雙耳把手
+  const gold = mat(T, '#ffd24d', { metalness: .78, roughness: .2 });
+  const gold2 = mat(T, '#ffb81c', { metalness: .72, roughness: .24 });
+  const base = mat(T, '#4e342e', { roughness: .42 });
+  const base2 = mat(T, '#6d4c41', { roughness: .45 });
+  // 圓角雙層木底座與金色銘牌（貼地 y=0）
+  g.add(mk(T, rbox(T, .88, .18, .88, .05, 3), base, [0, .09, 0]));
+  g.add(mk(T, rbox(T, .7, .24, .7, .05, 3), base2, [0, .29, 0]));
+  g.add(mk(T, rbox(T, .46, .15, .04, .02, 2), gold, [0, .29, .36]));
+  // 旋轉體（lathe）流線高腳金盃
+  g.add(mk(T, lathe(T, [
+    [0, .4], [.26, .4], [.22, .48], [.11, .6], [.14, .72],
+    [.1, .82], [.22, .94], [.42, 1.24], [.48, 1.58], [.44, 1.58], [.36, 1.24], [0, .96]
+  ], 30), gold));
+  g.add(mk(T, new T.TorusGeometry(.46, .04, 12, 28), gold2, [0, 1.58, 0], [90 * D, 0, 0]));
+  g.add(mk(T, new T.TorusGeometry(.24, .03, 10, 24), gold2, [0, .86, 0], [90 * D, 0, 0]));
+  // 左右優雅彎曲雙耳把手
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.TorusGeometry(.24, .045, 6, 12, Math.PI), gold, [s * .42, 1.24, 0], [0, 0, -s * 90 * D], [1, 1, 1], { metalness: .6 }));
+    g.add(mk(T, tube(T, [[s * .44, 1.48, 0], [s * .7, 1.44, 0], [s * .68, 1.12, 0], [s * .34, 1.02, 0]], .048, 18, 12, false), gold));
   });
-  // 盃身浮雕星星與底座裝飾環
-  g.add(mk(T, new T.OctahedronGeometry(.14, 0), '#fff59d', [0, 1.2, .38], [0, 0, 0], [1, 1, .4], { emissive: '#ffca28', emissiveIntensity: .3 }));
-  g.add(mk(T, new T.TorusGeometry(.24, .03, 6, 14), '#ffe082', [0, .82, 0], [90 * D, 0, 0], [1, 1, 1], { metalness: .6 }));
-  g.add(mk(T, new T.SphereGeometry(.07, 8, 8), '#fff59d', [0, .62, .16]));
+  // 正面立體大金星與周圍 4 顆閃亮小星
+  g.add(mk(T, new T.OctahedronGeometry(.15, 0), mat(T, '#fff59d', { emissive: '#ffca28', emissiveIntensity: .35, metalness: .6 }), [0, 1.24, .44], [0, 0, 0], [1, 1, .38]));
+  [[.24, 1.74, .18], [-.24, 1.78, .12], [0, 1.88, -.12], [.18, 1.68, -.2]].forEach(([x, y, z]) => {
+    g.add(mk(T, new T.OctahedronGeometry(.055, 0), mat(T, '#fff59d', { emissive: '#ffeb3b', emissiveIntensity: .6 }), [x, y, z]));
+  });
   return g;
 });
 
 // 20. 獎牌
 W3D.add('medal', '獎牌', '學校與文具', T => {
   const g = new T.Group();
-  const gold = '#ffca28', rim = '#ffb300', red = '#e53935', blue = '#1e88e5';
-  // 展示底座（貼地 y=0）
-  g.add(mk(T, new T.BoxGeometry(.78, .12, .46), '#37474f', [0, .06, 0]));
-  // 金色大獎牌本體與外環
-  g.add(mk(T, new T.CylinderGeometry(.52, .52, .12, 16), gold, [0, .66, 0], [90 * D, 0, 0], [1, 1, 1], { metalness: .6, roughness: .25 }));
-  g.add(mk(T, new T.TorusGeometry(.52, .055, 8, 20), rim, [0, .66, 0], [0, 0, 0], [1, 1, 1], { metalness: .65 }));
-  // 正面立體星星
-  g.add(mk(T, new T.OctahedronGeometry(.22, 0), '#fff59d', [0, .66, .08], [0, 0, 0], [1, 1, .35], { emissive: '#ffca28', emissiveIntensity: .25 }));
-  // 吊環與紅藍 V 型彩帶
-  g.add(mk(T, new T.TorusGeometry(.1, .028, 6, 12), rim, [0, 1.24, 0]));
-  g.add(mk(T, new T.BoxGeometry(.22, .74, .05), red, [-.22, 1.56, 0], [0, 0, 22 * D]));
-  g.add(mk(T, new T.BoxGeometry(.22, .74, .05), blue, [.22, 1.56, 0], [0, 0, -22 * D]));
-  g.add(mk(T, new T.BoxGeometry(.08, .74, .055), '#ffffff', [-.22, 1.56, 0], [0, 0, 22 * D]));
-  g.add(mk(T, new T.BoxGeometry(.08, .74, .055), '#ffffff', [.22, 1.56, 0], [0, 0, -22 * D]));
-  g.add(mk(T, new T.TorusGeometry(.38, .022, 6, 16), '#fff59d', [0, .66, .06]));
-  g.add(mk(T, new T.BoxGeometry(.64, .06, .08), rim, [0, 1.88, 0]));
+  const gold = mat(T, '#ffd24d', { metalness: .78, roughness: .2 });
+  const rim = mat(T, '#f5a623', { metalness: .72, roughness: .24 });
+  const red = mat(T, '#e53935', { roughness: .58 });
+  const blue = mat(T, '#1e88e5', { roughness: .58 });
+  const white = mat(T, '#ffffff', { roughness: .55 });
+  // 圓潤大金牌直接立於小巧金屬托架上（貼地 y=0）
+  g.add(mk(T, rbox(T, .64, .08, .36, .03, 3), mat(T, '#37474f', { metalness: .5, roughness: .3 }), [0, .04, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.52, .52, .12, 32), gold, [0, .6, 0], [90 * D, 0, 0]));
+  g.add(mk(T, new T.TorusGeometry(.52, .055, 14, 32), rim, [0, .6, 0]));
+  g.add(mk(T, new T.TorusGeometry(.39, .022, 10, 28), mat(T, '#fff59d', { metalness: .7, roughness: .2 }), [0, .6, .06]));
+  // 浮雕星星與 8 顆裝飾星珠
+  g.add(mk(T, new T.OctahedronGeometry(.22, 0), mat(T, '#fff59d', { emissive: '#ffca28', emissiveIntensity: .25, metalness: .6 }), [0, .6, .085], [0, 0, 0], [1, 1, .35]));
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    g.add(mk(T, new T.SphereGeometry(.032, 12, 10), rim, [Math.cos(a) * .45, .6 + Math.sin(a) * .45, .065]));
+  }
+  // 吊環、橫扣與紅白藍三色 V 型緞帶
+  g.add(mk(T, new T.TorusGeometry(.095, .026, 10, 20), rim, [0, 1.18, 0]));
+  g.add(mk(T, rbox(T, .34, .07, .07, .02, 2), rim, [0, 1.24, 0]));
+  g.add(mk(T, rbox(T, .24, .78, .05, .02, 2), red, [-.22, 1.58, 0], [0, 0, 22 * D]));
+  g.add(mk(T, rbox(T, .24, .78, .05, .02, 2), blue, [.22, 1.58, 0], [0, 0, -22 * D]));
+  g.add(mk(T, rbox(T, .08, .78, .058, .01, 2), white, [-.22, 1.58, 0], [0, 0, 22 * D]));
+  g.add(mk(T, rbox(T, .08, .78, .058, .01, 2), white, [.22, 1.58, 0], [0, 0, -22 * D]));
   return g;
 });
 
@@ -2258,21 +3026,30 @@ W3D.add('medal', '獎牌', '學校與文具', T => {
 // 1. 杯子蛋糕
 W3D.add('cupcake', '杯子蛋糕', '食物', T => {
   const g = new T.Group();
-  const cup = '#ff8a80', cream = '#fff0f5', cherry = '#d50000';
+  const cup = mat(T, '#ff8599', { roughness: .62 });
+  const rib = mat(T, '#f06880', { roughness: .65 });
+  const cream1 = mat(T, '#fff5f8', { roughness: .42 });
+  const cream2 = mat(T, '#ffc4d6', { roughness: .42 });
+  const cherry = mat(T, '#d9162a', { roughness: .18 });
   // 皺褶蛋糕紙杯（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.56, .4, .58, 12), cup, [0, .29, 0]));
-  // 三層旋轉奶油霜
-  g.add(mk(T, new T.TorusGeometry(.44, .16, 8, 14), cream, [0, .64, 0], [90 * D, 0, 0]));
-  g.add(mk(T, new T.TorusGeometry(.3, .14, 8, 14), '#f8bbd0', [0, .86, 0], [90 * D, 0, 0]));
-  g.add(mk(T, new T.ConeGeometry(.24, .32, 10), cream, [0, 1.08, 0]));
-  // 頂端紅櫻桃與梗
-  g.add(mk(T, new T.SphereGeometry(.14, 10, 8), cherry, [0, 1.32, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.016, .016, .22, 5), '#4e342e', [.04, 1.48, 0], [0, 0, -24 * D]));
-  // 彩色巧克力米（6 顆）
-  const cols = ['#ffca28', '#4fc3f7', '#66bb6a', '#ab47bc', '#ff7043', '#ffee58'];
+  g.add(mk(T, new T.CylinderGeometry(.56, .4, .58, 28), cup, [0, .29, 0]));
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    g.add(mk(T, capsule(T, .035, .52, 10), rib, [Math.cos(a) * .47, .29, Math.sin(a) * .47], [Math.sin(a) * 14 * D, 0, -Math.cos(a) * 14 * D]));
+  }
+  // 蓬鬆旋轉鮮奶油（3 層）
+  g.add(mk(T, new T.TorusGeometry(.44, .16, 16, 28), cream1, [0, .64, 0], [90 * D, 0, 0]));
+  g.add(mk(T, new T.TorusGeometry(.32, .14, 16, 26), cream2, [0, .86, 0], [90 * D, 0, 0]));
+  g.add(mk(T, new T.ConeGeometry(.24, .34, 20), cream1, [0, 1.1, 0]));
+  // 亮面紅櫻桃與彎梗
+  g.add(mk(T, new T.SphereGeometry(.14, 20, 16), cherry, [0, 1.34, 0]));
+  g.add(mk(T, new T.SphereGeometry(.035, 10, 8), mat(T, '#ffffff', { roughness: .1 }), [-.045, 1.39, .1]));
+  g.add(mk(T, tube(T, [[0, 1.44, 0], [.05, 1.6, 0], [.14, 1.66, 0]], .016, 12, 8, false), mat(T, '#4e342e', { roughness: .6 })));
+  // 8 顆彩色糖針
+  const cols = ['#ffca28', '#4fc3f7', '#66bb6a', '#ab47bc', '#ff7043', '#ffee58', '#ec407a', '#26c6da'];
   cols.forEach((c, i) => {
-    const a = (i / 6) * Math.PI * 2;
-    g.add(mk(T, new T.BoxGeometry(.08, .035, .035), c, [Math.cos(a) * .42, .74 + (i % 2) * .16, Math.sin(a) * .42], [0, a, 25 * D]));
+    const a = (i / 8) * Math.PI * 2;
+    g.add(mk(T, capsule(T, .02, .06, 8), mat(T, c, { roughness: .3 }), [Math.cos(a) * .44, .74 + (i % 2) * .18, Math.sin(a) * .44], [25 * D, a, 45 * D]));
   });
   return g;
 });
@@ -2280,15 +3057,24 @@ W3D.add('cupcake', '杯子蛋糕', '食物', T => {
 // 2. 西瓜
 W3D.add('watermelon', '西瓜', '食物', T => {
   const g = new T.Group();
-  const rind = '#2e7d32', white = '#e8f5e9', flesh = '#ef5350', seed = '#212121';
-  // 半圓切片西瓜（立於 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.92, .92, .28, 16, 1, false, 0, Math.PI), rind, [0, .92, 0], [90 * D, 90 * D, 180 * D]));
-  g.add(mk(T, new T.CylinderGeometry(.82, .82, .3, 16, 1, false, 0, Math.PI), white, [0, .92, 0], [90 * D, 90 * D, 180 * D]));
-  g.add(mk(T, new T.CylinderGeometry(.74, .74, .32, 16, 1, false, 0, Math.PI), flesh, [0, .92, 0], [90 * D, 90 * D, 180 * D]));
-  // 西瓜籽（正反兩面共 10 顆）
-  [[-.34, .64], [0, .48], [.34, .64], [-.18, .78], [.18, .78]].forEach(([x, y]) => {
-    g.add(mk(T, new T.SphereGeometry(.045, 6, 6), seed, [x, y, .16], [0, 0, 0], [.7, 1.3, .5]));
-    g.add(mk(T, new T.SphereGeometry(.045, 6, 6), seed, [x, y, -.16], [0, 0, 0], [.7, 1.3, .5]));
+  const rind = mat(T, '#2e8540', { roughness: .42 });
+  const stripe = mat(T, '#1b5e20', { roughness: .45 });
+  const white = mat(T, '#eef8e8', { roughness: .55 });
+  const flesh = mat(T, '#f24b4b', { roughness: .35 });
+  const seed = mat(T, '#211d1c', { roughness: .22 });
+  // 厚實半圓切片西瓜（立於 y=0）
+  g.add(mk(T, new T.CylinderGeometry(.92, .92, .34, 32, 1, false, 0, Math.PI), rind, [0, .92, 0], [90 * D, 90 * D, 180 * D]));
+  g.add(mk(T, new T.CylinderGeometry(.82, .82, .36, 32, 1, false, 0, Math.PI), white, [0, .92, 0], [90 * D, 90 * D, 180 * D]));
+  g.add(mk(T, new T.CylinderGeometry(.74, .74, .38, 32, 1, false, 0, Math.PI), flesh, [0, .92, 0], [90 * D, 90 * D, 180 * D]));
+  // 外皮深綠條紋（5 條）
+  [-60, -30, 0, 30, 60].forEach(deg => {
+    const a = deg * D;
+    g.add(mk(T, rbox(T, .08, .05, .36, .01, 2), stripe, [Math.sin(a) * .91, .92 - Math.cos(a) * .91, 0], [0, 0, a]));
+  });
+  // 正反面 14 顆立體西瓜籽
+  [[-.38, .64], [-.14, .48], [.14, .48], [.38, .64], [-.24, .78], [0, .72], [.24, .78]].forEach(([x, y]) => {
+    g.add(mk(T, new T.SphereGeometry(.045, 14, 10), seed, [x, y, .195], [0, 0, 0], [.65, 1.35, .45]));
+    g.add(mk(T, new T.SphereGeometry(.045, 14, 10), seed, [x, y, -.195], [0, 0, 0], [.65, 1.35, .45]));
   });
   return g;
 });
@@ -2296,61 +3082,82 @@ W3D.add('watermelon', '西瓜', '食物', T => {
 // 3. 香蕉
 W3D.add('banana', '香蕉', '食物', T => {
   const g = new T.Group();
-  const yellow = '#ffeb3b', tip = '#5d4037';
-  // 三根一串的彎曲香蕉（立於 y=0）
-  [-.26, 0, .26].forEach((dx, i) => {
-    const c = new T.CatmullRomCurve3([
-      new T.Vector3(dx, 1.28, -.16),
-      new T.Vector3(dx * 1.1, .78, .28),
-      new T.Vector3(dx * 1.15, .28, .22),
-      new T.Vector3(dx * 1.1, .08, -.14)
-    ]);
-    g.add(mk(T, new T.TubeGeometry(c, 12, .12, 7, false), yellow));
-    g.add(mk(T, new T.SphereGeometry(.06, 6, 6), tip, [dx * 1.1, .06, -.16]));
-    g.add(mk(T, new T.CylinderGeometry(.045, .06, .16, 6), '#8bc34a', [dx, 1.34, -.18], [-22 * D, 0, -i * 6 * D + 6 * D]));
+  const yellow = mat(T, '#ffe140', { roughness: .38 });
+  const ridge = mat(T, '#f2c724', { roughness: .4 });
+  const green = mat(T, '#8bc34a', { roughness: .5 });
+  const tip = mat(T, '#5d4037', { roughness: .7 });
+  // 4 根一串飽滿彎曲香蕉（貼地 y=0）
+  [-.33, -.11, .11, .33].forEach((dx, i) => {
+    g.add(mk(T, tube(T, [
+      [dx * .9, 1.28, -.16],
+      [dx * 1.05, .8, .28],
+      [dx * 1.12, .28, .22],
+      [dx * 1.08, .12, -.12]
+    ], .12, 22, 14, false), yellow));
+    g.add(mk(T, tube(T, [
+      [dx * .9, 1.28, -.06],
+      [dx * 1.05, .8, .38],
+      [dx * 1.12, .28, .32],
+      [dx * 1.08, .12, -.02]
+    ], .028, 18, 8, false), ridge));
+    g.add(mk(T, new T.SphereGeometry(.055, 14, 10), tip, [dx * 1.08, .1, -.16]));
+    g.add(mk(T, capsule(T, .048, .14, 10), green, [dx * .85, 1.34, -.18], [-22 * D, 0, (1.5 - i) * 6 * D]));
   });
-  // 頂端香蕉蒂
-  g.add(mk(T, new T.BoxGeometry(.42, .12, .16), tip, [0, 1.42, -.22]));
+  // 頂部香蕉柄
+  g.add(mk(T, rbox(T, .54, .14, .18, .05, 3), tip, [0, 1.44, -.22]));
+  g.add(mk(T, capsule(T, .06, .16, 12), green, [0, 1.54, -.24], [-18 * D, 0, 0]));
   return g;
 });
 
 // 4. 草莓
 W3D.add('strawberry', '草莓', '食物', T => {
   const g = new T.Group();
-  const red = '#e53935', seed = '#ffe082', leaf = '#43a047';
-  // 草莓果體（上圓下微尖，立於 y=0）
-  g.add(mk(T, new T.ConeGeometry(.58, .88, 12), red, [0, .44, 0], [180 * D, 0, 0]));
-  g.add(mk(T, new T.SphereGeometry(.58, 12, 10), red, [0, .86, 0], [0, 0, 0], [1, .78, 1]));
-  // 表面小黃籽（10 顆）
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * Math.PI * 2;
-    const y = i % 2 === 0 ? .84 : .56;
-    const r = i % 2 === 0 ? .56 : .4;
-    g.add(mk(T, new T.SphereGeometry(.038, 6, 6), seed, [Math.cos(a) * r, y, Math.sin(a) * r]));
+  const red = mat(T, '#e63232', { roughness: .3 });
+  const seed = mat(T, '#ffe588', { roughness: .4 });
+  const leaf = mat(T, '#46a84c', { roughness: .52 });
+  const stem = mat(T, '#2e7d32', { roughness: .6 });
+  // 圓潤水滴旋轉體草莓（貼地 y=0）
+  g.add(mk(T, lathe(T, [
+    [0, 0], [.14, .06], [.34, .28], [.52, .58], [.6, .88], [.54, 1.12], [.34, 1.26], [0, 1.3]
+  ], 30), red));
+  // 18 顆立體小黃籽
+  for (let row = 0; row < 3; row++) {
+    const n = row === 0 ? 4 : 7;
+    const y = .3 + row * .32;
+    const rad = row === 0 ? .34 : (row === 1 ? .52 : .58);
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + row * .4;
+      g.add(mk(T, new T.SphereGeometry(.036, 12, 10), seed, [Math.cos(a) * rad, y, Math.sin(a) * rad], [0, 0, 0], [.7, 1.2, .7]));
+    }
   }
-  // 頂部 6 片綠萼片與果蒂
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    g.add(mk(T, new T.ConeGeometry(.16, .42, 4), leaf, [Math.cos(a) * .26, 1.28, Math.sin(a) * .26], [Math.sin(a) * 68 * D, 0, -Math.cos(a) * 68 * D], [1, 1, .28]));
+  // 7 片柔美微捲綠萼片與果蒂
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2;
+    g.add(mk(T, new T.SphereGeometry(.18, 16, 12), leaf, [Math.cos(a) * .28, 1.26, Math.sin(a) * .28], [Math.sin(a) * 32 * D, -a, -Math.cos(a) * 32 * D], [1.3, .22, .65]));
   }
-  g.add(mk(T, new T.CylinderGeometry(.05, .06, .24, 6), '#2e7d32', [0, 1.44, 0]));
+  g.add(mk(T, tube(T, [[0, 1.28, 0], [.03, 1.46, 0], [.1, 1.56, 0]], .045, 14, 10, false), stem));
   return g;
 });
 
 // 5. 甜甜圈
 W3D.add('donut', '甜甜圈', '食物', T => {
   const g = new T.Group();
-  const dough = '#e8b36d', icing = '#ff80ab';
-  // 麵團環（直立斜放於小底座上，確保貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.62, .68, .08, 14), '#ffffff', [0, .04, 0]));
-  g.add(mk(T, new T.TorusGeometry(.52, .26, 10, 18), dough, [0, .78, 0]));
-  // 粉紅草莓糖霜層（覆蓋前半與上半）
-  g.add(mk(T, new T.TorusGeometry(.52, .27, 10, 18), icing, [0, .8, .03], [0, 0, 0], [1, 1, .88]));
-  // 彩色糖針（10 顆）
-  const cols = ['#ffeb3b', '#4fc3f7', '#ffffff', '#69f0ae', '#ff7043'];
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * Math.PI * 2;
-    g.add(mk(T, new T.BoxGeometry(.1, .035, .035), cols[i % cols.length], [Math.cos(a) * .54, .8 + Math.sin(a) * .54, .27], [0, 0, a + 35 * D]));
+  const dough = mat(T, '#eab56c', { roughness: .58 });
+  const icing = mat(T, '#ff7ca8', { roughness: .28 });
+  // 圓潤甜甜圈直接穩立於 y=0（無多餘白盤）
+  g.add(mk(T, new T.TorusGeometry(.52, .26, 22, 36), dough, [0, .78, 0]));
+  g.add(mk(T, new T.TorusGeometry(.52, .268, 22, 36), icing, [0, .8, .03], [0, 0, 0], [1, 1, .86]));
+  // 融化滴落的粉紅糖霜水滴（8 顆）
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    g.add(mk(T, new T.SphereGeometry(.095, 14, 12), icing, [Math.cos(a) * .72, .78 + Math.sin(a) * .72, .12], [0, 0, 0], [1, 1, .6]));
+  }
+  // 16 顆彩色立體糖針
+  const cols = ['#ffeb3b', '#4fc3f7', '#ffffff', '#69f0ae', '#ff7043', '#ab47bc'];
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const rad = i % 2 === 0 ? .56 : .44;
+    g.add(mk(T, capsule(T, .022, .08, 8), mat(T, cols[i % cols.length], { roughness: .28 }), [Math.cos(a) * rad, .8 + Math.sin(a) * rad, .275], [0, 0, a + 35 * D]));
   }
   return g;
 });
@@ -2358,83 +3165,123 @@ W3D.add('donut', '甜甜圈', '食物', T => {
 // 6. 冰淇淋
 W3D.add('ice_cream', '冰淇淋', '食物', T => {
   const g = new T.Group();
-  const cone = '#e0a254', scoop1 = '#ff9eb5', scoop2 = '#b9f6ca', cherry = '#d50000';
-  // 甜筒立座（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.42, .48, .12, 12), '#90caf9', [0, .06, 0]));
-  // 威化餅乾甜筒
-  g.add(mk(T, new T.ConeGeometry(.42, 1.06, 10), cone, [0, .62, 0], [180 * D, 0, 0]));
-  g.add(mk(T, new T.TorusGeometry(.41, .04, 6, 12), '#c9863a', [0, 1.12, 0], [90 * D, 0, 0]));
-  // 兩球雙色冰淇淋（草莓 + 薄荷）
-  g.add(mk(T, new T.IcosahedronGeometry(.44, 1), scoop1, [0, 1.38, 0]));
-  g.add(mk(T, new T.IcosahedronGeometry(.36, 1), scoop2, [0, 1.84, 0]));
-  // 巧克力淋醬與櫻桃
-  g.add(mk(T, new T.SphereGeometry(.12, 8, 8), cherry, [0, 2.24, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.04, .04, .56, 6), '#6d4c41', [.26, 2.04, 0], [0, 0, -28 * D]));
-  // 冰淇淋下緣小圓球（融化奶油感）
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    g.add(mk(T, new T.SphereGeometry(.12, 6, 6), scoop1, [Math.cos(a) * .38, 1.18, Math.sin(a) * .38]));
+  const cone = mat(T, '#e3a354', { roughness: .58 });
+  const rim = mat(T, '#c98538', { roughness: .6 });
+  const s1 = mat(T, '#ff9eb5', { roughness: .42 });
+  const s2 = mat(T, '#b8f5cd', { roughness: .42 });
+  const choco = mat(T, '#5d3a24', { roughness: .35 });
+  const cherry = mat(T, '#d9162a', { roughness: .18 });
+  // 甜筒與小型冰杯架（貼地 y=0）
+  g.add(mk(T, lathe(T, [[0, 0], [.28, 0], [.24, .18], [.12, .22], [0, .22]], 22), mat(T, '#90caf9', { roughness: .35 })));
+  g.add(mk(T, new T.ConeGeometry(.42, 1.06, 26), cone, [0, .64, 0], [180 * D, 0, 0]));
+  g.add(mk(T, new T.TorusGeometry(.41, .042, 12, 26), rim, [0, 1.14, 0], [90 * D, 0, 0]));
+  // 兩大球蓬鬆雙色冰淇淋 + 融化波浪下緣球
+  g.add(mk(T, new T.SphereGeometry(.44, 26, 20), s1, [0, 1.4, 0]));
+  g.add(mk(T, new T.SphereGeometry(.36, 24, 18), s2, [0, 1.86, 0]));
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    g.add(mk(T, new T.SphereGeometry(.125, 16, 12), s1, [Math.cos(a) * .38, 1.19, Math.sin(a) * .38]));
+    g.add(mk(T, new T.SphereGeometry(.095, 14, 10), s2, [Math.cos(a) * .3, 1.66, Math.sin(a) * .3]));
   }
+  // 巧克力餅乾捲心酥、櫻桃與彩米
+  g.add(mk(T, capsule(T, .042, .48, 12), choco, [.26, 2.08, 0], [0, 0, -28 * D]));
+  g.add(mk(T, new T.SphereGeometry(.125, 18, 14), cherry, [0, 2.26, 0]));
+  g.add(mk(T, tube(T, [[0, 2.36, 0], [-.06, 2.5, 0]], .015, 10, 8, false), choco));
   return g;
 });
 
 // 7. 漢堡
 W3D.add('hamburger', '漢堡', '食物', T => {
   const g = new T.Group();
-  const bun = '#e6a34a', patty = '#6d3b1e', cheese = '#ffca28', lettuce = '#66bb6a', tomato = '#e53935';
-  // 下麵包（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.74, .7, .24, 14), bun, [0, .12, 0]));
-  // 生菜、牛肉排、起司片、番茄片
-  g.add(mk(T, new T.CylinderGeometry(.82, .8, .08, 9), lettuce, [0, .28, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.74, .74, .22, 14), patty, [0, .43, 0]));
-  g.add(mk(T, new T.BoxGeometry(1.24, .06, 1.24), cheese, [0, .57, 0], [0, 22 * D, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.68, .68, .1, 14), tomato, [0, .65, 0]));
-  // 圓頂上麵包與白芝麻（7 顆）
-  g.add(mk(T, new T.SphereGeometry(.76, 14, 10, 0, Math.PI * 2, 0, Math.PI * .52), bun, [0, .7, 0], [0, 0, 0], [1, .68, 1]));
-  [[0, 1.21, 0], [.32, 1.12, .22], [-.32, 1.12, .22], [.34, 1.1, -.24], [-.34, 1.1, -.24], [0, 1.13, .4], [0, 1.13, -.4]].forEach(([x, y, z]) => {
-    g.add(mk(T, new T.SphereGeometry(.045, 6, 6), '#fff8e1', [x, y, z], [0, 0, 0], [1.4, .5, .8]));
-  });
+  const bun = mat(T, '#eba64b', { roughness: .52 });
+  const patty = mat(T, '#6e3b1e', { roughness: .75 });
+  const cheese = mat(T, '#ffca28', { roughness: .35 });
+  const lettuce = mat(T, '#62c45e', { roughness: .55 });
+  const tomato = mat(T, '#e53935', { roughness: .28 });
+  const sesame = mat(T, '#fff9e0', { roughness: .45 });
+  // 圓潤下麵包（貼地 y=0）
+  g.add(mk(T, lathe(T, [[0, 0], [.62, 0], [.74, .08], [.74, .22], [0, .24]], 28), bun));
+  // 波浪生菜葉緣（10 片圓潤綠葉）
+  g.add(mk(T, new T.CylinderGeometry(.74, .74, .06, 24), lettuce, [0, .27, 0]));
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    g.add(mk(T, new T.SphereGeometry(.16, 14, 10), lettuce, [Math.cos(a) * .72, .27 + (i % 2) * .04, Math.sin(a) * .72], [0, 0, 0], [1, .35, 1]));
+  }
+  // 厚實多汁漢堡排、圓角融化起司片與番茄片
+  g.add(mk(T, new T.CylinderGeometry(.74, .74, .22, 28), patty, [0, .42, 0]));
+  g.add(mk(T, rbox(T, 1.26, .06, 1.26, .04, 3), cheese, [0, .56, 0], [0, 22 * D, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.68, .68, .1, 26), tomato, [0, .64, 0]));
+  // 飽滿圓頂上麵包與 12 顆白芝麻
+  g.add(mk(T, new T.SphereGeometry(.76, 30, 20, 0, Math.PI * 2, 0, Math.PI * .52), bun, [0, .69, 0], [0, 0, 0], [1, .68, 1]));
+  for (let i = 0; i < 12; i++) {
+    const ring = i < 4 ? .22 : .46;
+    const a = (i < 4 ? i / 4 : (i - 4) / 8) * Math.PI * 2;
+    const y = i < 4 ? 1.18 : 1.08;
+    g.add(mk(T, new T.SphereGeometry(.04, 12, 10), sesame, [Math.cos(a) * ring, y, Math.sin(a) * ring], [0, a, 0], [1.4, .45, .75]));
+  }
   return g;
 });
 
 // 8. 珍珠奶茶
 W3D.add('bubble_tea', '珍珠奶茶', '食物', T => {
   const g = new T.Group();
-  const tea = '#d7a876', pearl = '#211814', lid = '#fff59d', straw = '#ff7043';
-  // 透明外杯與奶茶（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.52, .38, 1.28, 14), tea, [0, .64, 0]));
-  // 底部一圈黑糖珍珠（10 顆）
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * Math.PI * 2;
-    g.add(mk(T, new T.SphereGeometry(.095, 8, 6), pearl, [Math.cos(a) * .33, .14 + (i % 2) * .12, Math.sin(a) * .33]));
+  const tea = mat(T, '#d9a673', { roughness: .32 });
+  const cupG = mat(T, '#ffffff', { transparent: true, opacity: .35, roughness: .1, side: 2 });
+  const pearl = mat(T, '#1f1612', { roughness: .2 });
+  const lid = mat(T, '#fff59d', { roughness: .35 });
+  const straw = mat(T, '#ff6b4a', { roughness: .35 });
+  // 奶茶內杯與透明外杯（貼地 y=0）
+  g.add(mk(T, new T.CylinderGeometry(.5, .37, 1.24, 28), tea, [0, .63, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.53, .39, 1.3, 28, 1, true), cupG, [0, .65, 0]));
+  // 底部滿滿兩層黑糖珍珠（16 顆）
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const row = i % 2;
+    const rad = row === 0 ? .33 : .36;
+    g.add(mk(T, new T.SphereGeometry(.088, 14, 12), pearl, [Math.cos(a) * rad, .12 + row * .14, Math.sin(a) * rad]));
   }
-  // 封膜蓋與圓蓋
-  g.add(mk(T, new T.CylinderGeometry(.56, .54, .08, 14), lid, [0, 1.3, 0]));
-  g.add(mk(T, new T.SphereGeometry(.5, 14, 8, 0, Math.PI * 2, 0, Math.PI * .5), '#e1f5fe', [0, 1.34, 0], [0, 0, 0], [1, .62, 1], { transparent: true, opacity: .55 }));
-  // 粗珍奶吸管
-  g.add(mk(T, new T.CylinderGeometry(.075, .075, .96, 10), straw, [.12, 1.68, 0], [0, 0, -14 * D]));
+  // 封膜、圓頂透明杯蓋與杯緣
+  g.add(mk(T, new T.CylinderGeometry(.56, .54, .07, 28), lid, [0, 1.31, 0]));
+  g.add(mk(T, new T.TorusGeometry(.55, .035, 10, 28), mat(T, '#ffffff', { roughness: .2 }), [0, 1.34, 0], [90 * D, 0, 0]));
+  g.add(mk(T, new T.SphereGeometry(.51, 26, 16, 0, Math.PI * 2, 0, Math.PI * .5), cupG, [0, 1.34, 0], [0, 0, 0], [1, .62, 1]));
+  // 粗珍奶吸管與可愛杯身笑臉
+  g.add(mk(T, new T.CylinderGeometry(.078, .078, 1.0, 20), straw, [.12, 1.66, 0], [0, 0, -14 * D]));
+  [-1, 1].forEach(s => {
+    g.add(mk(T, new T.SphereGeometry(.045, 14, 10), pearl, [s * .14, .78, .47]));
+    g.add(mk(T, new T.SphereGeometry(.05, 12, 10), mat(T, '#ff9aa8', { roughness: .5 }), [s * .23, .7, .45], [0, 0, 0], [1.1, .65, .4]));
+  });
   return g;
 });
 
 // 9. 便當
 W3D.add('bento', '便當', '食物', T => {
   const g = new T.Group();
-  const box = '#c62828', inside = '#263238', rice = '#ffffff';
-  // 便當盒主體與隔板（貼地 y=0）
-  g.add(mk(T, new T.BoxGeometry(1.56, .34, 1.12), box, [0, .17, 0]));
-  g.add(mk(T, new T.BoxGeometry(1.44, .28, 1.0), inside, [0, .22, 0]));
-  g.add(mk(T, new T.BoxGeometry(.05, .28, 1.0), box, [.04, .22, 0]));
-  // 左側白飯與酸梅
-  g.add(mk(T, new T.BoxGeometry(.64, .22, .9), rice, [-.36, .28, 0]));
-  g.add(mk(T, new T.SphereGeometry(.09, 8, 6), '#e53935', [-.36, .42, 0]));
-  // 右側配菜：炸雞排/肉排、玉子燒、花椰菜、小番茄
-  g.add(mk(T, new T.BoxGeometry(.54, .18, .38), '#d8823c', [.4, .32, .22]));
-  g.add(mk(T, new T.BoxGeometry(.26, .18, .34), '#ffca28', [.26, .32, -.24]));
-  g.add(mk(T, new T.IcosahedronGeometry(.14, 1), '#43a047', [.56, .36, -.22]));
-  g.add(mk(T, new T.SphereGeometry(.09, 8, 8), '#ef5350', [.56, .36, -.02]));
-  // 旁邊一雙木筷子
-  [-.06, .06].forEach(dz => {
-    g.add(mk(T, new T.CylinderGeometry(.02, .028, 1.5, 6), '#d7a86e', [0, .03, .72 + dz], [0, 0, 90 * D]));
+  const box = mat(T, '#cf322d', { roughness: .35 });
+  const inside = mat(T, '#263238', { roughness: .42 });
+  const rice = mat(T, '#ffffff', { roughness: .75 });
+  // 圓角便當盒與隔間（貼地 y=0）
+  g.add(mk(T, rbox(T, 1.6, .38, 1.16, .08, 4), box, [0, .19, 0]));
+  g.add(mk(T, rbox(T, 1.46, .3, 1.02, .05, 3), inside, [0, .25, 0]));
+  g.add(mk(T, rbox(T, .05, .28, 1.0, .01, 2), box, [.04, .25, 0]));
+  // 左側飽滿白飯、黑芝麻與紅酸梅
+  g.add(mk(T, rbox(T, .66, .24, .9, .08, 3), rice, [-.36, .32, 0]));
+  g.add(mk(T, new T.SphereGeometry(.095, 16, 12), mat(T, '#e53935', { roughness: .4 }), [-.36, .46, 0]));
+  [[-.48, .2], [-.24, -.2], [-.44, -.24], [-.22, .22]].forEach(([x, z]) => {
+    g.add(mk(T, new T.SphereGeometry(.02, 8, 6), inside, [x, .445, z]));
+  });
+  // 右側豐富配菜：炸雞排、3 塊玉子燒、花椰菜、兩顆小番茄、章魚熱狗
+  g.add(mk(T, rbox(T, .56, .2, .38, .07, 3), mat(T, '#d98236', { roughness: .65 }), [.42, .35, .22]));
+  [-.36, -.22, -.08].forEach(z => {
+    g.add(mk(T, rbox(T, .26, .18, .11, .03, 2), mat(T, '#ffd24d', { roughness: .48 }), [.25, .35, z]));
+  });
+  [[.56, .38, -.26, .11], [.62, .42, -.16, .09], [.5, .42, -.18, .09]].forEach(([x, y, z, r]) => {
+    g.add(mk(T, new T.SphereGeometry(r, 14, 12), mat(T, '#43a047', { roughness: .7 }), [x, y, z]));
+  });
+  g.add(mk(T, new T.SphereGeometry(.095, 16, 12), mat(T, '#ef5350', { roughness: .25 }), [.58, .36, .02]));
+  // 一雙木筷與筷架
+  g.add(mk(T, rbox(T, .14, .06, .22, .02, 2), mat(T, '#42a5f5', { roughness: .35 }), [.48, .03, .76]));
+  [-.05, .05].forEach(dz => {
+    g.add(mk(T, capsule(T, .02, 1.48, 10), mat(T, '#d7a86e', { roughness: .55 }), [0, .06, .76 + dz], [0, 0, 90 * D]));
   });
   return g;
 });
@@ -2442,15 +3289,30 @@ W3D.add('bento', '便當', '食物', T => {
 // 10. 小籠包
 W3D.add('xiaolongbao', '小籠包', '食物', T => {
   const g = new T.Group();
-  const bamboo = '#d7a86e', rim = '#b8864b', bao = '#fff8e7';
-  // 竹蒸籠底座與圍邊（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.92, .92, .12, 16), '#f5deb3', [0, .06, 0]));
-  g.add(mk(T, new T.TorusGeometry(.92, .08, 8, 18), bamboo, [0, .2, 0], [90 * D, 0, 0]));
-  g.add(mk(T, new T.TorusGeometry(.92, .08, 8, 18), rim, [0, .34, 0], [90 * D, 0, 0]));
-  // 5 顆飽滿小籠包（中間 1 顆 + 周圍 4 顆）
-  [[0, 0], [.44, .06], [-.44, .06], [0, .46], [0, -.44]].forEach(([x, z]) => {
-    g.add(mk(T, new T.SphereGeometry(.26, 10, 8), bao, [x, .28, z], [0, 0, 0], [1, .76, 1]));
-    g.add(mk(T, new T.ConeGeometry(.09, .14, 6), '#f5e6c8', [x, .5, z]));
+  const bamboo = mat(T, '#d9ab72', { roughness: .68 });
+  const rim = mat(T, '#b5844a', { roughness: .7 });
+  const paper = mat(T, '#fff9eb', { roughness: .8 });
+  const bao = mat(T, '#fff6e3', { roughness: .52 });
+  const pleat = mat(T, '#f0dfc0', { roughness: .55 });
+  // 加高厚實竹蒸籠（貼地 y=0，不再扁平！）
+  g.add(mk(T, new T.CylinderGeometry(.92, .92, .56, 30, 1, true), bamboo, [0, .28, 0], [0, 0, 0], [1, 1, 1], { side: 2 }));
+  g.add(mk(T, new T.CylinderGeometry(.9, .9, .18, 30), paper, [0, .14, 0]));
+  [.06, .28, .54].forEach(y => {
+    g.add(mk(T, new T.TorusGeometry(.92, .055, 12, 32), y === .28 ? rim : bamboo, [0, y, 0], [90 * D, 0, 0]));
+  });
+  // 5 顆飽滿立體小籠包（含頂部皺褶提結）
+  [[0, 0], [.44, .04], [-.44, .04], [0, .44], [0, -.44]].forEach(([x, z]) => {
+    g.add(mk(T, lathe(T, [
+      [0, 0], [.25, 0], [.28, .14], [.22, .3], [.1, .42], [.06, .48], [0, .46]
+    ], 22), bao, [x, .24, z]));
+    g.add(mk(T, new T.TorusGeometry(.055, .022, 8, 16), pleat, [x, .68, z], [90 * D, 0, 0]));
+  });
+  // 蒸籠邊緣一雙木筷與小熱氣球
+  [-.06, .06].forEach(dz => {
+    g.add(mk(T, capsule(T, .022, 1.56, 10), mat(T, '#8d5b34', { roughness: .55 }), [0, .61, .78 + dz], [0, 0, 90 * D]));
+  });
+  [[0, .98, 0, .1], [.18, 1.18, .08, .08], [-.14, 1.32, -.06, .065]].forEach(([x, y, z, r]) => {
+    g.add(mk(T, new T.SphereGeometry(r, 14, 12), mat(T, '#ffffff', { transparent: true, opacity: .65, roughness: .8 }), [x, y, z]));
   });
   return g;
 });
@@ -2458,19 +3320,25 @@ W3D.add('xiaolongbao', '小籠包', '食物', T => {
 // 11. 鳳梨
 W3D.add('pineapple', '鳳梨', '食物', T => {
   const g = new T.Group();
-  const body = '#ffb300', eye = '#d87a16', leaf = '#43a047';
-  // 橢圓鳳梨果實（貼地 y=0）
-  g.add(mk(T, new T.IcosahedronGeometry(.54, 1), body, [0, .66, 0], [0, 0, 0], [.95, 1.24, .95]));
-  // 鳳梨鱗目（8 顆凸點）
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    g.add(mk(T, new T.OctahedronGeometry(.09, 0), eye, [Math.cos(a) * .48, .5 + (i % 2) * .32, Math.sin(a) * .48]));
+  const body = mat(T, '#ffb81c', { roughness: .48 });
+  const eye = mat(T, '#d97b16', { roughness: .55 });
+  const l1 = mat(T, '#43a047', { roughness: .52 });
+  const l2 = mat(T, '#62c45e', { roughness: .52 });
+  // 飽滿橢圓鳳梨身（貼地 y=0）
+  g.add(mk(T, new T.SphereGeometry(.56, 26, 20), body, [0, .68, 0], [0, 0, 0], [.95, 1.24, .95]));
+  // 16 顆立體菱格鳳梨鱗目
+  for (let row = 0; row < 2; row++) {
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + row * .39;
+      g.add(mk(T, new T.SphereGeometry(.085, 12, 10), eye, [Math.cos(a) * .48, .48 + row * .38, Math.sin(a) * .48]));
+    }
   }
-  // 頂部冠芽葉叢（8 片劍形綠葉）
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    const tilt = i % 2 === 0 ? 28 * D : 48 * D;
-    g.add(mk(T, new T.ConeGeometry(.14, .64, 4), i % 2 ? '#66bb6a' : leaf, [Math.cos(a) * .16, 1.48, Math.sin(a) * .16], [Math.sin(a) * tilt, 0, -Math.cos(a) * tilt], [1, 1, .28]));
+  // 12 片雙層劍形茂密冠芽葉
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const outer = i % 2 === 0;
+    const tilt = outer ? 44 * D : 20 * D;
+    g.add(mk(T, new T.SphereGeometry(.18, 16, 12), outer ? l1 : l2, [Math.cos(a) * (outer ? .22 : .12), outer ? 1.48 : 1.62, Math.sin(a) * (outer ? .22 : .12)], [Math.sin(a) * tilt, -a, -Math.cos(a) * tilt], [.52, 2.2, .18]));
   }
   return g;
 });
@@ -2478,45 +3346,68 @@ W3D.add('pineapple', '鳳梨', '食物', T => {
 // 12. 披薩
 W3D.add('pizza', '披薩', '食物', T => {
   const g = new T.Group();
-  const crust = '#d9934c', cheese = '#ffca28', pep = '#d32f2f', green = '#43a047';
-  // 三角切片披薩（平放於 y=0，尖端朝 +z）
+  const crust = mat(T, '#df9648', { roughness: .62 });
+  const cheese = mat(T, '#ffd038', { roughness: .38 });
+  const sauce = mat(T, '#d93626', { roughness: .42 });
+  const pep = mat(T, '#c92a2a', { roughness: .35 });
+  const green = mat(T, '#46a84c', { roughness: .45 });
+  const mush = mat(T, '#f5ebd6', { roughness: .6 });
+  // 厚實立體披薩切片（微抬 24 度展現豐富配料與厚度，貼地 y=0）
+  const p = new T.Group();
+  p.position.set(0, .44, 0);
+  p.rotation.x = 24 * D;
   const s = new T.Shape();
-  s.moveTo(-.72, -.76); s.lineTo(.72, -.76); s.lineTo(0, .86); s.closePath();
-  g.add(mk(T, new T.ExtrudeGeometry(s, { depth: .1, bevelEnabled: false }), cheese, [0, .1, 0], [90 * D, 0, 0]));
-  // 外圈烤餅皮
-  g.add(mk(T, new T.CylinderGeometry(.12, .12, 1.5, 10), crust, [0, .12, -.76], [0, 0, 90 * D]));
-  // 義式臘腸片（5 片）
-  [[-.26, -.38], [.26, -.38], [0, -.04], [-.16, .28], [.14, .32]].forEach(([x, z]) => {
-    g.add(mk(T, new T.CylinderGeometry(.13, .13, .04, 10), pep, [x, .13, z]));
+  s.moveTo(-.78, -.78); s.lineTo(.78, -.78); s.lineTo(0, .9); s.closePath();
+  p.add(mk(T, new T.ExtrudeGeometry(s, { depth: .16, bevelEnabled: true, bevelSize: .03, bevelThickness: .03, bevelSegments: 3 }), crust, [0, 0, 0], [90 * D, 0, 0]));
+  const s2 = new T.Shape();
+  s2.moveTo(-.68, -.68); s2.lineTo(.68, -.68); s2.lineTo(0, .82); s2.closePath();
+  p.add(mk(T, new T.ExtrudeGeometry(s2, { depth: .04, bevelEnabled: false }), sauce, [0, .04, 0], [90 * D, 0, 0]));
+  p.add(mk(T, new T.ExtrudeGeometry(s2, { depth: .05, bevelEnabled: true, bevelSize: .02, bevelThickness: .02, bevelSegments: 2 }), cheese, [0, .08, 0], [90 * D, 0, 0]));
+  // 蓬鬆烤餅皮外緣
+  p.add(mk(T, capsule(T, .15, 1.48, 18), crust, [0, .04, -.76], [0, 0, 90 * D]));
+  // 6 片義式臘腸、青椒圈、蘑菇片與融化起司滴
+  [[-.3, -.42], [.3, -.42], [0, -.12], [-.18, .22], [.18, .22], [0, .54]].forEach(([x, z]) => {
+    p.add(mk(T, new T.CylinderGeometry(.13, .13, .045, 18), pep, [x, .11, z]));
   });
-  // 青椒與起司點綴
-  [[0, -.46], [.24, -.04], [-.24, -.02], [0, .54]].forEach(([x, z]) => {
-    g.add(mk(T, new T.BoxGeometry(.12, .04, .06), green, [x, .13, z], [0, 35 * D, 0]));
+  [[-.02, -.48], [.26, -.08], [-.28, -.06], [.04, .34]].forEach(([x, z]) => {
+    p.add(mk(T, new T.TorusGeometry(.085, .024, 8, 16), green, [x, .115, z], [90 * D, 0, 0]));
   });
+  [[-.42, -.46], [.42, -.44], [0, .08]].forEach(([x, z]) => {
+    p.add(mk(T, new T.SphereGeometry(.075, 14, 10), mush, [x, .115, z], [0, 0, 0], [1.2, .45, 1]));
+  });
+  g.add(p);
   return g;
 });
 
 // 13. 飯糰
 W3D.add('onigiri', '飯糰', '食物', T => {
   const g = new T.Group();
-  const rice = '#fafafa', nori = '#1b2620', salmon = '#ff8a65';
-  // 圓角三角飯糰主體（立於 y=0）
+  const rice = mat(T, '#fafaf8', { roughness: .75 });
+  const nori = mat(T, '#1e2b22', { roughness: .65 });
+  const salmon = mat(T, '#ff8666', { roughness: .48 });
+  const dark = mat(T, '#1f1c1b', { roughness: .1 });
+  const white = mat(T, '#ffffff', { roughness: .15 });
+  // 圓潤三角飯糰主體（貼地 y=0）
   const s = new T.Shape();
-  s.moveTo(-.68, 0); s.quadraticCurveTo(-.78, .08, -.68, .28);
+  s.moveTo(-.66, 0); s.quadraticCurveTo(-.78, .1, -.66, .3);
   s.lineTo(-.12, 1.18); s.quadraticCurveTo(0, 1.32, .12, 1.18);
-  s.lineTo(.68, .28); s.quadraticCurveTo(.78, .08, .68, 0); s.closePath();
-  g.add(mk(T, new T.ExtrudeGeometry(s, { depth: .44, bevelEnabled: true, bevelSize: .06, bevelThickness: .06, bevelSegments: 2 }), rice, [0, .06, -.22]));
-  // 下方深綠海苔片
-  g.add(mk(T, new T.BoxGeometry(.64, .54, .6), nori, [0, .27, 0]));
-  // 頂端鮭魚鬆與小表情
-  g.add(mk(T, new T.SphereGeometry(.12, 8, 6), salmon, [0, 1.32, 0]));
-  [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.055, 8, 8), '#212121', [s * .2, .78, .3]));
-    g.add(mk(T, new T.SphereGeometry(.06, 6, 6), '#ff8a80', [s * .32, .68, .28], [0, 0, 0], [1, .6, .5]));
+  s.lineTo(.66, .3); s.quadraticCurveTo(.78, .1, .66, 0); s.closePath();
+  g.add(mk(T, new T.ExtrudeGeometry(s, { depth: .44, bevelEnabled: true, bevelSize: .09, bevelThickness: .09, bevelSegments: 4 }), rice, [0, .09, -.22]));
+  // 下方海苔片
+  g.add(mk(T, rbox(T, .66, .54, .65, .04, 3), nori, [0, .28, 0]));
+  // 頂部鮭魚鬆與可愛微笑臉
+  [[-.06, 1.36, 0], [.06, 1.34, .03], [0, 1.39, -.03]].forEach(([x, y, z]) => {
+    g.add(mk(T, new T.SphereGeometry(.095, 14, 12), salmon, [x, y, z]));
   });
-  // 海苔片旁點綴芝麻
-  [-.34, .34, -.16, .16].forEach((x, i) => {
-    g.add(mk(T, new T.SphereGeometry(.025, 6, 6), '#212121', [x, .94 + (i % 2) * .12, .29]));
+  [-1, 1].forEach(s => {
+    g.add(mk(T, new T.SphereGeometry(.065, 16, 12), dark, [s * .2, .8, .31]));
+    g.add(mk(T, new T.SphereGeometry(.022, 10, 8), white, [s * .185, .82, .365]));
+    g.add(mk(T, new T.SphereGeometry(.07, 14, 10), mat(T, '#ff9aa8', { roughness: .5 }), [s * .33, .69, .29], [0, 0, 0], [1.15, .65, .4]));
+  });
+  g.add(mk(T, tube(T, [[-.08, .72, .32], [0, .68, .34], [.08, .72, .32]], .016, 10, 8, false), dark));
+  // 表面點綴黑芝麻
+  [[-.34, .92], [.34, .92], [-.18, 1.08], [.18, 1.08], [-.44, .58], [.44, .58]].forEach(([x, y]) => {
+    g.add(mk(T, new T.SphereGeometry(.024, 10, 8), dark, [x, y, .31]));
   });
   return g;
 });
@@ -2524,44 +3415,48 @@ W3D.add('onigiri', '飯糰', '食物', T => {
 // 14. 足球
 W3D.add('soccer_ball', '足球', '運動與玩具', T => {
   const g = new T.Group();
-  const white = '#fafafa', black = '#212121';
-  // 球體主體（半徑 .68，貼地 y=0）
-  g.add(mk(T, new T.IcosahedronGeometry(.68, 1), white, [0, .68, 0]));
-  // 12 塊黑色五邊形球面貼片
+  const white = mat(T, '#fafafa', { roughness: .35 });
+  const black = mat(T, '#212529', { roughness: .42 });
+  // 圓滑足球本體（貼地 y=0）
+  g.add(mk(T, new T.SphereGeometry(.68, 32, 24), white, [0, .68, 0]));
+  // 12 塊黑色正五邊形貼片 + 6 條白色拼接縫
   const dirs = [
     [0, 1, 0], [0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1],
     [.65, .65, .38], [-.65, .65, .38], [.65, -.65, .38], [-.65, -.65, .38],
-    [.65, .65, -.38], [-.65, .65, -.38]
+    [.65, .65, -.38], [-.65, .65, -.38], [.65, -.65, -.38], [-.65, -.65, -.38]
   ];
   dirs.forEach(([dx, dy, dz]) => {
-    const v = new T.Vector3(dx, dy, dz).normalize().multiplyScalar(.66);
-    const m = mk(T, new T.CylinderGeometry(.2, .2, .08, 5), black, [v.x, .68 + v.y, v.z]);
+    const v = new T.Vector3(dx, dy, dz).normalize().multiplyScalar(.665);
+    const m = mk(T, new T.CylinderGeometry(.2, .2, .06, 5), black, [v.x, .68 + v.y, v.z]);
     m.lookAt(v.x * 2, .68 + v.y * 2, v.z * 2);
     m.rotateX(90 * D);
     g.add(m);
   });
+  for (let i = 0; i < 3; i++) {
+    g.add(mk(T, new T.TorusGeometry(.682, .01, 8, 32), mat(T, '#cfd8dc', { roughness: .5 }), [0, .68, 0], [i === 1 ? 90 * D : 0, i === 2 ? 90 * D : 0, 0]));
+  }
   return g;
 });
 
 // 15. 籃球
 W3D.add('basketball', '籃球', '運動與玩具', T => {
   const g = new T.Group();
-  const orange = '#ef6c00', seam = '#212121';
-  // 籃球本體（半徑 .68，貼地 y=0）
-  g.add(mk(T, new T.SphereGeometry(.68, 16, 12), orange, [0, .68, 0]));
-  // 經典黑色籃球縫線（十字與左右弧線）
-  g.add(mk(T, new T.TorusGeometry(.68, .022, 6, 24), seam, [0, .68, 0]));
-  g.add(mk(T, new T.TorusGeometry(.68, .022, 6, 24), seam, [0, .68, 0], [90 * D, 0, 0]));
-  g.add(mk(T, new T.TorusGeometry(.68, .022, 6, 24), seam, [0, .68, 0], [0, 90 * D, 0]));
+  const orange = mat(T, '#ef6c14', { roughness: .58 });
+  const seam = mat(T, '#1e1c1a', { roughness: .5 });
+  // 圓滑籃球直接立於 y=0（無多餘底座）
+  g.add(mk(T, new T.SphereGeometry(.68, 32, 24), orange, [0, .68, 0]));
+  // 經典籃球十字與雙側弧形縫線
+  g.add(mk(T, new T.TorusGeometry(.682, .022, 10, 36), seam, [0, .68, 0]));
+  g.add(mk(T, new T.TorusGeometry(.682, .022, 10, 36), seam, [0, .68, 0], [90 * D, 0, 0]));
+  g.add(mk(T, new T.TorusGeometry(.682, .022, 10, 36), seam, [0, .68, 0], [0, 90 * D, 0]));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.TorusGeometry(.46, .022, 6, 20), seam, [s * .5, .68, 0], [0, 90 * D, 0]));
+    g.add(mk(T, new T.TorusGeometry(.46, .022, 10, 30), seam, [s * .5, .68, 0], [0, 90 * D, 0]));
   });
-  // 小置球環（貼地 y=0）
-  g.add(mk(T, new T.TorusGeometry(.42, .05, 6, 14), '#37474f', [0, .05, 0], [90 * D, 0, 0]));
-  // 4 個防滑凸點裝飾
-  for (let i = 0; i < 4; i++) {
-    const a = (i / 4) * Math.PI * 2 + 45 * D;
-    g.add(mk(T, new T.SphereGeometry(.04, 6, 6), '#37474f', [Math.cos(a) * .42, .05, Math.sin(a) * .42]));
+  // 氣嘴孔與環繞紋理點
+  g.add(mk(T, new T.CylinderGeometry(.032, .032, .02, 14), seam, [0, 1.355, 0]));
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + 22.5 * D;
+    g.add(mk(T, new T.SphereGeometry(.024, 10, 8), mat(T, '#d85c08', { roughness: .6 }), [Math.cos(a) * .675, .68 + Math.sin(a) * .2, Math.sin(a) * .64]));
   }
   return g;
 });
@@ -2569,126 +3464,166 @@ W3D.add('basketball', '籃球', '運動與玩具', T => {
 // 16. 棒球和球棒
 W3D.add('baseball_set', '棒球和球棒', '運動與玩具', T => {
   const g = new T.Group();
-  const wood = '#d7a86e', grip = '#263238', ball = '#fafafa', red = '#e53935';
-  // 草地底座（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.82, .88, .08, 14), '#66bb6a', [0, .04, 0]));
-  // 斜立木質球棒
+  const wood = mat(T, '#deb072', { roughness: .48 });
+  const grip = mat(T, '#263238', { roughness: .75 });
+  const ball = mat(T, '#fafafa', { roughness: .42 });
+  const red = mat(T, '#e53935', { roughness: .5 });
+  // 無大圓盤底座！木質球棒自然斜躺在地上（貼地 y=0）
   const bat = new T.Group();
-  bat.position.set(-.18, .12, 0);
-  bat.rotation.z = -24 * D;
-  bat.add(mk(T, new T.CylinderGeometry(.09, .09, .06, 10), grip, [0, .03, 0]));
-  bat.add(mk(T, new T.CylinderGeometry(.06, .055, .64, 10), grip, [0, .36, 0]));
-  bat.add(mk(T, new T.CylinderGeometry(.14, .06, 1.18, 12), wood, [0, 1.24, 0]));
-  bat.add(mk(T, new T.SphereGeometry(.14, 10, 8), wood, [0, 1.84, 0]));
+  bat.position.set(-.1, .16, -.12);
+  bat.rotation.set(0, -18 * D, 84 * D);
+  bat.add(mk(T, lathe(T, [
+    [0, 0], [.095, 0], [.095, .06], [.058, .08], [.058, .66],
+    [.13, 1.48], [.145, 1.82], [.11, 1.92], [0, 1.94]
+  ], 26), wood, [0, -.95, 0]));
+  bat.add(mk(T, new T.CylinderGeometry(.062, .062, .56, 20), grip, [0, -.58, 0]));
+  [-.82, -.66, -.5, -.34].forEach(y => {
+    bat.add(mk(T, new T.TorusGeometry(.064, .01, 8, 18), mat(T, '#455a64', { roughness: .7 }), [0, y, 0], [90 * D, 0, 0]));
+  });
   g.add(bat);
-  // 白色棒球與紅色縫線（置於草地右側）
-  g.add(mk(T, new T.SphereGeometry(.26, 12, 10), ball, [.36, .34, .22]));
-  g.add(mk(T, new T.TorusGeometry(.21, .016, 6, 16), red, [.48, .34, .22], [0, 90 * D, 0]));
-  g.add(mk(T, new T.TorusGeometry(.21, .016, 6, 16), red, [.24, .34, .22], [0, 90 * D, 0]));
-  // 本壘板標記與壘包釘
-  g.add(mk(T, new T.CylinderGeometry(.32, .32, .04, 5), '#ffffff', [0, .1, -.22]));
-  g.add(mk(T, new T.TorusGeometry(.1, .02, 6, 12), '#e53935', [-.18, .22, 0], [90 * D, 0, 0]));
-  g.add(mk(T, new T.SphereGeometry(.05, 6, 6), '#ffe082', [.58, .12, -.16]));
+  // 白色棒球與立體紅縫線（貼地 y=0）
+  g.add(mk(T, new T.SphereGeometry(.26, 26, 20), ball, [.36, .26, .34]));
+  g.add(mk(T, new T.TorusGeometry(.21, .016, 10, 26), red, [.48, .26, .34], [0, 90 * D, 0]));
+  g.add(mk(T, new T.TorusGeometry(.21, .016, 10, 26), red, [.24, .26, .34], [0, 90 * D, 0]));
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    g.add(mk(T, rbox(T, .04, .014, .014, .004, 2), red, [.48, .26 + Math.sin(a) * .21, .34 + Math.cos(a) * .21], [a, 0, 0]));
+  }
   return g;
 });
 
 // 17. 羽球拍
 W3D.add('badminton_racket', '羽球拍', '運動與玩具', T => {
   const g = new T.Group();
-  const frame = '#1e88e5', grip = '#263238', str = '#eceff1', white = '#ffffff';
-  // 展示底座（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.56, .62, .08, 12), '#43a047', [0, .04, 0]));
-  // 羽球拍（微斜立）
+  const frame = mat(T, '#2484e5', { roughness: .32, metalness: .3 });
+  const accent = mat(T, '#ffca28', { roughness: .35 });
+  const grip = mat(T, '#263238', { roughness: .75 });
+  const str = mat(T, '#eceff1', { roughness: .5 });
+  const white = mat(T, '#ffffff', { roughness: .55 });
+  // 無大圓盤底座！羽球拍直接平斜放於地面 y=0，一旁放著精緻羽毛球
   const r = new T.Group();
-  r.position.set(-.16, .08, 0);
-  r.rotation.z = -12 * D;
-  r.add(mk(T, new T.CylinderGeometry(.065, .07, .48, 8), grip, [0, .24, 0]));
-  r.add(mk(T, new T.CylinderGeometry(.028, .032, .68, 8), '#cfd8dc', [0, .82, 0]));
-  r.add(mk(T, new T.TorusGeometry(.44, .035, 8, 20), frame, [0, 1.62, 0], [0, 0, 0], [.82, 1.08, 1]));
-  // 拍網線（縱橫各 3 條）
-  [-.16, 0, .16].forEach(x => {
-    r.add(mk(T, new T.BoxGeometry(.012, .82, .012), str, [x, 1.62, 0]));
+  r.position.set(-.14, .09, .08);
+  r.rotation.set(82 * D, 0, -18 * D);
+  r.add(mk(T, capsule(T, .062, .42, 16), grip, [0, -.72, 0]));
+  r.add(mk(T, new T.CylinderGeometry(.07, .07, .05, 16), accent, [0, -.96, 0]));
+  r.add(mk(T, capsule(T, .026, .66, 12), mat(T, '#cfd8dc', { metalness: .72, roughness: .22 }), [0, -.12, 0]));
+  r.add(mk(T, new T.TorusGeometry(.44, .036, 12, 32), frame, [0, .68, 0], [0, 0, 0], [.82, 1.08, 1]));
+  // 細緻拍網線（縱 5 條 + 橫 5 條）
+  [-.24, -.12, 0, .12, .24].forEach(x => {
+    r.add(mk(T, capsule(T, .006, .78 - Math.abs(x) * .8, 6), str, [x, .68, 0]));
   });
-  [-.2, 0, .2].forEach(y => {
-    r.add(mk(T, new T.BoxGeometry(.64, .012, .012), str, [0, 1.62 + y, 0]));
+  [-.3, -.15, 0, .15, .3].forEach(y => {
+    r.add(mk(T, capsule(T, .006, .64 - Math.abs(y) * .5, 6), str, [0, .68 + y, 0], [0, 0, 90 * D]));
   });
   g.add(r);
-  // 旁邊立著一顆羽毛球
-  g.add(mk(T, new T.SphereGeometry(.11, 8, 8), white, [.36, .19, .18]));
-  g.add(mk(T, new T.ConeGeometry(.22, .36, 10, 1, true), white, [.36, .42, .18], [180 * D, 0, 0], [1, 1, 1], { side: 2 }));
-  g.add(mk(T, new T.TorusGeometry(.11, .016, 6, 10), '#e53935', [.36, .26, .18], [90 * D, 0, 0]));
+  // 羽毛球（軟木球頭 + 紅條紋 + 8 根立體羽毛，貼地 y=0）
+  const sc = new T.Group();
+  sc.position.set(.58, .12, .38);
+  sc.rotation.z = -18 * D;
+  sc.add(mk(T, new T.SphereGeometry(.11, 18, 14), white));
+  sc.add(mk(T, new T.TorusGeometry(.108, .016, 8, 18), mat(T, '#e53935', { roughness: .4 }), [0, .06, 0], [90 * D, 0, 0]));
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    sc.add(mk(T, capsule(T, .016, .32, 8), white, [Math.cos(a) * .13, .22, Math.sin(a) * .13], [Math.sin(a) * 26 * D, 0, -Math.cos(a) * 26 * D]));
+  }
+  sc.add(mk(T, new T.TorusGeometry(.19, .012, 8, 20), white, [0, .32, 0], [90 * D, 0, 0]));
+  g.add(sc);
   return g;
 });
 
 // 18. 積木
 W3D.add('building_blocks', '積木', '運動與玩具', T => {
   const g = new T.Group();
-  // 底層三塊彩色木頭積木（貼地 y=0）
-  g.add(mk(T, new T.BoxGeometry(.54, .54, .54), '#ef5350', [-.56, .27, 0]));
-  g.add(mk(T, new T.BoxGeometry(.54, .54, .54), '#42a5f5', [0, .27, 0]));
-  g.add(mk(T, new T.BoxGeometry(.54, .54, .54), '#66bb6a', [.56, .27, 0]));
-  // 中層橫樑與柱體
-  g.add(mk(T, new T.BoxGeometry(1.18, .26, .48), '#ffca28', [-.24, .67, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.22, .22, .56, 10), '#ab47bc', [.56, .82, 0]));
-  // 上層方塊與三角屋頂
-  g.add(mk(T, new T.BoxGeometry(.48, .48, .48), '#ff7043', [-.24, 1.04, 0]));
-  g.add(mk(T, new T.ConeGeometry(.42, .48, 4), '#26c6da', [-.24, 1.52, 0], [0, 45 * D, 0]));
-  g.add(mk(T, new T.ConeGeometry(.28, .42, 8), '#ec407a', [.56, 1.31, 0]));
-  // 前方散落的小積木（貼地 y=0）
-  g.add(mk(T, new T.BoxGeometry(.34, .34, .34), '#ffee58', [-.42, .17, .64], [0, 22 * D, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.16, .16, .34, 8), '#29b6f6', [.28, .17, .66]));
+  const m = c => mat(T, c, { roughness: .45 });
+  // 圓潤原木感彩色積木城堡（全部使用 rbox，貼地 y=0）
+  g.add(mk(T, rbox(T, .54, .54, .54, .06, 3), m('#ef5350'), [-.58, .27, 0]));
+  g.add(mk(T, rbox(T, .54, .54, .54, .06, 3), m('#42a5f5'), [0, .27, 0]));
+  g.add(mk(T, rbox(T, .54, .54, .54, .06, 3), m('#66bb6a'), [.58, .27, 0]));
+  // 積木上的凸起圓點裝飾
+  [-.58, 0, .58].forEach((x, i) => {
+    g.add(mk(T, new T.CylinderGeometry(.11, .11, .04, 18), m('#ffffff'), [x, .27, .275], [90 * D, 0, 0]));
+  });
+  // 中層橫樑、圓柱與拱門感
+  g.add(mk(T, rbox(T, 1.2, .26, .48, .05, 3), m('#ffca28'), [-.26, .67, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.22, .22, .56, 22), m('#ab47bc'), [.58, .82, 0]));
+  g.add(mk(T, rbox(T, .48, .48, .48, .05, 3), m('#ff7043'), [-.26, 1.04, 0]));
+  g.add(mk(T, new T.ConeGeometry(.4, .5, 4), m('#26c6da'), [-.26, 1.53, 0], [0, 45 * D, 0]));
+  g.add(mk(T, new T.ConeGeometry(.28, .44, 22), m('#ec407a'), [.58, 1.32, 0]));
+  // 前方散落的小積木與小木球（貼地 y=0）
+  g.add(mk(T, rbox(T, .34, .34, .34, .05, 3), m('#ffee58'), [-.44, .17, .66], [0, 22 * D, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.16, .16, .34, 20), m('#29b6f6'), [.28, .17, .68]));
+  g.add(mk(T, new T.SphereGeometry(.14, 18, 14), m('#ff8a80'), [-.06, .14, .74]));
   return g;
 });
 
 // 19. 陀螺
 W3D.add('spinning_top', '陀螺', '運動與玩具', T => {
   const g = new T.Group();
-  const wood = '#e6b87c', red = '#e53935', blue = '#1e88e5', yellow = '#ffca28', metal = '#cfd8dc';
-  // 金屬尖釘（尖端接觸 y=0）
-  g.add(mk(T, new T.ConeGeometry(.08, .28, 10), metal, [0, .14, 0], [180 * D, 0, 0], [1, 1, 1], { metalness: .7 }));
-  // 經典彩色環紋木陀螺身體
-  g.add(mk(T, new T.ConeGeometry(.64, .74, 14), wood, [0, .58, 0], [180 * D, 0, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.66, .64, .12, 14), red, [0, .92, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.62, .66, .1, 14), yellow, [0, 1.03, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.54, .62, .1, 14), blue, [0, 1.13, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.42, .54, .08, 14), wood, [0, 1.22, 0]));
-  // 頂端旋轉握柄
-  g.add(mk(T, new T.CylinderGeometry(.09, .12, .38, 10), red, [0, 1.44, 0]));
-  g.add(mk(T, new T.SphereGeometry(.12, 10, 8), yellow, [0, 1.66, 0]));
-  // 底部繞線底座裝飾環與色點
-  g.add(mk(T, new T.TorusGeometry(.42, .025, 6, 18), '#8d6e63', [0, .025, 0], [90 * D, 0, 0]));
-  g.add(mk(T, new T.TorusGeometry(.64, .025, 6, 16), '#43a047', [0, .84, 0], [90 * D, 0, 0]));
-  g.add(mk(T, new T.TorusGeometry(.36, .025, 6, 14), '#ffffff', [0, 1.26, 0], [90 * D, 0, 0]));
+  const wood = mat(T, '#ecc082', { roughness: .42 });
+  const red = mat(T, '#e53935', { roughness: .35 });
+  const blue = mat(T, '#2484e5', { roughness: .35 });
+  const yellow = mat(T, '#ffca28', { roughness: .35 });
+  const green = mat(T, '#46a84c', { roughness: .35 });
+  const metal = mat(T, '#dce4e8', { metalness: .8, roughness: .18 });
+  // 圓滑旋轉體（lathe）台灣彩繪木陀螺（尖端立於 y=0）
+  g.add(mk(T, new T.ConeGeometry(.085, .28, 22), metal, [0, .14, 0], [180 * D, 0, 0]));
+  g.add(mk(T, lathe(T, [
+    [.08, .22], [.22, .38], [.46, .62], [.66, .88], [.68, 1.02],
+    [.56, 1.2], [.34, 1.3], [.1, 1.34]
+  ], 32), wood));
+  // 亮麗彩色漆紋環（5 環）
+  g.add(mk(T, new T.TorusGeometry(.56, .035, 10, 30), green, [0, .74, 0], [90 * D, 0, 0]));
+  g.add(mk(T, new T.TorusGeometry(.67, .042, 12, 32), red, [0, .92, 0], [90 * D, 0, 0]));
+  g.add(mk(T, new T.TorusGeometry(.65, .038, 12, 32), yellow, [0, 1.04, 0], [90 * D, 0, 0]));
+  g.add(mk(T, new T.TorusGeometry(.56, .036, 12, 30), blue, [0, 1.17, 0], [90 * D, 0, 0]));
+  g.add(mk(T, new T.TorusGeometry(.36, .028, 10, 26), red, [0, 1.28, 0], [90 * D, 0, 0]));
+  // 頂部圓潤握柄與球頭
+  g.add(mk(T, capsule(T, .09, .28, 16), red, [0, 1.48, 0]));
+  g.add(mk(T, new T.SphereGeometry(.125, 20, 16), yellow, [0, 1.68, 0]));
+  // 6 顆彩點裝飾
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    g.add(mk(T, new T.SphereGeometry(.045, 12, 10), mat(T, '#ffffff', { roughness: .3 }), [Math.cos(a) * .46, 1.24, Math.sin(a) * .46]));
+  }
   return g;
 });
 
 // 20. 泰迪熊
 W3D.add('teddy_bear', '泰迪熊', '運動與玩具', T => {
   const g = new T.Group();
-  const fur = '#b87a4b', light = '#f2d3b1', bow = '#e53935', dark = '#241a14';
-  // 坐姿身體與淺色肚皮（貼地 y=0）
-  g.add(mk(T, new T.SphereGeometry(.52, 12, 10), fur, [0, .56, -.04], [0, 0, 0], [1, 1.08, .92]));
-  g.add(mk(T, new T.SphereGeometry(.34, 10, 8), light, [0, .54, .28], [0, 0, 0], [.92, 1.02, .65]));
-  // 兩條向前伸的腿與淺色腳掌
+  const fur = mat(T, '#bf7d4b', { roughness: .84 });
+  const light = mat(T, '#f5d9b8', { roughness: .82 });
+  const bow = mat(T, '#e53935', { roughness: .52 });
+  const dark = mat(T, '#241913', { roughness: .12 });
+  const white = mat(T, '#ffffff', { roughness: .15 });
+  // 柔軟坐姿身體與淺色肚皮（貼地 y=0）
+  g.add(mk(T, new T.SphereGeometry(.52, 28, 22), fur, [0, .54, -.04], [0, 0, 0], [1.02, 1.08, .94]));
+  g.add(mk(T, new T.SphereGeometry(.34, 24, 18), light, [0, .52, .26], [0, 0, 0], [.92, 1.02, .68]));
+  // 自然接合的胖胖手腳、腳底肉球
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.CylinderGeometry(.17, .16, .48, 8), fur, [s * .38, .18, .34], [85 * D, s * 22 * D, 0]));
-    g.add(mk(T, new T.SphereGeometry(.16, 8, 8), light, [s * .48, .18, .58], [0, 0, 0], [1, 1, .5]));
-    // 雙手
-    g.add(mk(T, new T.CylinderGeometry(.14, .13, .48, 8), fur, [s * .52, .82, .14], [35 * D, 0, -s * 28 * D]));
+    g.add(mk(T, capsule(T, .17, .3, 18), fur, [s * .35, .19, .32], [84 * D, s * 22 * D, 0]));
+    g.add(mk(T, new T.SphereGeometry(.14, 18, 14), light, [s * .45, .19, .54], [0, 0, 0], [1, 1.08, .42]));
+    g.add(mk(T, capsule(T, .135, .32, 16), fur, [s * .48, .82, .12], [36 * D, 0, -s * 32 * D]));
+    g.add(mk(T, new T.SphereGeometry(.09, 14, 12), light, [s * .58, .66, .26]));
   });
-  // 紅色領結
-  g.add(mk(T, new T.ConeGeometry(.14, .22, 4), bow, [-.14, 1.04, .4], [0, 0, -90 * D]));
-  g.add(mk(T, new T.ConeGeometry(.14, .22, 4), bow, [.14, 1.04, .4], [0, 0, 90 * D]));
-  g.add(mk(T, new T.SphereGeometry(.07, 8, 8), bow, [0, 1.04, .42]));
-  // 頭、圓耳、吻部與眼睛
-  g.add(mk(T, new T.SphereGeometry(.42, 12, 10), fur, [0, 1.38, .04]));
-  g.add(mk(T, new T.SphereGeometry(.18, 10, 8), light, [0, 1.3, .42], [0, 0, 0], [1.1, .9, .85]));
-  g.add(mk(T, new T.SphereGeometry(.065, 8, 8), dark, [0, 1.36, .56]));
+  // 胸前立體紅領結
+  g.add(mk(T, new T.SphereGeometry(.12, 16, 12), bow, [-.12, 1.02, .38], [0, 0, 14 * D], [1.2, .85, .55]));
+  g.add(mk(T, new T.SphereGeometry(.12, 16, 12), bow, [.12, 1.02, .38], [0, 0, -14 * D], [1.2, .85, .55]));
+  g.add(mk(T, new T.SphereGeometry(.065, 14, 12), bow, [0, 1.02, .41]));
+  // 圓頭、圓耳、淺色吻部、有神大眼與微笑
+  g.add(mk(T, new T.SphereGeometry(.43, 28, 22), fur, [0, 1.38, .04], [0, 0, 0], [1.06, .98, .98]));
+  g.add(mk(T, new T.SphereGeometry(.18, 22, 16), light, [0, 1.3, .4], [0, 0, 0], [1.14, .9, .88]));
+  g.add(mk(T, new T.SphereGeometry(.065, 16, 12), dark, [0, 1.36, .55], [0, 0, 0], [1.2, .85, .8]));
+  g.add(mk(T, tube(T, [[-.08, 1.24, .54], [0, 1.21, .56], [.08, 1.24, .54]], .015, 10, 8, false), dark));
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.15, 8, 8), fur, [s * .34, 1.72, 0]));
-    g.add(mk(T, new T.SphereGeometry(.08, 6, 6), light, [s * .34, 1.72, .09]));
-    g.add(mk(T, new T.SphereGeometry(.055, 8, 8), dark, [s * .16, 1.44, .42]));
+    g.add(mk(T, new T.SphereGeometry(.16, 20, 16), fur, [s * .35, 1.74, 0]));
+    g.add(mk(T, new T.SphereGeometry(.09, 16, 12), light, [s * .35, 1.74, .09]));
+    g.add(mk(T, new T.SphereGeometry(.075, 18, 14), dark, [s * .16, 1.44, .41]));
+    g.add(mk(T, new T.SphereGeometry(.024, 12, 10), white, [s * .145, 1.465, .475]));
+    g.add(mk(T, new T.SphereGeometry(.065, 14, 10), mat(T, '#ff9aa8', { roughness: .6 }), [s * .28, 1.32, .37], [0, 0, 0], [1.1, .65, .45]));
   });
+  // 小圓尾
+  g.add(mk(T, new T.SphereGeometry(.13, 16, 12), fur, [0, .32, -.52]));
   return g;
 });
 
@@ -2720,33 +3655,35 @@ W3D.add('teddy_bear', '泰迪熊', '運動與玩具', T => {
 // 1. 風箏
 W3D.add('kite', '風箏', '運動與玩具', T => {
   const g = new T.Group();
-  const wood = '#8d6e63';
-  // 底部草地與線軸底座（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.56, .62, .08, 12), '#66bb6a', [0, .04, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.04, .04, .76, 6), '#eceff1', [0, .44, 0]));
-  // 菱形四色風箏面
-  const q = [
-    ['#ef5350', [-.22, 1.54, 0], [0, 0, 26 * D]],
-    ['#ffca28', [.22, 1.54, 0], [0, 0, -26 * D]],
-    ['#42a5f5', [-.22, 1.08, 0], [0, 0, -26 * D]],
-    ['#66bb6a', [.22, 1.08, 0], [0, 0, 26 * D]]
-  ];
-  q.forEach(([c, pos, rot]) => {
-    g.add(mk(T, new T.BoxGeometry(.48, .48, .05), c, pos, rot));
-  });
-  // 十字竹骨架
-  g.add(mk(T, new T.CylinderGeometry(.025, .025, 1.24, 6), wood, [0, 1.32, .03]));
-  g.add(mk(T, new T.CylinderGeometry(.025, .025, .92, 6), wood, [0, 1.32, .03], [0, 0, 90 * D]));
-  // 飄逸尾巴與 3 個彩色蝴蝶結
-  const tc = new T.CatmullRomCurve3([
-    new T.Vector3(0, .74, 0),
-    new T.Vector3(.22, .48, .06),
-    new T.Vector3(-.16, .26, -.04),
-    new T.Vector3(.18, .12, .04)
-  ]);
-  g.add(mk(T, new T.TubeGeometry(tc, 10, .02, 5, false), '#ffffff'));
-  [['#ef5350', .18, .5, .06], ['#ffca28', -.14, .28, -.04], ['#ab47bc', .16, .14, .04]].forEach(([c, x, y, z]) => {
-    g.add(mk(T, new T.BoxGeometry(.22, .09, .04), c, [x, y, z]));
+  const wood = mat(T, '#8d5b34', { roughness: .6 });
+  const str = mat(T, '#f5f5f5', { roughness: .6 });
+  // 小巧木質線軸底座（貼地 y=0，無大綠盤）
+  g.add(mk(T, new T.CylinderGeometry(.22, .22, .05, 20), wood, [0, .025, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.12, .12, .24, 18), str, [0, .14, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.22, .22, .05, 20), wood, [0, .26, 0]));
+  // 連接風箏的細線
+  g.add(mk(T, tube(T, [[0, .28, 0], [.06, .62, .06], [0, 1.0, 0]], .018, 14, 8, false), str));
+  // 經典四色菱形風箏面（圓潤分塊 + 邊框）
+  const sh1 = new T.Shape(); sh1.moveTo(0, .72); sh1.lineTo(-.56, .16); sh1.lineTo(0, .16); sh1.closePath();
+  const sh2 = new T.Shape(); sh2.moveTo(0, .72); sh2.lineTo(.56, .16); sh2.lineTo(0, .16); sh2.closePath();
+  const sh3 = new T.Shape(); sh3.moveTo(0, -.78); sh3.lineTo(-.56, .16); sh3.lineTo(0, .16); sh3.closePath();
+  const sh4 = new T.Shape(); sh4.moveTo(0, -.78); sh4.lineTo(.56, .16); sh4.lineTo(0, .16); sh4.closePath();
+  const ext = { depth: .04, bevelEnabled: true, bevelSize: .01, bevelThickness: .01, bevelSegments: 2 };
+  g.add(mk(T, new T.ExtrudeGeometry(sh1, ext), mat(T, '#ef5350', { roughness: .42 }), [0, 1.38, -.02]));
+  g.add(mk(T, new T.ExtrudeGeometry(sh2, ext), mat(T, '#ffca28', { roughness: .42 }), [0, 1.38, -.02]));
+  g.add(mk(T, new T.ExtrudeGeometry(sh3, ext), mat(T, '#42a5f5', { roughness: .42 }), [0, 1.38, -.02]));
+  g.add(mk(T, new T.ExtrudeGeometry(sh4, ext), mat(T, '#66bb6a', { roughness: .42 }), [0, 1.38, -.02]));
+  // 十字竹骨架與中心結
+  g.add(mk(T, capsule(T, .022, 1.46, 10), wood, [0, 1.35, .03]));
+  g.add(mk(T, capsule(T, .022, 1.08, 10), wood, [0, 1.54, .03], [0, 0, 90 * D]));
+  g.add(mk(T, new T.SphereGeometry(.055, 14, 10), mat(T, '#ffffff', { roughness: .4 }), [0, 1.54, .04]));
+  // 飄逸尾巴與 4 個雙瓣蝴蝶結
+  g.add(mk(T, tube(T, [[0, .6, 0], [.24, .46, .06], [-.18, .28, -.04], [.22, .12, .04], [.06, .04, .02]], .018, 22, 8, false), str));
+  [['#ef5350', .18, .48, .06], ['#ffca28', -.14, .3, -.04], ['#ab47bc', .18, .14, .04], ['#26c6da', .08, .05, .02]].forEach(([c, x, y, z]) => {
+    const bm = mat(T, c, { roughness: .45 });
+    g.add(mk(T, new T.ConeGeometry(.07, .12, 10), bm, [x - .07, y, z], [0, 0, -90 * D]));
+    g.add(mk(T, new T.ConeGeometry(.07, .12, 10), bm, [x + .07, y, z], [0, 0, 90 * D]));
+    g.add(mk(T, new T.SphereGeometry(.035, 10, 8), bm, [x, y, z]));
   });
   return g;
 });
@@ -2754,57 +3691,52 @@ W3D.add('kite', '風箏', '運動與玩具', T => {
 // 2. 溜溜球
 W3D.add('yoyo', '溜溜球', '運動與玩具', T => {
   const g = new T.Group();
-  const red = '#e53935', yellow = '#ffca28', white = '#ffffff';
-  // 左右兩片半球殼（直立於 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.56, .48, .22, 16), red, [0, .56, .22], [90 * D, 0, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.48, .56, .22, 16), red, [0, .56, -.22], [90 * D, 0, 0]));
-  // 中央軸心與繞線
-  g.add(mk(T, new T.CylinderGeometry(.22, .22, .26, 12), white, [0, .56, 0], [90 * D, 0, 0]));
-  // 正反面黃色星星裝飾
+  const red = mat(T, '#e53935', { roughness: .28 });
+  const yellow = mat(T, '#ffca28', { roughness: .32 });
+  const white = mat(T, '#ffffff', { roughness: .45 });
+  const metal = mat(T, '#dce4e8', { metalness: .75, roughness: .2 });
+  // 圓滑旋轉體雙側球殼（直立於 y=0）
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.CylinderGeometry(.36, .36, .04, 14), yellow, [0, .56, s * .33], [90 * D, 0, 0]));
-    g.add(mk(T, new T.OctahedronGeometry(.18, 0), red, [0, .56, s * .36], [0, 0, 0], [1, 1, .3]));
+    g.add(mk(T, new T.CylinderGeometry(.56, .48, .22, 30), red, [0, .56, s * .22], [90 * D, 0, 0]));
+    g.add(mk(T, new T.TorusGeometry(.53, .055, 12, 30), yellow, [0, .56, s * .28]));
+    g.add(mk(T, new T.CylinderGeometry(.38, .38, .04, 26), yellow, [0, .56, s * .33], [90 * D, 0, 0]));
+    g.add(mk(T, new T.TorusGeometry(.28, .022, 10, 24), white, [0, .56, s * .35]));
+    g.add(mk(T, new T.OctahedronGeometry(.17, 0), red, [0, .56, s * .36], [0, 0, 0], [1, 1, .3]));
+    g.add(mk(T, new T.SphereGeometry(.055, 14, 12), metal, [0, .56, s * .38]));
   });
-  // 延伸捲線與手指套環
-  const str = new T.CatmullRomCurve3([
-    new T.Vector3(0, .78, 0),
-    new T.Vector3(.26, 1.12, 0),
-    new T.Vector3(.08, 1.48, 0)
-  ]);
-  g.add(mk(T, new T.TubeGeometry(str, 10, .022, 6, false), white));
-  g.add(mk(T, new T.TorusGeometry(.12, .024, 6, 12), white, [.08, 1.6, 0]));
-  [-1, 1].forEach(s => {
-    g.add(mk(T, new T.TorusGeometry(.52, .035, 6, 18), '#ffca28', [0, .56, s * .28]));
-  });
+  // 中央金屬軸心與繞線
+  g.add(mk(T, new T.CylinderGeometry(.22, .22, .26, 24), white, [0, .56, 0], [90 * D, 0, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.1, .1, .3, 18), metal, [0, .56, 0], [90 * D, 0, 0]));
+  // 優雅捲線與手指套環
+  g.add(mk(T, tube(T, [[0, .78, 0], [.26, 1.06, .04], [.06, 1.38, -.02], [.1, 1.54, 0]], .022, 20, 8, false), white));
+  g.add(mk(T, new T.TorusGeometry(.12, .024, 10, 22), white, [.1, 1.66, 0]));
   return g;
 });
 
 // 3. 魔術方塊
 W3D.add('rubiks_cube', '魔術方塊', '運動與玩具', T => {
   const g = new T.Group();
-  const black = '#1e1e1e';
+  const core = mat(T, '#1c1e22', { roughness: .55 });
+  // 黑色核心只露出細縫（貼地 y=0）
+  g.add(mk(T, rbox(T, 1.04, 1.04, 1.04, .06, 3), core, [0, .56, 0]));
+  // 6 面完整 3×3 彩色圓角小方塊（共 54 塊彩色磚 + 1 核心 = 55 零件，完全解決全黑問題！）
   const faces = [
-    ['#e53935', [0, 0, .54]],
-    ['#ff9800', [0, 0, -.54]],
-    ['#1e88e5', [.54, 0, 0]],
-    ['#43a047', [-.54, 0, 0]],
-    ['#ffeb3b', [0, .54, 0]],
-    ['#ffffff', [0, -.54, 0]]
+    ['#e63946', [0, 0, .535]],   // 前 紅
+    ['#ff8c24', [0, 0, -.535]],  // 後 橘
+    ['#2563eb', [.535, 0, 0]],   // 右 藍
+    ['#22c55e', [-.535, 0, 0]],  // 左 綠
+    ['#ffffff', [0, .535, 0]],   // 上 白
+    ['#ffd43b', [0, -.535, 0]]   // 下 黃
   ];
-  // 黑色方塊核心（貼地 y=0）
-  g.add(mk(T, new T.BoxGeometry(1.06, 1.06, 1.06), black, [0, .53, 0]));
-  // 六面 3x3 彩色貼片（每面簡化為 9 格中的代表區塊，保持總零件數精簡在 60 以內）
-  faces.forEach(([col, [nx, ny, nz]], fi) => {
+  faces.forEach(([col, [nx, ny, nz]]) => {
+    const m = mat(T, col, { roughness: .26 });
     for (let a = -1; a <= 1; a++) {
       for (let b = -1; b <= 1; b++) {
-        // 每面只放 4 個錯落方格 + 中心共 5 個，6 面共 30 個零件 + 1 核心 = 31 零件
-        if ((a + b + fi) % 2 === 0 || (a === 0 && b === 0)) {
-          let px = 0, py = .53, pz = 0, sx = .28, sy = .28, sz = .28;
-          if (nz !== 0) { px = a * .33; py = .53 + b * .33; pz = nz; sz = .04; }
-          else if (nx !== 0) { px = nx; py = .53 + b * .33; pz = a * .33; sx = .04; }
-          else { px = a * .33; py = .53 + ny; pz = b * .33; sy = .04; }
-          g.add(mk(T, new T.BoxGeometry(sx, sy, sz), col, [px, py, pz]));
-        }
+        let px = 0, py = .56, pz = 0, w = .31, h = .31, d = .31;
+        if (nz !== 0) { px = a * .345; py = .56 + b * .345; pz = nz; d = .06; }
+        else if (nx !== 0) { px = nx; py = .56 + b * .345; pz = a * .345; w = .06; }
+        else { px = a * .345; py = .56 + ny; pz = b * .345; h = .06; }
+        g.add(mk(T, rbox(T, w, h, d, .025, 2), m, [px, py, pz]));
       }
     }
   });
@@ -2814,160 +3746,217 @@ W3D.add('rubiks_cube', '魔術方塊', '運動與玩具', T => {
 // 4. 聖誕樹
 W3D.add('christmas_tree', '聖誕樹', '節慶', T => {
   const g = new T.Group();
-  const trunk = '#6d4c41', green = '#2e7d32', green2 = '#388e3c', gold = '#ffd54f';
-  // 樹幹與底座（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.24, .28, .44, 8), trunk, [0, .22, 0]));
-  // 三層茂密圓錐樹冠
-  g.add(mk(T, new T.ConeGeometry(.96, .92, 8), green, [0, .86, 0]));
-  g.add(mk(T, new T.ConeGeometry(.76, .84, 8), green2, [0, 1.38, 0]));
-  g.add(mk(T, new T.ConeGeometry(.54, .76, 8), green, [0, 1.88, 0]));
-  // 頂部發光金色大星星
-  g.add(mk(T, new T.OctahedronGeometry(.22, 0), gold, [0, 2.38, 0], [0, 0, 0], [1, 1, 1], { emissive: '#ffca28', emissiveIntensity: .6 }));
-  // 8 顆彩色聖誕彩球
+  const trunk = mat(T, '#6d4c41', { roughness: .78 });
+  const g1 = mat(T, '#2b7a3d', { roughness: .65 });
+  const g2 = mat(T, '#39964a', { roughness: .65 });
+  const gold = mat(T, '#ffd24d', { metalness: .72, roughness: .22, emissive: '#ffb300', emissiveIntensity: .35 });
+  // 圓潤木盆與樹幹（貼地 y=0）
+  g.add(mk(T, new T.CylinderGeometry(.32, .26, .28, 22), mat(T, '#c62828', { roughness: .45 }), [0, .14, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.18, .22, .34, 20), trunk, [0, .38, 0]));
+  // 三層圓潤聖誕樹冠與雪白邊緣
+  g.add(mk(T, new T.ConeGeometry(.96, .92, 26), g1, [0, .92, 0]));
+  g.add(mk(T, new T.ConeGeometry(.76, .84, 26), g2, [0, 1.44, 0]));
+  g.add(mk(T, new T.ConeGeometry(.54, .76, 24), g1, [0, 1.94, 0]));
+  // 頂部閃耀大金星
+  g.add(mk(T, new T.OctahedronGeometry(.22, 0), gold, [0, 2.44, 0]));
+  // 12 顆亮面彩球 + 2 道金色綵帶環
   const cols = ['#ef5350', '#ffca28', '#42a5f5', '#ec407a'];
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    const layer = i % 2;
-    const r = layer === 0 ? .66 : .44;
-    const y = layer === 0 ? .76 : 1.34;
-    g.add(mk(T, new T.SphereGeometry(.09, 8, 8), cols[i % cols.length], [Math.cos(a) * r, y, Math.sin(a) * r], [0, 0, 0], [1, 1, 1], { metalness: .4 }));
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const layer = i % 3;
+    const r = layer === 0 ? .72 : (layer === 1 ? .52 : .32);
+    const y = layer === 0 ? .78 : (layer === 1 ? 1.34 : 1.84);
+    g.add(mk(T, new T.SphereGeometry(.088, 16, 12), mat(T, cols[i % 4], { metalness: .48, roughness: .22 }), [Math.cos(a) * r, y, Math.sin(a) * r]));
   }
-  // 樹下兩份小禮物
-  g.add(mk(T, new T.BoxGeometry(.32, .26, .32), '#ef5350', [-.48, .13, .42]));
-  g.add(mk(T, new T.BoxGeometry(.28, .22, .28), '#42a5f5', [.44, .11, .46]));
+  g.add(mk(T, new T.TorusGeometry(.64, .028, 10, 28), gold, [0, 1.0, 0], [80 * D, 12 * D, 0]));
+  g.add(mk(T, new T.TorusGeometry(.44, .025, 10, 26), gold, [0, 1.54, 0], [100 * D, -12 * D, 0]));
+  // 樹下 3 份圓角禮物盒（貼地 y=0）
+  [[-.54, .14, .44, '#ef5350', '#ffca28'], [.48, .12, .48, '#42a5f5', '#ffffff'], [.04, .11, .62, '#ab47bc', '#ffd54f']].forEach(([x, y, z, bc, rc]) => {
+    g.add(mk(T, rbox(T, y * 2.2, y * 2, y * 2.2, .03, 2), mat(T, bc, { roughness: .4 }), [x, y, z]));
+    g.add(mk(T, rbox(T, y * 2.3, y * 2.08, .06, .01, 2), mat(T, rc, { roughness: .35 }), [x, y, z]));
+  });
   return g;
 });
 
 // 5. 禮物盒
 W3D.add('gift_box', '禮物盒', '節慶', T => {
   const g = new T.Group();
-  const box = '#ef5350', lid = '#e53935', ribbon = '#ffca28';
-  // 方形盒身與盒蓋（貼地 y=0）
-  g.add(mk(T, new T.BoxGeometry(1.12, .92, 1.12), box, [0, .46, 0]));
-  g.add(mk(T, new T.BoxGeometry(1.22, .24, 1.22), lid, [0, 1.0, 0]));
-  // 十字金色緞帶
-  g.add(mk(T, new T.BoxGeometry(.22, .94, 1.16), ribbon, [0, .47, 0]));
-  g.add(mk(T, new T.BoxGeometry(1.16, .94, .22), ribbon, [0, .47, 0]));
-  g.add(mk(T, new T.BoxGeometry(.24, .26, 1.26), ribbon, [0, 1.01, 0]));
-  g.add(mk(T, new T.BoxGeometry(1.26, .26, .24), ribbon, [0, 1.01, 0]));
-  // 頂端立體大蝴蝶結（4 個環耳 + 中心結）
+  const box = mat(T, '#ef5350', { roughness: .38 });
+  const lid = mat(T, '#e53935', { roughness: .35 });
+  const ribbon = mat(T, '#ffd24d', { roughness: .32, metalness: .25 });
+  const knot = mat(T, '#ffb300', { roughness: .3, metalness: .3 });
+  // 圓角方形盒身與盒蓋（貼地 y=0）
+  g.add(mk(T, rbox(T, 1.12, .92, 1.12, .08, 4), box, [0, .46, 0]));
+  g.add(mk(T, rbox(T, 1.24, .24, 1.24, .06, 4), lid, [0, 1.0, 0]));
+  // 十字圓角緞帶
+  g.add(mk(T, rbox(T, .22, .94, 1.16, .02, 2), ribbon, [0, .47, 0]));
+  g.add(mk(T, rbox(T, 1.16, .94, .22, .02, 2), ribbon, [0, .47, 0]));
+  g.add(mk(T, rbox(T, .24, .26, 1.28, .02, 2), ribbon, [0, 1.01, 0]));
+  g.add(mk(T, rbox(T, 1.28, .26, .24, .02, 2), ribbon, [0, 1.01, 0]));
+  // 蓬鬆四環立體大蝴蝶結 + 雙尾垂帶
   for (let i = 0; i < 4; i++) {
     const a = (i / 4) * Math.PI * 2 + 45 * D;
-    g.add(mk(T, new T.TorusGeometry(.2, .065, 6, 12), ribbon, [Math.cos(a) * .22, 1.26, Math.sin(a) * .22], [Math.sin(a) * 40 * D, a, 0]));
+    g.add(mk(T, new T.TorusGeometry(.21, .068, 14, 22), ribbon, [Math.cos(a) * .22, 1.28, Math.sin(a) * .22], [Math.sin(a) * 42 * D, a, 0]));
   }
-  g.add(mk(T, new T.SphereGeometry(.12, 8, 8), '#ffb300', [0, 1.22, 0]));
+  g.add(mk(T, new T.SphereGeometry(.12, 18, 14), knot, [0, 1.24, 0]));
+  [-1, 1].forEach(s => {
+    g.add(mk(T, tube(T, [[0, 1.22, .04], [s * .28, 1.16, .34], [s * .44, 1.12, .56]], .04, 14, 8, false), ribbon));
+  });
+  // 盒身圓點花紋（8 顆）
+  [[-.34, .34], [.34, .34], [-.34, .66], [.34, .66]].forEach(([x, y]) => {
+    g.add(mk(T, new T.CylinderGeometry(.06, .06, .03, 16), mat(T, '#ffcdd2', { roughness: .4 }), [x, y, .565], [90 * D, 0, 0]));
+    g.add(mk(T, new T.CylinderGeometry(.06, .06, .03, 16), mat(T, '#ffcdd2', { roughness: .4 }), [.565, y, x], [0, 0, 90 * D]));
+  });
   return g;
 });
 
 // 6. 南瓜燈
 W3D.add('jack_o_lantern', '南瓜燈', '節慶', T => {
   const g = new T.Group();
-  const orange = '#ff6f00', orange2 = '#fb8c00', glow = '#fff176', stem = '#33691e';
-  // 6 瓣圓潤南瓜體（貼地 y=0）
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    g.add(mk(T, new T.SphereGeometry(.56, 10, 8), i % 2 ? orange : orange2, [Math.cos(a) * .22, .56, Math.sin(a) * .22], [0, 0, 0], [.92, 1, .92]));
+  const o1 = mat(T, '#ff7315', { roughness: .4 });
+  const o2 = mat(T, '#f56200', { roughness: .42 });
+  const glow = mat(T, '#fff59d', { emissive: '#ffca28', emissiveIntensity: .9, roughness: .2 });
+  const stem = mat(T, '#33691e', { roughness: .7 });
+  const leaf = mat(T, '#558b2f', { roughness: .6 });
+  // 8 瓣圓潤飽滿南瓜瓜身（貼地 y=0）
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    g.add(mk(T, new T.SphereGeometry(.56, 22, 18), i % 2 ? o1 : o2, [Math.cos(a) * .24, .56, Math.sin(a) * .24], [0, 0, 0], [.88, 1, .88]));
   }
-  // 彎曲南瓜蒂
-  g.add(mk(T, new T.CylinderGeometry(.07, .12, .32, 7), stem, [0, 1.18, -.04], [-18 * D, 0, 12 * D]));
-  // 發光三角眼睛、鼻子與鋸齒大笑嘴（朝 +z）
+  // 彎曲南瓜蒂、藤蔓與小綠葉
+  g.add(mk(T, tube(T, [[0, 1.06, 0], [.02, 1.24, -.04], [.14, 1.38, -.08]], .085, 16, 12, false), stem));
+  g.add(mk(T, tube(T, [[.06, 1.12, .06], [.26, 1.18, .18], [.38, 1.12, .1], [.32, 1.22, .02]], .022, 18, 8, false), leaf));
+  g.add(mk(T, new T.SphereGeometry(.16, 16, 12), leaf, [-.22, 1.14, .08], [0, 0, 24 * D], [1.2, .25, .8]));
+  // 發亮俏皮三角眼、小鼻與鋸齒大笑嘴（朝 +z）
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.ConeGeometry(.14, .22, 3), glow, [s * .26, .72, .68], [0, 0, 0], [1, 1, .3], { emissive: '#ffeb3b', emissiveIntensity: .9 }));
+    g.add(mk(T, new T.ConeGeometry(.14, .22, 3), glow, [s * .28, .72, .7], [0, 0, 0], [1, 1, .35]));
   });
-  g.add(mk(T, new T.ConeGeometry(.1, .16, 3), glow, [0, .54, .72], [0, 0, 0], [1, 1, .3], { emissive: '#ffeb3b', emissiveIntensity: .9 }));
-  g.add(mk(T, new T.BoxGeometry(.58, .16, .1), glow, [0, .34, .68], [0, 0, 0], [1, 1, 1], { emissive: '#ffeb3b', emissiveIntensity: .9 }));
-  [-.14, .14].forEach(x => {
-    g.add(mk(T, new T.BoxGeometry(.1, .1, .12), orange, [x, .4, .69]));
+  g.add(mk(T, new T.ConeGeometry(.095, .15, 3), glow, [0, .54, .75], [0, 0, 0], [1, 1, .35]));
+  g.add(mk(T, rbox(T, .62, .18, .1, .04, 3), glow, [0, .34, .7]));
+  [-.16, .16].forEach(x => {
+    g.add(mk(T, rbox(T, .1, .09, .12, .02, 2), o1, [x, .4, .71]));
   });
+  g.add(mk(T, rbox(T, .1, .08, .12, .02, 2), o1, [0, .28, .71]));
   return g;
 });
 
 // 7. 紅燈籠
 W3D.add('red_lantern', '紅燈籠', '節慶', T => {
   const g = new T.Group();
-  const red = '#d50000', gold = '#ffd54f', wood = '#4e342e';
-  // 中式展示架底座（貼地 y=0）
-  g.add(mk(T, new T.BoxGeometry(.84, .1, .54), wood, [0, .05, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.05, .06, 1.88, 8), wood, [-.56, .98, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.045, .045, .84, 8), wood, [-.2, 1.88, 0], [0, 0, 90 * D]));
-  // 紅燈籠主體與金色上下蓋
-  g.add(mk(T, new T.SphereGeometry(.5, 14, 10), red, [.1, 1.18, 0], [0, 0, 0], [1.06, .88, 1.06], { emissive: '#b71c1c', emissiveIntensity: .35 }));
-  g.add(mk(T, new T.CylinderGeometry(.24, .26, .12, 12), gold, [.1, 1.62, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.26, .24, .12, 12), gold, [.1, .74, 0]));
-  // 金色直筋（4 條）
-  for (let i = 0; i < 4; i++) {
-    g.add(mk(T, new T.TorusGeometry(.52, .016, 6, 18), gold, [.1, 1.18, 0], [0, i * 45 * D, 0], [1, .88, 1]));
+  const red = mat(T, '#e01b24', { roughness: .32, emissive: '#b71c1c', emissiveIntensity: .38 });
+  const gold = mat(T, '#ffd24d', { metalness: .72, roughness: .22 });
+  const wood = mat(T, '#543528', { roughness: .55 });
+  const tassel = mat(T, '#ff1744', { roughness: .6 });
+  // 中式圓角展示木架（貼地 y=0）
+  g.add(mk(T, rbox(T, .86, .1, .52, .03, 3), wood, [0, .05, 0]));
+  g.add(mk(T, capsule(T, .048, 1.84, 14), wood, [-.56, .98, 0]));
+  g.add(mk(T, capsule(T, .044, .82, 14), wood, [-.18, 1.88, 0], [0, 0, 90 * D]));
+  g.add(mk(T, new T.SphereGeometry(.07, 14, 12), gold, [.24, 1.88, 0]));
+  g.add(mk(T, new T.SphereGeometry(.07, 14, 12), gold, [-.56, 1.92, 0]));
+  // 圓潤飽滿大紅燈籠與金色上下帽環
+  g.add(mk(T, new T.SphereGeometry(.5, 28, 22), red, [.1, 1.18, 0], [0, 0, 0], [1.08, .88, 1.08]));
+  g.add(mk(T, new T.CylinderGeometry(.25, .28, .12, 24), gold, [.1, 1.62, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.28, .25, .12, 24), gold, [.1, .74, 0]));
+  // 6 條金色立體燈籠筋
+  for (let i = 0; i < 6; i++) {
+    g.add(mk(T, new T.TorusGeometry(.525, .016, 10, 28), gold, [.1, 1.18, 0], [0, i * 30 * D, 0], [1, .88, 1]));
   }
-  // 吊繩與下方紅色流蘇
-  g.add(mk(T, new T.CylinderGeometry(.02, .02, .22, 6), gold, [.1, 1.76, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.05, .09, .38, 8), '#ff1744', [.1, .46, 0]));
+  // 吊繩、金珠與飽滿多束紅流蘇
+  g.add(mk(T, capsule(T, .02, .2, 10), gold, [.1, 1.76, 0]));
+  g.add(mk(T, new T.SphereGeometry(.065, 14, 12), gold, [.1, .64, 0]));
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    g.add(mk(T, capsule(T, .024, .32, 8), tassel, [.1 + Math.cos(a) * .045, .44, Math.sin(a) * .045]));
+  }
   return g;
 });
 
 // 8. 粽子
 W3D.add('zongzi', '粽子', '節慶', T => {
   const g = new T.Group();
-  const leaf = '#388e3c', leaf2 = '#4caf50', string = '#f5deb3';
-  // 瓷盤底座（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.92, .74, .1, 14), '#fff8e1', [0, .05, 0]));
-  // 主粽子（三角錐四面體低多邊形）
-  g.add(mk(T, new T.ConeGeometry(.68, .92, 3), leaf, [-.12, .56, .06], [0, 15 * D, 0]));
-  g.add(mk(T, new T.ConeGeometry(.69, .32, 3), leaf2, [-.12, .26, .06], [0, 15 * D, 0]));
-  // 綿繩十字綁帶
-  g.add(mk(T, new T.TorusGeometry(.42, .026, 6, 14), string, [-.12, .48, .06], [0, 15 * D, 0]));
-  g.add(mk(T, new T.TorusGeometry(.42, .026, 6, 14), string, [-.12, .48, .06], [0, 105 * D, 0]));
-  // 旁邊第二顆小粽子與頂部繩結
-  g.add(mk(T, new T.ConeGeometry(.44, .62, 3), leaf2, [.44, .4, -.12], [0, -25 * D, 0]));
-  g.add(mk(T, new T.TorusGeometry(.28, .02, 6, 12), string, [.44, .34, -.12], [0, -25 * D, 0]));
-  g.add(mk(T, new T.SphereGeometry(.06, 6, 6), string, [-.12, 1.04, .06]));
-  // 竹葉尾巴與盤邊裝飾
-  g.add(mk(T, new T.BoxGeometry(.38, .04, .18), '#2e7d32', [-.56, .14, .34], [0, 28 * D, 0]));
-  g.add(mk(T, new T.BoxGeometry(.32, .04, .16), '#2e7d32', [.58, .14, .28], [0, -32 * D, 0]));
-  g.add(mk(T, new T.TorusGeometry(.88, .025, 6, 18), '#42a5f5', [0, .1, 0], [90 * D, 0, 0]));
+  const leaf1 = mat(T, '#3a8c40', { roughness: .58 });
+  const leaf2 = mat(T, '#4ea84f', { roughness: .58 });
+  const leaf3 = mat(T, '#2b6e30', { roughness: .62 });
+  const twine = mat(T, '#f5e0b8', { roughness: .75 });
+  // 寫實立體三角錐（四面體感）主粽子，直接穩坐於 y=0（無大圓盤）
+  const z1 = new T.Group();
+  z1.position.set(-.12, 0, .06);
+  z1.rotation.y = 18 * D;
+  // 3 層疊包綠色竹葉角錐（圓角修邊）
+  z1.add(mk(T, new T.ConeGeometry(.74, .96, 3), leaf1, [0, .48, 0]));
+  z1.add(mk(T, new T.ConeGeometry(.76, .42, 3), leaf2, [0, .21, 0], [0, 5 * D, 0]));
+  z1.add(mk(T, new T.ConeGeometry(.42, .56, 3), leaf3, [0, .7, 0], [0, -6 * D, 0]));
+  // 3 條自然貼合的草繩綁帶 + 頂部蝴蝶繩結
+  [0, 120 * D, 240 * D].forEach(ry => {
+    z1.add(mk(T, tube(T, [[0, .96, 0], [Math.cos(ry) * .46, .34, Math.sin(ry) * .46], [0, .04, 0]], .026, 16, 8, false), twine));
+  });
+  z1.add(mk(T, new T.TorusGeometry(.42, .026, 10, 24), twine, [0, .38, 0], [90 * D, 0, 0]));
+  z1.add(mk(T, new T.SphereGeometry(.055, 14, 10), twine, [0, .97, 0]));
+  z1.add(mk(T, new T.TorusGeometry(.085, .02, 8, 16), twine, [-.07, 1.03, 0], [0, 0, 35 * D]));
+  z1.add(mk(T, new T.TorusGeometry(.085, .02, 8, 16), twine, [.07, 1.03, 0], [0, 0, -35 * D]));
+  g.add(z1);
+  // 旁邊斜靠第二顆小粽子 + 展開的長竹葉尾
+  const z2 = new T.Group();
+  z2.position.set(.54, 0, -.12);
+  z2.rotation.y = -28 * D;
+  z2.add(mk(T, new T.ConeGeometry(.48, .66, 3), leaf2, [0, .33, 0]));
+  z2.add(mk(T, new T.TorusGeometry(.28, .02, 8, 20), twine, [0, .26, 0], [90 * D, 0, 0]));
+  z2.add(mk(T, new T.SphereGeometry(.04, 12, 8), twine, [0, .67, 0]));
+  g.add(z2);
+  g.add(mk(T, new T.SphereGeometry(.34, 16, 10), leaf3, [-.56, .04, .34], [0, 28 * D, 0], [1.4, .12, .5]));
+  g.add(mk(T, new T.SphereGeometry(.28, 16, 10), leaf1, [.58, .04, .32], [0, -32 * D, 0], [1.3, .12, .45]));
   return g;
 });
 
 // 9. 月餅
 W3D.add('mooncake', '月餅', '節慶', T => {
   const g = new T.Group();
-  const crust = '#c97b36', top = '#e09a4f', plate = '#fff8e1';
-  // 盤子（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.88, .72, .1, 16), plate, [0, .05, 0]));
-  // 月餅主體
-  g.add(mk(T, new T.CylinderGeometry(.6, .62, .42, 16), crust, [0, .31, 0]));
-  // 外圍 12 道花瓣波浪壓邊
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2;
-    g.add(mk(T, new T.CylinderGeometry(.12, .12, .42, 8), top, [Math.cos(a) * .56, .31, Math.sin(a) * .56]));
+  const crust = mat(T, '#cf7d34', { roughness: .42 });
+  const top = mat(T, '#e69f4c', { roughness: .38 });
+  const stamp = mat(T, '#f2bb6e', { roughness: .35 });
+  const plate = mat(T, '#fff9eb', { roughness: .25 });
+  // 精緻淺瓷盤（貼地 y=0）
+  g.add(mk(T, lathe(T, [[0, 0], [.62, 0], [.86, .09], [.84, .12], [.6, .05], [0, .05]], 30), plate));
+  // 飽滿月餅主體與 16 道花瓣壓邊
+  g.add(mk(T, new T.CylinderGeometry(.6, .62, .46, 30), crust, [0, .28, 0]));
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    g.add(mk(T, capsule(T, .085, .32, 12), top, [Math.cos(a) * .56, .28, Math.sin(a) * .56]));
   }
-  // 餅面壓花環與中央印章
-  g.add(mk(T, new T.TorusGeometry(.42, .035, 6, 16), '#f0b86e', [0, .53, 0], [90 * D, 0, 0]));
-  g.add(mk(T, new T.BoxGeometry(.36, .04, .36), '#f0b86e', [0, .53, 0], [0, 45 * D, 0]));
+  // 餅面精緻雕花環與「月」字浮雕
+  g.add(mk(T, new T.TorusGeometry(.44, .035, 10, 28), stamp, [0, .52, 0], [90 * D, 0, 0]));
+  g.add(mk(T, new T.TorusGeometry(.32, .022, 10, 26), stamp, [0, .525, 0], [90 * D, 0, 0]));
+  g.add(mk(T, rbox(T, .28, .04, .28, .03, 2), stamp, [0, .525, 0], [0, 45 * D, 0]));
+  g.add(mk(T, rbox(T, .16, .05, .16, .02, 2), crust, [0, .53, 0], [0, 45 * D, 0]));
   return g;
 });
 
 // 10. 生日蛋糕
 W3D.add('birthday_cake', '生日蛋糕', '節慶', T => {
   const g = new T.Group();
-  const sponge = '#fff3e0', pink = '#f48fb1', white = '#ffffff', red = '#e53935';
+  const plate = mat(T, '#f5f5f5', { roughness: .22 });
+  const sponge = mat(T, '#fff4df', { roughness: .6 });
+  const pink = mat(T, '#ff9eb5', { roughness: .38 });
+  const white = mat(T, '#ffffff', { roughness: .42 });
+  const red = mat(T, '#e53935', { roughness: .25 });
   // 蛋糕盤（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.98, .86, .08, 16), '#e0e0e0', [0, .04, 0]));
-  // 雙層蛋糕體
-  g.add(mk(T, new T.CylinderGeometry(.78, .78, .54, 16), sponge, [0, .35, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.8, .8, .12, 16), pink, [0, .6, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.54, .54, .44, 16), white, [0, .86, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.56, .56, .1, 16), pink, [0, 1.06, 0]));
-  // 下層奶油花邊與草莓（6 顆）
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    g.add(mk(T, new T.SphereGeometry(.09, 8, 6), white, [Math.cos(a) * .68, .68, Math.sin(a) * .68]));
-    g.add(mk(T, new T.SphereGeometry(.07, 6, 6), red, [Math.cos(a + .5) * .66, .69, Math.sin(a + .5) * .66]));
+  g.add(mk(T, lathe(T, [[0, 0], [.76, 0], [.96, .08], [.94, .1], [.74, .04], [0, .04]], 30), plate));
+  // 雙層蛋糕體與淋面
+  g.add(mk(T, new T.CylinderGeometry(.78, .78, .54, 30), sponge, [0, .32, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.8, .8, .12, 30), pink, [0, .58, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.54, .54, .44, 28), white, [0, .86, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.56, .56, .1, 28), pink, [0, 1.06, 0]));
+  // 8 顆鮮奶油擠花球 + 8 顆新鮮草莓
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    g.add(mk(T, new T.SphereGeometry(.09, 14, 12), white, [Math.cos(a) * .68, .66, Math.sin(a) * .68]));
+    g.add(mk(T, new T.SphereGeometry(.075, 14, 12), red, [Math.cos(a + .39) * .66, .68, Math.sin(a + .39) * .66], [0, 0, 0], [1, 1.25, 1]));
   }
-  // 3 根彩色蠟燭與發光火苗
-  const cols = ['#42a5f5', '#ffca28', '#66bb6a'];
-  [[-.2, 0], [0, .14], [.2, -.08]].forEach(([x, z], i) => {
-    g.add(mk(T, new T.CylinderGeometry(.04, .04, .36, 8), cols[i], [x, 1.28, z]));
-    g.add(mk(T, new T.ConeGeometry(.055, .14, 6), '#ffeb3b', [x, 1.52, z], [0, 0, 0], [1, 1, 1], { emissive: '#ff9800', emissiveIntensity: .9 }));
+  // 5 根彩色條紋蠟燭與發光火苗
+  const cols = ['#42a5f5', '#ffca28', '#66bb6a', '#ab47bc', '#ff7043'];
+  [[-.24, .06], [-.1, -.18], [0, .14], [.14, -.16], [.24, .08]].forEach(([x, z], i) => {
+    g.add(mk(T, new T.CylinderGeometry(.038, .038, .36, 16), mat(T, cols[i], { roughness: .35 }), [x, 1.28, z]));
+    g.add(mk(T, new T.SphereGeometry(.055, 12, 10), mat(T, '#ffeb3b', { emissive: '#ff9800', emissiveIntensity: .95 }), [x, 1.54, z], [0, 0, 0], [.8, 1.5, .8]));
   });
   return g;
 });
@@ -2975,80 +3964,87 @@ W3D.add('birthday_cake', '生日蛋糕', '節慶', T => {
 // 11. 紅包袋
 W3D.add('red_envelope', '紅包袋', '節慶', T => {
   const g = new T.Group();
-  const red = '#d50000', darkRed = '#b71c1c', gold = '#ffd54f';
-  // Canvas 畫出金色「福」字菱形
+  const red = mat(T, '#d91620', { roughness: .42 });
+  const darkR = mat(T, '#b01018', { roughness: .45 });
+  const gold = mat(T, '#ffd24d', { metalness: .72, roughness: .22 });
+  // Canvas 畫出精緻金色「福」字菱形
   const c = document.createElement('canvas');
-  c.width = 128; c.height = 128;
+  c.width = 256; c.height = 256;
   const ctx = c.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = '#ffd54f'; ctx.fillRect(0, 0, 128, 128);
-    ctx.fillStyle = '#b71c1c'; ctx.font = 'bold 80px serif';
+    ctx.fillStyle = '#ffd24d'; ctx.fillRect(0, 0, 256, 256);
+    ctx.strokeStyle = '#b01018'; ctx.lineWidth = 10; ctx.strokeRect(16, 16, 224, 224);
+    ctx.fillStyle = '#b01018'; ctx.font = 'bold 150px serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('福', 64, 68);
+    ctx.fillText('福', 128, 138);
   }
   const tex = new T.CanvasTexture(c);
-  // 展示底座（貼地 y=0）
-  g.add(mk(T, new T.BoxGeometry(.96, .1, .44), '#4e342e', [0, .05, 0]));
-  // 紅包袋主體與封口折蓋
-  g.add(mk(T, new T.BoxGeometry(.88, 1.32, .1), red, [0, .76, 0]));
-  g.add(mk(T, new T.ConeGeometry(.44, .34, 4), darkRed, [0, 1.26, .04], [180 * D, 45 * D, 0], [1.4, 1, .16]));
-  // 金色邊框條與中央「福」字章
-  g.add(mk(T, new T.BoxGeometry(.9, .05, .12), gold, [0, 1.4, 0]));
-  g.add(mk(T, new T.BoxGeometry(.9, .05, .12), gold, [0, .14, 0]));
-  g.add(mk(T, new T.BoxGeometry(.42, .42, .04), mat(T, '#ffffff', { map: tex, flatShading: false }), [0, .74, .06], [0, 0, 45 * D]));
-  // 旁邊金幣與四角金飾
-  [.64, -.64].forEach(x => {
-    g.add(mk(T, new T.CylinderGeometry(.18, .18, .06, 12), gold, [x, .24, .12], [90 * D, 0, 0], [1, 1, 1], { metalness: .6 }));
-    g.add(mk(T, new T.BoxGeometry(.07, .07, .07), '#b71c1c', [x, .24, .12]));
+  // 圓角紅包袋直接微傾立於 y=0（無大木塊，旁配 4 枚立體金幣）
+  const env = new T.Group();
+  env.position.set(0, .68, 0);
+  env.rotation.x = -12 * D;
+  env.add(mk(T, rbox(T, .92, 1.36, .12, .04, 3), red));
+  env.add(mk(T, rbox(T, .94, .05, .14, .02, 2), gold, [0, .66, 0]));
+  env.add(mk(T, rbox(T, .94, .05, .14, .02, 2), gold, [0, -.64, 0]));
+  env.add(mk(T, new T.ConeGeometry(.44, .34, 4), darkR, [0, .48, .05], [180 * D, 45 * D, 0], [1.42, 1, .16]));
+  env.add(mk(T, rbox(T, .44, .44, .04, .03, 2), mat(T, '#ffffff', { map: tex, roughness: .3 }), [0, -.04, .065], [0, 0, 45 * D]));
+  env.add(mk(T, new T.CylinderGeometry(.08, .08, .04, 18), gold, [0, .3, .07], [90 * D, 0, 0]));
+  g.add(env);
+  // 4 枚閃亮立體金元寶/銅錢靠在紅包旁（貼地 y=0）
+  [[-.64, .18, .18], [.64, .18, .18], [-.52, .04, .38], [.52, .04, .38]].forEach(([x, y, z], i) => {
+    const flat = i >= 2;
+    g.add(mk(T, new T.CylinderGeometry(.18, .18, .055, 22), gold, [x, y, z], [flat ? 0 : 90 * D, 0, 0]));
+    g.add(mk(T, rbox(T, .08, .07, .07, .01, 2), darkR, [x, y, z]));
   });
-  g.add(mk(T, new T.CylinderGeometry(.04, .06, .24, 6), gold, [0, 1.06, .06]));
   return g;
 });
 
 // 12. 雨傘
 W3D.add('umbrella', '雨傘', '生活用品', T => {
   const g = new T.Group();
-  const handle = '#6d4c41', pole = '#cfd8dc';
+  const handle = mat(T, '#754c32', { roughness: .5 });
+  const pole = mat(T, '#dce4e8', { metalness: .78, roughness: .2 });
   const cols = ['#ef5350', '#ffca28', '#42a5f5', '#66bb6a', '#ab47bc', '#ff7043', '#26c6da', '#ec407a'];
-  // 傘柄直立（貼地 y=0）與底座小圓墊
-  g.add(mk(T, new T.CylinderGeometry(.32, .36, .06, 12), '#90caf9', [0, .03, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.038, .038, 1.88, 8), pole, [0, 1.0, 0]));
-  // J 型彎木握把
-  g.add(mk(T, new T.TorusGeometry(.14, .045, 7, 12, Math.PI), handle, [.14, .22, 0], [0, 0, 180 * D]));
-  // 彩虹八片傘面
+  // J 型彎木握把直接貼地立於 y=0（移除多餘圓盤）
+  g.add(mk(T, new T.TorusGeometry(.14, .046, 14, 24, Math.PI), handle, [.14, .186, 0], [0, 0, 180 * D]));
+  g.add(mk(T, new T.SphereGeometry(.046, 14, 12), handle, [.28, .186, 0]));
+  g.add(mk(T, capsule(T, .036, 1.72, 14), pole, [0, 1.04, 0]));
+  // 彩虹八片立體傘面 + 8 根銀色傘骨珠
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2;
-    g.add(mk(T, new T.ConeGeometry(.96, .48, 8, 1, false, a, Math.PI / 4), cols[i], [0, 1.66, 0]));
+    g.add(mk(T, new T.ConeGeometry(.98, .48, 8, 1, false, a, Math.PI / 4), mat(T, cols[i], { roughness: .38, side: 2 }), [0, 1.66, 0]));
+    g.add(mk(T, new T.SphereGeometry(.035, 12, 10), pole, [Math.cos(a) * .96, 1.42, Math.sin(a) * .96]));
   }
-  // 傘頂尖頭
-  g.add(mk(T, new T.ConeGeometry(.05, .24, 6), handle, [0, 1.98, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.07, .07, .12, 16), handle, [0, 1.44, 0]));
+  g.add(mk(T, new T.ConeGeometry(.05, .24, 16), handle, [0, 1.98, 0]));
   return g;
 });
 
 // 13. 茶壺
 W3D.add('teapot', '茶壺', '生活用品', T => {
   const g = new T.Group();
-  const ceramic = '#26a69a', trim = '#ffd54f';
-  // 壺底圈足與圓潤壺身（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.42, .46, .08, 14), '#00796b', [0, .04, 0]));
-  g.add(mk(T, new T.SphereGeometry(.62, 14, 10), ceramic, [0, .58, 0], [0, 0, 0], [1.08, .88, 1.08]));
-  // 壺蓋、金邊與蓋鈕
-  g.add(mk(T, new T.TorusGeometry(.36, .035, 6, 14), trim, [0, 1.04, 0], [90 * D, 0, 0]));
-  g.add(mk(T, new T.SphereGeometry(.34, 12, 8, 0, Math.PI * 2, 0, Math.PI * .5), ceramic, [0, 1.04, 0], [0, 0, 0], [1, .6, 1]));
-  g.add(mk(T, new T.SphereGeometry(.1, 8, 8), trim, [0, 1.28, 0]));
-  // 彎曲壺嘴（朝 +x）與弧形壺把（朝 -x）
-  const spout = new T.CatmullRomCurve3([
-    new T.Vector3(.54, .48, 0),
-    new T.Vector3(.88, .66, 0),
-    new T.Vector3(1.0, .96, 0)
-  ]);
-  g.add(mk(T, new T.TubeGeometry(spout, 10, .09, 8, false), ceramic));
-  g.add(mk(T, new T.TorusGeometry(.32, .065, 8, 14, Math.PI * 1.15), ceramic, [-.62, .62, 0], [0, 0, 75 * D]));
-  // 壺身前側金色裝飾花點與旁側兩個小茶杯
-  g.add(mk(T, new T.OctahedronGeometry(.12, 0), trim, [0, .58, .66], [0, 0, 0], [1, 1, .3]));
-  [[.84, .56], [-.78, .58]].forEach(([x, z]) => {
-    g.add(mk(T, new T.CylinderGeometry(.18, .14, .26, 10), ceramic, [x, .13, z]));
-    g.add(mk(T, new T.CylinderGeometry(.15, .15, .04, 10), '#8bc34a', [x, .24, z]));
+  const ceramic = mat(T, '#26a69a', { roughness: .22 });
+  const darkC = mat(T, '#00796b', { roughness: .25 });
+  const gold = mat(T, '#ffd24d', { metalness: .72, roughness: .22 });
+  const tea = mat(T, '#8bc34a', { roughness: .2 });
+  // 圓滑旋轉體（lathe）茶壺壺身（貼地 y=0）
+  g.add(mk(T, lathe(T, [
+    [0, 0], [.42, 0], [.46, .08], [.64, .34], [.68, .6], [.58, .88], [.38, 1.04], [.36, 1.08]
+  ], 32), ceramic));
+  g.add(mk(T, new T.TorusGeometry(.38, .032, 12, 28), gold, [0, 1.06, 0], [90 * D, 0, 0]));
+  g.add(mk(T, new T.SphereGeometry(.35, 24, 16, 0, Math.PI * 2, 0, Math.PI * .5), ceramic, [0, 1.06, 0], [0, 0, 0], [1, .6, 1]));
+  g.add(mk(T, new T.SphereGeometry(.1, 18, 14), gold, [0, 1.3, 0]));
+  // S 型優雅壺嘴與弧形壺把
+  g.add(mk(T, tube(T, [[.56, .48, 0], [.88, .64, 0], [.98, .92, 0], [1.06, .98, 0]], .088, 22, 14, false), ceramic));
+  g.add(mk(T, new T.TorusGeometry(.088, .018, 10, 20), gold, [1.06, .98, 0], [0, 90 * D, 0]));
+  g.add(mk(T, tube(T, [[-.56, .84, 0], [-.96, .8, 0], [-.94, .44, 0], [-.58, .38, 0]], .065, 22, 12, false), ceramic));
+  // 壺身前側金色花紋裝飾（朝 +z）
+  g.add(mk(T, new T.OctahedronGeometry(.12, 0), gold, [0, .58, .68], [0, 0, 0], [1, 1, .3]));
+  // 兩只配套小茶杯（帶茶湯與小托盤，貼地 y=0）
+  [[.86, .58], [-.78, .6]].forEach(([x, z]) => {
+    g.add(mk(T, new T.CylinderGeometry(.24, .2, .04, 22), darkC, [x, .02, z]));
+    g.add(mk(T, lathe(T, [[0, .04], [.14, .04], [.18, .28], [.16, .28], [.13, .08], [0, .08]], 22), ceramic, [x, 0, z]));
+    g.add(mk(T, new T.CylinderGeometry(.155, .155, .04, 20), tea, [x, .24, z]));
   });
   return g;
 });
@@ -3056,40 +4052,54 @@ W3D.add('teapot', '茶壺', '生活用品', T => {
 // 14. 檯燈
 W3D.add('desk_lamp', '檯燈', '生活用品', T => {
   const g = new T.Group();
-  const body = '#42a5f5', metal = '#cfd8dc', bulb = '#fff59d';
-  // 圓形加重底座與開關（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.46, .52, .12, 14), body, [0, .06, -.12]));
-  g.add(mk(T, new T.BoxGeometry(.14, .06, .14), '#ef5350', [0, .14, .18]));
-  // 兩段可調折臂與關節
-  g.add(mk(T, new T.CylinderGeometry(.045, .045, .86, 8), metal, [0, .5, -.28], [-22 * D, 0, 0]));
-  g.add(mk(T, new T.SphereGeometry(.09, 8, 8), '#37474f', [0, .92, -.44]));
-  g.add(mk(T, new T.CylinderGeometry(.04, .04, .82, 8), metal, [0, 1.24, -.16], [46 * D, 0, 0]));
-  g.add(mk(T, new T.SphereGeometry(.08, 8, 8), '#37474f', [0, 1.54, .14]));
-  // 圓錐燈罩與發光燈泡（朝 +z 下方照明）
-  g.add(mk(T, new T.ConeGeometry(.38, .44, 12, 1, true), body, [0, 1.38, .3], [28 * D, 0, 0], [1, 1, 1], { side: 2 }));
-  g.add(mk(T, new T.SphereGeometry(.16, 10, 8), bulb, [0, 1.3, .34], [0, 0, 0], [1, 1, 1], { emissive: '#ffeb3b', emissiveIntensity: .9 }));
-  g.add(mk(T, new T.TorusGeometry(.38, .025, 6, 14), '#ffca28', [0, 1.2, .4], [118 * D, 0, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.12, .16, .16, 10), '#1565c0', [0, 1.56, .2], [28 * D, 0, 0]));
+  const blue = mat(T, '#3a95f0', { roughness: .32 });
+  const darkB = mat(T, '#1565c0', { roughness: .38 });
+  const metal = mat(T, '#dce4e8', { metalness: .78, roughness: .2 });
+  const dark = mat(T, '#2c3a47', { roughness: .42 });
+  const bulb = mat(T, '#fff59d', { emissive: '#ffeb3b', emissiveIntensity: .95, roughness: .15 });
+  // 圓潤加重底座與電源按鈕（貼地 y=0）
+  g.add(mk(T, lathe(T, [[0, 0], [.52, 0], [.5, .09], [.42, .14], [0, .14]], 28), blue, [0, 0, -.12]));
+  g.add(mk(T, rbox(T, .14, .06, .14, .02, 2), mat(T, '#ef5350', { roughness: .35 }), [0, .15, .16]));
+  // 雙節可調金屬折臂與圓球關節
+  g.add(mk(T, new T.CylinderGeometry(.08, .09, .14, 18), dark, [0, .18, -.2]));
+  g.add(mk(T, capsule(T, .04, .78, 12), metal, [0, .54, -.32], [-20 * D, 0, 0]));
+  g.add(mk(T, new T.SphereGeometry(.09, 18, 14), dark, [0, .94, -.46]));
+  g.add(mk(T, capsule(T, .036, .74, 12), metal, [0, 1.24, -.16], [46 * D, 0, 0]));
+  g.add(mk(T, new T.SphereGeometry(.08, 16, 12), dark, [0, 1.54, .14]));
+  // 圓潤燈罩、金邊與溫暖發光燈泡（朝 +z 下照）
+  g.add(mk(T, new T.CylinderGeometry(.12, .16, .18, 20), darkB, [0, 1.56, .2], [28 * D, 0, 0]));
+  g.add(mk(T, new T.ConeGeometry(.4, .44, 28, 1, true), blue, [0, 1.38, .3], [28 * D, 0, 0], [1, 1, 1], { side: 2 }));
+  g.add(mk(T, new T.TorusGeometry(.4, .025, 10, 28), mat(T, '#ffd24d', { metalness: .7, roughness: .22 }), [0, 1.19, .4], [118 * D, 0, 0]));
+  g.add(mk(T, new T.SphereGeometry(.16, 20, 16), bulb, [0, 1.3, .34]));
+  // 後方小段電線
+  g.add(mk(T, tube(T, [[0, .06, -.6], [.24, .03, -.74], [.44, .03, -.66]], .02, 14, 8, false), dark));
   return g;
 });
 
 // 15. 椅子
 W3D.add('chair', '椅子', '生活用品', T => {
   const g = new T.Group();
-  const wood = '#c88a4b', dark = '#8d5b2d', cushion = '#42a5f5';
-  // 四根椅腳（貼地 y=0）
+  const wood = mat(T, '#cf9052', { roughness: .55 });
+  const darkW = mat(T, '#9c6432', { roughness: .58 });
+  const cushion = mat(T, '#42a5f5', { roughness: .72 });
+  // 四根圓柱椅腳與橫撐（貼地 y=0）
   [[-.36, .34], [.36, .34], [-.36, -.34], [.36, -.34]].forEach(([x, z]) => {
-    g.add(mk(T, new T.BoxGeometry(.09, .76, .09), dark, [x, .38, z]));
+    g.add(mk(T, capsule(T, .048, .68, 14), darkW, [x, .39, z]));
   });
-  // 椅座與藍色軟坐墊
-  g.add(mk(T, new T.BoxGeometry(.88, .1, .84), wood, [0, .78, 0]));
-  g.add(mk(T, new T.BoxGeometry(.78, .08, .74), cushion, [0, .86, .02]));
-  // 後方椅背兩根立柱與三根橫條
   [-.36, .36].forEach(x => {
-    g.add(mk(T, new T.BoxGeometry(.09, .86, .09), dark, [x, 1.22, -.34]));
+    g.add(mk(T, capsule(T, .03, .64, 10), darkW, [x, .24, 0], [90 * D, 0, 0]));
+  });
+  g.add(mk(T, capsule(T, .03, .68, 10), darkW, [0, .24, -.34], [0, 0, 90 * D]));
+  // 圓角木椅座與蓬鬆藍色軟坐墊
+  g.add(mk(T, rbox(T, .88, .1, .84, .04, 3), wood, [0, .78, 0]));
+  g.add(mk(T, rbox(T, .78, .09, .74, .04, 4), cushion, [0, .86, .02]));
+  // 椅背雙柱、頂部圓球飾與 3 根弧感橫條
+  [-.36, .36].forEach(x => {
+    g.add(mk(T, capsule(T, .048, .82, 14), darkW, [x, 1.22, -.34]));
+    g.add(mk(T, new T.SphereGeometry(.062, 14, 12), wood, [x, 1.66, -.34]));
   });
   [1.06, 1.3, 1.54].forEach(y => {
-    g.add(mk(T, new T.BoxGeometry(.76, .12, .06), wood, [0, y, -.34]));
+    g.add(mk(T, rbox(T, .74, .12, .06, .025, 3), wood, [0, y, -.34]));
   });
   return g;
 });
@@ -3097,49 +4107,67 @@ W3D.add('chair', '椅子', '生活用品', T => {
 // 16. 書桌
 W3D.add('desk', '書桌', '生活用品', T => {
   const g = new T.Group();
-  const wood = '#d7a86e', frame = '#5d4037', white = '#fafafa', handle = '#ffd54f';
-  // 左側兩根桌腳（貼地 y=0）
+  const wood = mat(T, '#deb072', { roughness: .52 });
+  const frame = mat(T, '#6e4a32', { roughness: .55 });
+  const white = mat(T, '#fafafa', { roughness: .42 });
+  const gold = mat(T, '#ffd24d', { metalness: .7, roughness: .22 });
+  // 左側兩根圓角桌腳與橫檔（貼地 y=0）
   [[-.84, .44], [-.84, -.44]].forEach(([x, z]) => {
-    g.add(mk(T, new T.BoxGeometry(.1, 1.06, .1), frame, [x, .53, z]));
+    g.add(mk(T, rbox(T, .1, 1.06, .1, .03, 3), frame, [x, .53, z]));
   });
-  // 右側抽屜櫃（貼地 y=0）
-  g.add(mk(T, new T.BoxGeometry(.56, 1.06, .96), wood, [.62, .53, 0]));
+  g.add(mk(T, rbox(T, .08, .08, .84, .02, 2), frame, [-.84, .22, 0]));
+  // 右側圓角三層抽屜櫃與金色拉把
+  g.add(mk(T, rbox(T, .58, 1.06, .96, .04, 3), wood, [.62, .53, 0]));
   [.24, .54, .84].forEach(y => {
-    g.add(mk(T, new T.BoxGeometry(.48, .24, .05), white, [.62, y, .49]));
-    g.add(mk(T, new T.BoxGeometry(.16, .04, .06), handle, [.62, y, .53]));
+    g.add(mk(T, rbox(T, .48, .24, .05, .02, 2), white, [.62, y, .49]));
+    g.add(mk(T, capsule(T, .02, .14, 10), gold, [.62, y, .53], [0, 0, 90 * D]));
   });
-  // 寬大桌面
-  g.add(mk(T, new T.BoxGeometry(1.92, .1, 1.06), wood, [0, 1.11, 0]));
-  // 桌上小物：兩本疊書與筆筒
-  g.add(mk(T, new T.BoxGeometry(.44, .09, .58), '#1e88e5', [-.56, 1.2, -.06]));
-  g.add(mk(T, new T.BoxGeometry(.4, .08, .54), '#ef5350', [-.54, 1.29, -.08], [0, 12 * D, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.1, .1, .24, 8), '#ffca28', [.56, 1.28, -.24]));
-  g.add(mk(T, new T.CylinderGeometry(.022, .022, .34, 6), '#43a047', [.58, 1.4, -.24], [0, 0, -14 * D]));
+  // 寬大圓角桌面
+  g.add(mk(T, rbox(T, 1.96, .1, 1.08, .04, 3), wood, [0, 1.11, 0]));
+  // 桌上小物：疊書、筆筒與兩支彩色鉛筆、小盆栽
+  g.add(mk(T, rbox(T, .46, .09, .58, .02, 2), mat(T, '#2484e5', { roughness: .45 }), [-.56, 1.2, -.06]));
+  g.add(mk(T, rbox(T, .42, .08, .54, .02, 2), mat(T, '#ef5350', { roughness: .45 }), [-.54, 1.28, -.08], [0, 12 * D, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.1, .09, .24, 20), mat(T, '#ffca28', { roughness: .4 }), [.56, 1.28, -.24]));
+  g.add(mk(T, capsule(T, .018, .3, 8), mat(T, '#43a047', { roughness: .4 }), [.58, 1.4, -.24], [0, 0, -14 * D]));
+  g.add(mk(T, capsule(T, .018, .28, 8), mat(T, '#ef5350', { roughness: .4 }), [.52, 1.38, -.22], [12 * D, 0, 12 * D]));
+  g.add(mk(T, new T.CylinderGeometry(.1, .08, .14, 18), mat(T, '#e07a5f', { roughness: .55 }), [.08, 1.23, -.32]));
+  g.add(mk(T, new T.SphereGeometry(.12, 16, 12), mat(T, '#5ec258', { roughness: .6 }), [.08, 1.36, -.32]));
   return g;
 });
 
 // 17. 吉他
 W3D.add('guitar', '吉他', '生活用品', T => {
   const g = new T.Group();
-  const body = '#e69b42', dark = '#5d4037', neck = '#8d6e63', str = '#eceff1';
-  // 展示吉他架（貼地 y=0）
-  g.add(mk(T, new T.BoxGeometry(.64, .08, .48), '#37474f', [0, .04, -.04]));
-  // 葫蘆形木吉他琴身（下大上小兩圓）
-  g.add(mk(T, new T.CylinderGeometry(.48, .48, .22, 14), body, [0, .56, 0], [90 * D, 0, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.36, .36, .22, 14), body, [0, 1.06, 0], [90 * D, 0, 0]));
-  // 響孔、琴橋與護板
-  g.add(mk(T, new T.CylinderGeometry(.16, .16, .24, 12), '#211814', [0, .92, 0], [90 * D, 0, 0]));
-  g.add(mk(T, new T.BoxGeometry(.32, .08, .05), dark, [0, .54, .13]));
-  // 琴頸與琴頭
-  g.add(mk(T, new T.BoxGeometry(.16, .96, .08), neck, [0, 1.78, .04]));
-  g.add(mk(T, new T.BoxGeometry(.22, .34, .08), dark, [0, 2.38, .04]));
-  // 4 根琴弦與弦鈕
-  [-.045, -.015, .015, .045].forEach(x => {
-    g.add(mk(T, new T.BoxGeometry(.01, 1.72, .01), str, [x, 1.42, .12]));
+  const body = mat(T, '#eba144', { roughness: .35 });
+  const side = mat(T, '#c97b28', { roughness: .4 });
+  const dark = mat(T, '#4e342e', { roughness: .52 });
+  const neck = mat(T, '#8d5b34', { roughness: .55 });
+  const gold = mat(T, '#ffd24d', { metalness: .75, roughness: .22 });
+  const str = mat(T, '#eceff1', { metalness: .7, roughness: .2 });
+  // 小巧金屬吉他架（貼地 y=0）
+  g.add(mk(T, rbox(T, .54, .06, .42, .02, 2), mat(T, '#37474f', { metalness: .5, roughness: .35 }), [0, .03, -.04]));
+  // 圓潤葫蘆形木吉他琴身
+  g.add(mk(T, new T.CylinderGeometry(.48, .48, .24, 30), body, [0, .54, 0], [90 * D, 0, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.36, .36, .24, 28), body, [0, 1.04, 0], [90 * D, 0, 0]));
+  g.add(mk(T, new T.TorusGeometry(.48, .025, 10, 28), side, [0, .54, .11]));
+  // 響孔、金邊裝飾環與琴橋
+  g.add(mk(T, new T.CylinderGeometry(.16, .16, .25, 24), mat(T, '#211814', { roughness: .7 }), [0, .92, 0], [90 * D, 0, 0]));
+  g.add(mk(T, new T.TorusGeometry(.185, .016, 10, 24), gold, [0, .92, .125]));
+  g.add(mk(T, rbox(T, .34, .08, .05, .02, 2), dark, [0, .52, .14]));
+  // 琴頸、品絲與琴頭
+  g.add(mk(T, rbox(T, .17, 1.0, .08, .02, 2), neck, [0, 1.76, .04]));
+  g.add(mk(T, rbox(T, .24, .36, .08, .03, 3), dark, [0, 2.38, .04]));
+  [1.42, 1.62, 1.82, 2.02].forEach(y => {
+    g.add(mk(T, rbox(T, .16, .014, .02, .004, 2), gold, [0, y, .085]));
   });
-  [-1, 1].forEach(s => {
-    g.add(mk(T, new T.CylinderGeometry(.025, .025, .14, 6), '#ffd54f', [s * .14, 2.32, .04], [0, 0, 90 * D]));
-    g.add(mk(T, new T.CylinderGeometry(.025, .025, .14, 6), '#ffd54f', [s * .14, 2.46, .04], [0, 0, 90 * D]));
+  // 6 根細緻琴弦與 6 顆金色弦鈕
+  [-.05, -.03, -.01, .01, .03, .05].forEach(x => {
+    g.add(mk(T, capsule(T, .004, 1.74, 6), str, [x, 1.42, .12]));
+  });
+  [2.26, 2.38, 2.5].forEach(y => {
+    [-1, 1].forEach(s => {
+      g.add(mk(T, capsule(T, .022, .12, 8), gold, [s * .16, y, .04], [0, 0, 90 * D]));
+    });
   });
   return g;
 });
@@ -3147,24 +4175,33 @@ W3D.add('guitar', '吉他', '生活用品', T => {
 // 18. 鋼琴
 W3D.add('piano', '鋼琴', '生活用品', T => {
   const g = new T.Group();
-  const black = '#212529', white = '#ffffff', gold = '#ffd54f';
-  // 直立式鋼琴琴身（貼地 y=0）
-  g.add(mk(T, new T.BoxGeometry(1.66, 1.38, .54), black, [0, .69, -.18]));
-  // 鍵盤托架與左右前腳
-  g.add(mk(T, new T.BoxGeometry(1.64, .18, .44), black, [0, .74, .28]));
+  const black = mat(T, '#1e2228', { roughness: .22, metalness: .15 });
+  const white = mat(T, '#ffffff', { roughness: .25 });
+  const gold = mat(T, '#ffd24d', { metalness: .78, roughness: .2 });
+  // 亮面烤漆直立式鋼琴（貼地 y=0）
+  g.add(mk(T, rbox(T, 1.68, 1.38, .54, .05, 3), black, [0, .69, -.18]));
+  g.add(mk(T, rbox(T, 1.74, .08, .6, .03, 3), black, [0, 1.4, -.18]));
+  // 鍵盤托架與圓柱前腳
+  g.add(mk(T, rbox(T, 1.66, .18, .46, .04, 3), black, [0, .74, .28]));
   [-.72, .72].forEach(x => {
-    g.add(mk(T, new T.BoxGeometry(.1, .66, .1), black, [x, .33, .42]));
+    g.add(mk(T, capsule(T, .05, .58, 14), black, [x, .34, .42]));
   });
-  // 白鍵排與 5 個黑鍵
-  g.add(mk(T, new T.BoxGeometry(1.48, .08, .32), white, [0, .86, .32]));
-  [-.56, -.36, -.08, .12, .32, .52].forEach(x => {
-    g.add(mk(T, new T.BoxGeometry(.08, .09, .18), black, [x, .9, .24]));
+  // 白鍵排與 8 顆立體黑鍵
+  g.add(mk(T, rbox(T, 1.48, .08, .32, .02, 2), white, [0, .86, .32]));
+  [-.62, -.48, -.24, -.1, .04, .28, .42, .56].forEach(x => {
+    g.add(mk(T, rbox(T, .072, .09, .19, .015, 2), black, [x, .9, .24]));
   });
-  // 譜架與樂譜
-  g.add(mk(T, new T.BoxGeometry(.72, .42, .04), white, [0, 1.18, .12], [-14 * D, 0, 0]));
-  // 兩個金色踏板
-  [-.14, .14].forEach(x => {
-    g.add(mk(T, new T.BoxGeometry(.08, .04, .16), gold, [x, .08, .16]));
+  // 譜架、樂譜與 3 支金色踏板
+  g.add(mk(T, rbox(T, .74, .44, .04, .02, 2), white, [0, 1.18, .12], [-14 * D, 0, 0]));
+  g.add(mk(T, rbox(T, .54, .025, .05, .005, 2), black, [0, 1.24, .14], [-14 * D, 0, 0]));
+  g.add(mk(T, rbox(T, .54, .025, .05, .005, 2), black, [0, 1.12, .11], [-14 * D, 0, 0]));
+  [-.16, 0, .16].forEach(x => {
+    g.add(mk(T, rbox(T, .065, .04, .18, .015, 2), gold, [x, .08, .16]));
+  });
+  // 鋼琴旁可愛小琴凳（貼地 y=0）
+  g.add(mk(T, rbox(T, .68, .1, .34, .04, 3), black, [0, .48, .92]));
+  [[-.28, .8], [.28, .8], [-.28, 1.04], [.28, 1.04]].forEach(([x, z]) => {
+    g.add(mk(T, capsule(T, .032, .4, 10), black, [x, .23, z]));
   });
   return g;
 });
@@ -3172,42 +4209,61 @@ W3D.add('piano', '鋼琴', '生活用品', T => {
 // 19. 相機
 W3D.add('camera', '相機', '生活用品', T => {
   const g = new T.Group();
-  const body = '#37474f', top = '#cfd8dc', lens = '#212121', glass = '#4fc3f7';
-  // 復古相機機身（貼地 y=0）
-  g.add(mk(T, new T.BoxGeometry(1.48, .88, .56), body, [0, .44, 0]));
-  g.add(mk(T, new T.BoxGeometry(1.5, .24, .58), top, [0, .84, 0]));
-  g.add(mk(T, new T.BoxGeometry(.54, .22, .46), top, [0, 1.04, -.02]));
-  // 大圓鏡頭筒與藍反光鏡片（朝 +z）
-  g.add(mk(T, new T.CylinderGeometry(.34, .36, .34, 16), lens, [0, .44, .42], [90 * D, 0, 0]));
-  g.add(mk(T, new T.TorusGeometry(.34, .03, 6, 16), top, [0, .44, .56]));
-  g.add(mk(T, new T.CylinderGeometry(.25, .25, .06, 14), glass, [0, .44, .58], [90 * D, 0, 0], [1, 1, 1], { metalness: .6, roughness: .15 }));
-  // 快門鈕、閃光燈與觀景窗
-  g.add(mk(T, new T.CylinderGeometry(.09, .09, .1, 10), '#ef5350', [-.46, 1.0, .04]));
-  g.add(mk(T, new T.BoxGeometry(.24, .14, .06), '#fff59d', [.46, .84, .3], [0, 0, 0], [1, 1, 1], { emissive: '#fff176', emissiveIntensity: .5 }));
-  g.add(mk(T, new T.BoxGeometry(.22, .16, .06), '#263238', [0, 1.04, .22]));
-  // 握把凸塊
-  g.add(mk(T, new T.BoxGeometry(.26, .66, .16), '#263238', [-.58, .38, .32]));
+  const body = mat(T, '#2c3a47', { roughness: .52 });
+  const silver = mat(T, '#dce4e8', { metalness: .72, roughness: .22 });
+  const lens = mat(T, '#1c1e22', { roughness: .35, metalness: .35 });
+  const glass = mat(T, '#5cd6ff', { roughness: .06, metalness: .65 });
+  const red = mat(T, '#ef5350', { roughness: .32 });
+  // 圓角復古相機機身與銀色頂蓋（貼地 y=0）
+  g.add(mk(T, rbox(T, 1.5, .9, .56, .1, 4), body, [0, .45, 0]));
+  g.add(mk(T, rbox(T, 1.52, .24, .58, .08, 4), silver, [0, .84, 0]));
+  g.add(mk(T, rbox(T, .56, .22, .46, .07, 3), silver, [0, 1.04, -.02]));
+  // 多層金屬環大鏡頭與藍反光鏡片（朝 +z）
+  g.add(mk(T, new T.CylinderGeometry(.38, .4, .14, 30), silver, [0, .44, .34], [90 * D, 0, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.33, .35, .28, 30), lens, [0, .44, .48], [90 * D, 0, 0]));
+  g.add(mk(T, new T.TorusGeometry(.335, .028, 10, 30), silver, [0, .44, .6]));
+  g.add(mk(T, new T.CylinderGeometry(.25, .25, .06, 26), glass, [0, .44, .61], [90 * D, 0, 0]));
+  g.add(mk(T, new T.SphereGeometry(.055, 14, 10), mat(T, '#ffffff', { emissive: '#ffffff', emissiveIntensity: .5 }), [-.1, .52, .64], [0, 0, 0], [1, .65, .3]));
+  // 紅色快門鈕、轉盤、閃光燈、觀景窗、握把與背帶環
+  g.add(mk(T, new T.CylinderGeometry(.095, .095, .12, 20), red, [-.46, 1.0, .04]));
+  g.add(mk(T, new T.CylinderGeometry(.08, .08, .08, 18), body, [.46, 1.0, -.04]));
+  g.add(mk(T, rbox(T, .26, .14, .06, .03, 2), mat(T, '#fff59d', { emissive: '#ffeb3b', emissiveIntensity: .55 }), [.46, .84, .3]));
+  g.add(mk(T, rbox(T, .22, .16, .06, .03, 2), body, [0, 1.04, .22]));
+  g.add(mk(T, rbox(T, .28, .66, .18, .08, 3), mat(T, '#1c252c', { roughness: .75 }), [-.58, .38, .32]));
+  [-1, 1].forEach(s => {
+    g.add(mk(T, new T.TorusGeometry(.055, .016, 8, 16), silver, [s * .78, .78, 0], [0, 90 * D, 0]));
+  });
   return g;
 });
 
 // 20. 馬克杯
 W3D.add('mug', '馬克杯', '生活用品', T => {
   const g = new T.Group();
-  const cup = '#ffca28', inside = '#6d4c41', cream = '#ffffff';
-  // 馬克杯主體（貼地 y=0）
-  g.add(mk(T, new T.CylinderGeometry(.52, .48, 1.06, 14), cup, [0, .53, 0]));
-  g.add(mk(T, new T.CylinderGeometry(.44, .44, .06, 14), inside, [0, 1.04, 0]));
-  // C 型杯耳把手
-  g.add(mk(T, new T.TorusGeometry(.32, .075, 8, 14, Math.PI), cup, [.5, .54, 0], [0, 0, -90 * D]));
-  // 正面微笑表情（朝 +z）
+  const cup = mat(T, '#ffca28', { roughness: .26 });
+  const rim = mat(T, '#fff8e1', { roughness: .25 });
+  const coffee = mat(T, '#6e452b', { roughness: .2 });
+  const foam = mat(T, '#fff5e6', { roughness: .55 });
+  const dark = mat(T, '#3e2723', { roughness: .12 });
+  const white = mat(T, '#ffffff', { roughness: .15 });
+  // 圓滑旋轉體陶瓷馬克杯（貼地 y=0）
+  g.add(mk(T, lathe(T, [
+    [0, 0], [.44, 0], [.49, .08], [.52, .54], [.53, 1.04], [.49, 1.08], [.44, 1.04], [.42, .96]
+  ], 32), cup));
+  g.add(mk(T, new T.TorusGeometry(.495, .032, 12, 30), rim, [0, 1.06, 0], [90 * D, 0, 0]));
+  g.add(mk(T, new T.CylinderGeometry(.45, .45, .06, 28), coffee, [0, .98, 0]));
+  g.add(mk(T, new T.SphereGeometry(.18, 18, 12), foam, [0, 1.01, 0], [0, 0, 0], [1.1, .28, .9]));
+  // 圓潤 C 型大杯耳
+  g.add(mk(T, tube(T, [[.48, .86, 0], [.82, .84, 0], [.82, .3, 0], [.48, .28, 0]], .072, 22, 14, false), cup));
+  // 正面可愛微笑臉（朝 +z）
   [-1, 1].forEach(s => {
-    g.add(mk(T, new T.SphereGeometry(.055, 8, 8), '#3e2723', [s * .18, .62, .5]));
-    g.add(mk(T, new T.SphereGeometry(.06, 6, 6), '#ff8a80', [s * .28, .52, .47], [0, 0, 0], [1, .6, .5]));
+    g.add(mk(T, new T.SphereGeometry(.065, 16, 12), dark, [s * .18, .62, .51]));
+    g.add(mk(T, new T.SphereGeometry(.022, 10, 8), white, [s * .165, .64, .565]));
+    g.add(mk(T, new T.SphereGeometry(.068, 14, 10), mat(T, '#ff8a9e', { roughness: .5 }), [s * .29, .51, .48], [0, 0, 0], [1.15, .65, .45]));
   });
-  g.add(mk(T, new T.TorusGeometry(.09, .022, 6, 10, Math.PI), '#3e2723', [0, .52, .51], [0, 0, 180 * D]));
-  // 熱騰騰的白煙雲團（3 顆）
-  [[0, 1.24, 0, .12], [.1, 1.44, .04, .1], [-.08, 1.62, -.04, .08]].forEach(([x, y, z, r]) => {
-    g.add(mk(T, new T.SphereGeometry(r, 8, 6), cream, [x, y, z], [0, 0, 0], [1, 1, 1], { transparent: true, opacity: .75 }));
+  g.add(mk(T, tube(T, [[-.09, .52, .52], [0, .47, .54], [.09, .52, .52]], .018, 10, 8, false), dark));
+  // 裊裊上升的 4 團溫柔白煙
+  [[0, 1.24, 0, .12], [.1, 1.44, .04, .1], [-.08, 1.62, -.04, .085], [.04, 1.78, .02, .065]].forEach(([x, y, z, r]) => {
+    g.add(mk(T, new T.SphereGeometry(r, 16, 12), mat(T, '#ffffff', { transparent: true, opacity: .72, roughness: .8 }), [x, y, z]));
   });
   return g;
 });
