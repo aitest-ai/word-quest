@@ -149,13 +149,14 @@ selbox.addEventListener('pointerdown',e=>{const el=W.selObj;if(!el)return;const 
 selbox.addEventListener('pointermove',e=>{if(!drag)return;const el=W.selObj,z=W.zoom,dx=(e.clientX-drag.sx)/z,dy=(e.clientY-drag.sy)/z;
   if(drag.mode==='rotate'){const pr=pages.getBoundingClientRect();const mx=(e.clientX-pr.left)/z,my=(e.clientY-pr.top)/z;let a=Math.atan2(mx-drag.cx,-(my-drag.cy))*180/Math.PI;if(e.shiftKey)a=Math.round(a/15)*15;W.setRot(el,Math.round(a));W.updateSelBox();return}
   let w=drag.w,h=drag.h0,l=drag.l,t=drag.t;const k=drag.h;if(k.includes('e'))w=drag.w+dx;if(k.includes('w')){w=drag.w-dx;l=drag.l+dx}if(k.includes('s'))h=drag.h0+dy;if(k.includes('n')){h=drag.h0-dy;t=drag.t+dy}
-  if(k.length===2&&(el.classList.contains('pic')||e.shiftKey)){h=w/drag.ratio;if(k.includes('n'))t=drag.t+(drag.h0-h)}
+  if(k.length===2&&(el.classList.contains('pic')||el.classList.contains('m3d')||e.shiftKey)){h=w/drag.ratio;if(k.includes('n'))t=drag.t+(drag.h0-h)}
   w=Math.max(8,w);h=Math.max(8,h);el.style.width=Math.round(w)+'px';el.style.height=Math.round(h)+'px';if(el.dataset.wrap==='front'||el.dataset.wrap==='behind'){el.style.left=Math.round(l)+'px';el.style.top=Math.round(t)+'px'}W.updateSelBox()});
 selbox.addEventListener('pointerup',()=>{if(drag){drag=null;W.changed('resize-object')}});
 W.setRot=function(el,a){let tf=el.style.transform.replace(/rotate\([^)]*\)/,'').trim();el.style.transform=(a?`rotate(${a}deg) `:'')+tf};
 W.getRot=el=>parseFloat((el.style.transform.match(/rotate\((-?[\d.]+)deg/)||[])[1]||0);
 let mv=null;
 function objDown(e){const el=e.target.closest('.wobj');if(!el)return;const tx=e.target.closest('.stext');
+  if(el.classList.contains('m3d')&&W.m3dPan&&W.m3dPanStart){W.m3dPanStart(e,el);return}
   if(W.selObj===el&&tx){return}// 已選取：點文字就是編輯
   if(tx&&e.detail>=2){W.selectObj(el);return}
   e.preventDefault();if(document.activeElement&&document.activeElement.blur&&document.activeElement!==body)document.activeElement.blur();W.selectObj(el);

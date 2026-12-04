@@ -144,6 +144,11 @@ const TABS=[
   G('文字',col(S('tdir','文字方向','doc16',1),S('talign','對齊文字','cellalign',1),S('tlink','建立連結','link').replace(ic('link',32),ic('doc16'))))+
   G('排列',B('position','位置','position',1)+B('wrap','文繞圖','wrapL',1)+B('fwd','上移<br>一層','fwdL')+B('bwd','下移<br>一層','bwdL')+col(S('selpane','選取窗格','select'),S('alignobj','對齊','alignobj',1),S('rotate','旋轉','rotate',1)))+
   G('大小',`<div class="col" style="gap:4px;padding-top:6px">${spin('objH2','高度','公分',72)}${spin('objW2','寬度','公分',72)}</div>`,'sizeDlg')},
+ {id:'m3dfmt',n:'3D 模型',ctx:true,html:
+  G('調整',B('m3dins','3D<br>模型','model3d',1)+B('m3dreset','重設 3D<br>模型','rotate','split'))+
+  G('3D 模型檢視',`<div class="gal" style="--gw:${58*7}px;--iw:58px"><div class="items" id="m3dviews">${[['front','正面'],['back','背面'],['left','左側'],['right','右側'],['top','上方'],['bottom','下方'],['tl','左上前方'],['tr','右上前方'],['br','右下前方']].map(([k,n])=>`<button class="gi" data-cmd="m3dview:${k}" title="${n}"><span class="pv">${ic('model3d',32)}</span><span class="nm">${n}</span></button>`).join('')}</div><div class="gsc"><button data-cmd="galup">${ic('carup',8)}</button><button data-cmd="galdn">${ic('car',8)}</button><button>${ic('car',8)}</button></div></div>`)+
+  G('排列',B('position','位置','position',1)+B('wrap','文繞圖','wrapL',1)+B('fwd','上移<br>一層','fwdL')+B('bwd','下移<br>一層','bwdL')+col(S('selpane','選取窗格','select'),S('alignobj','對齊','alignobj',1)))+
+  G('大小',B('m3dpan','移動瀏覽<br>與縮放','zoomL')+`<div class="col" style="gap:4px;padding-top:6px">${spin('objH3','高度','公分',72)}${spin('objW3','寬度','公分',72)}</div>`,'sizeDlg')},
  {id:'tbldes',n:'表格設計',ctx:true,html:
   G('表格樣式選項',col(chk('tHdr','標題列'),chk('tTot','合計列'),chk('tBand','帶狀列'))+col(chk('tFcol','第一欄'),chk('tLcol','最後一欄'),chk('tBcol','帶狀欄')))+
   G('表格樣式',`<div class="gal" style="--gw:${62*7}px;--iw:62px"><div class="items">${[['t-grid','表格格線'],['t-light','表格格線淺色'],['t-gray','純表格 1'],['t-blue','格線表格 4 - 輔色 1'],['t-orange','格線表格 4 - 輔色 2'],['t-green','格線表格 4 - 輔色 6'],['t-gold','格線表格 4 - 輔色 4'],['t-none','無框線']].map(([k,n])=>`<button class="gi" data-cmd="tstyle:${k}" title="${n}"><span class="pv">${tblPrev(k)}</span></button>`).join('')}</div><div class="gsc"><button>${ic('carup',8)}</button><button>${ic('car',8)}</button><button>${ic('car',8)}</button></div></div>`+B('tshade','網底','shading','split'))+
@@ -436,14 +441,14 @@ D.linenum=a=>W.menu(a,[{l:'無(N)',on:true},{l:'連續(C)',run:()=>stub('行號'
 D.hyphen=a=>W.menu(a,[{l:'無(N)',on:true},{l:'自動(A)',run:()=>stub('斷字')}]);
 C.genko=()=>stub('稿紙設定');
 /* 段落數值盒 */
-const SPN={indL:[.5,'字元'],indR:[.5,'字元'],spB:[.5,'行'],spA:[.5,'行'],objH:[.1,'公分'],objW:[.1,'公分'],objH2:[.1,'公分'],objW2:[.1,'公分'],cellH:[.1,'公分'],cellW:[.1,'公分']};
+const SPN={indL:[.5,'字元'],indR:[.5,'字元'],spB:[.5,'行'],spA:[.5,'行'],objH:[.1,'公分'],objW:[.1,'公分'],objH2:[.1,'公分'],objW2:[.1,'公分'],objH3:[.1,'公分'],objW3:[.1,'公分'],cellH:[.1,'公分'],cellW:[.1,'公分']};
 function spinVal(id){return parseFloat(($('#'+id).value||'0').replace(/[^\d.\-]/g,''))||0}
 function spinSet(id,v){const u=SPN[id][1];$('#'+id).value=(Math.round(v*100)/100)+' '+u}
 function spinStep(id,d){spinSet(id,Math.max(0,spinVal(id)+d*SPN[id][0]));spinApply(id)}
 function spinApply(id){const v=spinVal(id);const o=W.selObj;
   if(id==='indL'||id==='indR'){W.restore();W.blocks().forEach(b=>b.style[id==='indL'?'marginLeft':'marginRight']=v?v+'em':'');W.changed('indent-spin')}
   else if(id==='spB'||id==='spA'){W.restore();W.blocks().forEach(b=>v?b.style.setProperty(id==='spB'?'--mt0':'--mb0',v*12+'pt'):b.style.removeProperty(id==='spB'?'--mt0':'--mb0'));W.changed('spacing-spin')}
-  else if(/^obj/.test(id)&&o){const px=v*CM;const isH=id.startsWith('objH');const lock=o.classList.contains('pic');if(isH){if(lock)o.style.width=Math.round(o.offsetWidth*px/o.offsetHeight)+'px';o.style.height=Math.round(px)+'px'}else{if(lock)o.style.height=Math.round(o.offsetHeight*px/o.offsetWidth)+'px';o.style.width=Math.round(px)+'px'}W.updateSelBox();W.changed('object-size')}
+  else if(/^obj/.test(id)&&o){const px=v*CM;const isH=id.startsWith('objH');const lock=o.classList.contains('pic')||o.classList.contains('m3d');if(isH){if(lock)o.style.width=Math.round(o.offsetWidth*px/o.offsetHeight)+'px';o.style.height=Math.round(px)+'px'}else{if(lock)o.style.height=Math.round(o.offsetHeight*px/o.offsetWidth)+'px';o.style.width=Math.round(px)+'px'}W.updateSelBox();W.changed('object-size')}
   else if(id==='cellH'){W.selCells().forEach(c=>c.parentNode.style.height=v?(v*CM)+'px':'');W.changed('cell-height')}
   else if(id==='cellW'){const c=W.selCells()[0];if(c){const t=c.closest('table');W.fixCols(t);const [,k]=W.cellPos(W.grid(t),c);const cs=[...t.querySelector('colgroup').children];const tw=t.offsetWidth/W.zoom;const pct=v*CM/tw*100;const old=parseFloat(cs[k].style.width);const nb=cs[k+1]||cs[k-1];if(nb){nb.style.width=Math.max(3,parseFloat(nb.style.width)+old-pct)+'%';cs[k].style.width=pct+'%'}W.changed('cell-width')}}
   W.uiSoon()}
@@ -578,8 +583,8 @@ function updateUI(){const inEd=document.activeElement&&(document.activeElement==
   const b=W.blocks()[0];const al=b?(b.style.textAlignLast==='justify'?'dist':(getComputedStyle(b).textAlign)):'';const am={left:'alignL',start:'alignL',center:'alignC',right:'alignR',end:'alignR',justify:'alignJ',dist:'alignD'};['alignL','alignC','alignR','alignJ','alignD'].forEach(k=>setBtn(k,am[al]===k));
   const li=e&&e.closest&&e.closest('li');setBtn('bullets',li&&li.parentNode.tagName==='UL');setBtn('numbering',li&&li.parentNode.tagName==='OL');
   let sid='normal';if(b){const st=STYLES.find(s=>s.tag===b.tagName&&s.cls===(b.className||''));if(st)sid=st.id}$$('#stylegal .gi').forEach(g=>g.classList.toggle('on',g.dataset.cmd==='style:'+sid));
-  const o=W.selObj;showCtx('picfmt',o&&o.classList.contains('pic'));showCtx('shapefmt',o&&o.classList.contains('shape'));const inT=!o&&!!(W.tableSel.length||(W.lastEdit===body&&W.cellOf(W.sel&&W.sel.startContainer)));showCtx('tbldes',inT);showCtx('tbllay',inT);
-  if(o){const h=(o.offsetHeight/CM),w=(o.offsetWidth/CM);['objH','objH2'].forEach(id=>{if(document.activeElement!==$('#'+id))spinSet(id,h)});['objW','objW2'].forEach(id=>{if(document.activeElement!==$('#'+id))spinSet(id,w)})}
+  const o=W.selObj;showCtx('picfmt',o&&o.classList.contains('pic'));showCtx('shapefmt',o&&o.classList.contains('shape'));showCtx('m3dfmt',o&&o.classList.contains('m3d'));const inT=!o&&!!(W.tableSel.length||(W.lastEdit===body&&W.cellOf(W.sel&&W.sel.startContainer)));showCtx('tbldes',inT);showCtx('tbllay',inT);
+  if(o){const h=(o.offsetHeight/CM),w=(o.offsetWidth/CM);['objH','objH2','objH3'].forEach(id=>{if(document.activeElement!==$('#'+id))spinSet(id,h)});['objW','objW2','objW3'].forEach(id=>{if(document.activeElement!==$('#'+id))spinSet(id,w)})}
   if(inT){const c=W.selCells()[0];if(c){const t=c.closest('table');$('#tHdr').checked=!t.classList.contains('nohdr');$('#tBand').checked=t.classList.contains('band');$('#tFcol').checked=t.classList.contains('fcol');if(document.activeElement!==$('#cellH'))spinSet('cellH',c.parentNode.offsetHeight/CM);if(document.activeElement!==$('#cellW'))spinSet('cellW',c.offsetWidth/CM)}}
   if(b&&b!==body){const cs=getComputedStyle(b);if(document.activeElement!==$('#indL'))spinSet('indL',(parseFloat(cs.marginLeft)||0)/16);if(document.activeElement!==$('#indR'))spinSet('indR',(parseFloat(cs.marginRight)||0)/16);if(document.activeElement!==$('#spB'))spinSet('spB',(parseFloat(b.style.getPropertyValue('--mt0'))||0)/12);if(document.activeElement!==$('#spA'))spinSet('spA',(parseFloat(b.style.getPropertyValue('--mb0'))||0)/12)}
   placeMarkers();W.updateStatus();if(o)W.updateSelBox()}
