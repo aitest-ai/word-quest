@@ -35,7 +35,7 @@ W.openRel=async function(rel,path){const snap=await W.fs.open(rel);loadDoc(snap,
 W.openDialog=async function(start){const res=await W.winDialog({mode:'open',start:start||['文件']});if(!res)return;const go=async()=>{try{await W.openRel(res.rel,res.path);closeBS();toast(`已開啟「${res.name}」。`)}catch(e){W.winMsg('Microsoft Word',esc(e.message),'err')}};if(W.dirty&&body.innerText.trim()&&W.fileName!==res.rel)askSave(go);else go()};
 W.autosave=function(){clearTimeout(W.autosave.t);W.autosave.t=setTimeout(()=>ls.set(ck(),{doc:docSnap(),name:W.docName,file:W.fileName,path:W.filePath,n:newCount}),800)};
 function blank(){loadDoc({b:'<p><br></p>'},'文件'+(++newCount))}
-W.newDoc=function(tpl){const go=()=>{if(tpl){loadDoc({b:tpl.b,s:tpl.s},'文件'+(++newCount))}else blank();closeBS()};if(W.dirty&&body.innerText.trim())askSave(go);else go()};
+W.newDoc=function(tpl){const go=()=>{if(tpl){loadDoc({b:tpl.b,s:tpl.s,f:typeof tpl.f==='function'?tpl.f():tpl.f,k:typeof tpl.k==='function'?tpl.k():tpl.k},'文件'+(++newCount))}else blank();closeBS()};if(W.dirty&&body.innerText.trim())askSave(go);else go()};
 function askSave(then){W.ask('Microsoft Word',`<div style="width:34px;height:34px;flex:none;border-radius:50%;background:#185abd;color:#fff;display:grid;place-items:center;font-weight:700">!</div><div>要將變更儲存到「${esc(W.docName)}」嗎？</div>`,[['儲存(S)',async()=>{if(W.fileName){await W.save();then()}else{W._afterSave=then;W.openBackstage('saveas')}}],['不要儲存(N)',then],['取消',null]])}
 W.closeDoc=function(){if(W.dirty&&body.innerText.trim())askSave(()=>{blank();closeBS()});else{blank();closeBS();toast('已關閉文件，開了一份新的空白文件。')}};
 W.startSession=function(){const cur=ls.get(ck());newCount=1;if(cur&&cur.doc){newCount=cur.n||1;loadDoc(cur.doc,cur.name||'文件1',cur.file,cur.path);W.dirty=false}else blank();updTitle();W.checkMissions&&W.checkMissions()};
@@ -48,7 +48,7 @@ const TPL=[
  {n:'生日卡片',th:'<div style="background:#fde7f0;height:100%;display:flex;align-items:center;justify-content:center;color:#e8467c;font-size:14px;font-weight:700">生日快樂</div>',b:'<p style="text-align:center;--mt0:120pt"><span style="font-size:48pt;color:#e8467c;font-family:\'Microsoft JhengHei\',sans-serif;font-weight:700">生日快樂</span></p><p style="text-align:center"><br></p><p style="text-align:center"><span style="font-size:16pt">祝你天天開心，心想事成！</span></p>',s:{pcolor:'#FDE9F1',pborder:{art:'heart',w:20}}},
  {n:'讀書心得',th:'<div style="text-align:center;font-weight:700;font-size:10px">讀書心得</div><div style="border:1px solid #000;height:22px;margin:4px 0"></div>心得：',b:'<h1 style="text-align:center">讀書心得</h1><table class="wt t-grid"><colgroup><col style="width:25%"><col style="width:75%"></colgroup><tbody><tr><td>書名</td><td><br></td></tr><tr><td>作者</td><td><br></td></tr><tr><td>閱讀日期</td><td><br></td></tr></tbody></table><p><br></p><h2>我最喜歡的一段</h2><p><br></p><h2>我的心得</h2><p><br></p>'},
  {n:'我的日記',th:'<div style="font-weight:700;font-size:10px">我的日記</div><div style="color:#888">　年　月　日　天氣：</div>',b:'<p class="ptitle" style="text-align:left">我的日記</p><p>　　年　　月　　日　星期　　　天氣：</p><p><br></p>'}];
-function tplCard(t,i){return `<div class="tpl" data-tpl="${i}"><div class="th">${t.th}</div>${t.n}</div>`}
+W.TPL=TPL;function tplCard(t,i){return `<div class="tpl" data-tpl="${i}"><div class="th">${t.th}</div>${t.n}</div>`}
 
 /* ---------- 檔案後台 ---------- */
 const NAV=[['home','首頁','◠'],['new','新增',''],['open','開啟',''],['sep'],['info','資訊',''],['save','儲存檔案',''],['saveas','另存新檔',''],['print','列印',''],['share','共用',''],['export','匯出',''],['close','關閉',''],['sp'],['account','帳戶',''],['options','選項','']];
