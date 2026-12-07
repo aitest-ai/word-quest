@@ -61,7 +61,7 @@ async function showLogin(){const L=document.createElement('div');L.id='wlogin';
   cls.onchange=()=>{fill();$('#lerr').textContent=''};const last=localStorage.getItem('wq-lastcls');if(last&&classes.some(c=>c.cls===last)){cls.value=last;fill()}
   pw.onfocus=()=>{const v=pw.value;setTimeout(()=>pw.setSelectionRange(v.length,v.length),0)};
   const go=async()=>{$('#lerr').textContent='';if(!cls.value||!stu.value){$('#lerr').textContent='請先選班級和名字';return}$('#lgo').disabled=true;
-    try{const r=await api('login',{method:'POST',body:{cls:cls.value,seat:stu.value,pw:pw.value}});tok=r.token;localStorage.setItem('wq-tok',tok);localStorage.setItem('wq-lastcls',cls.value);L.remove();await enter()}catch(e){$('#lerr').textContent=e.message;$('#lgo').disabled=false}};
+    try{const r=await api('login',{method:'POST',body:{cls:cls.value,seat:stu.value,pw:pw.value}});tok=r.token;localStorage.setItem('wq-tok',tok);localStorage.setItem('wq-lastcls',cls.value);location.href='town.html'}catch(e){$('#lerr').textContent=e.message;$('#lgo').disabled=false}};
   $('#lgo').onclick=go;pw.onkeydown=e=>{if(e.key==='Enter')go()};L.addEventListener('keydown',e=>e.stopPropagation())}
 async function enter(){const me=await api('me');W.fs=serverFS(me);setAccount();W.startSession();W.toast(`歡迎，${me.name}！作品要存到「本機磁碟 (D:)」→「${me.cls}」→「${W.ownFolder()}」。`,4500)}
 

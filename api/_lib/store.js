@@ -26,3 +26,16 @@ export async function del(p) {
   if (LOCAL) { try { await fs.unlink(path.join(DIR, p)); } catch { } return; }
   const {del: d, head} = await B(); try { const h = await head(p); await d(h.url); } catch { }
 }
+// 列出某個前綴底下的檔案：[{pathname, at}]
+export async function list(prefix) {
+  if (LOCAL) {
+    const out = []; const root = path.join(DIR, prefix);
+    async function walk(d) { let es = []; try { es = await fs.readdir(d, {withFileTypes: true}); } catch { return; }
+      for (const e of es) { const f = path.join(d, e.name); if (e.isDirectory()) await walk(f); else { const s = await fs.stat(f); out.push({pathname: path.relative(DIR, f).split(path.sep).join('/'), at: s.mtimeMs}); } } }
+    const base = prefix.endsWith('/') ? root : path.dirname(root);
+    await walk(base); return out.filter(x => x.pathname.startsWith(prefix));
+  }
+  const {list: l} = await B(); const out = []; let cursor;
+  do { const r = await l({prefix, cursor, limit: 1000}); r.blobs.forEach(b => out.push({pathname: b.pathname, at: new Date(b.uploadedAt).getTime()})); cursor = r.hasMore ? r.cursor : null; } while (cursor);
+  return out;
+}

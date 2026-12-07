@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的印刷工廠</title>
+<link rel="stylesheet" href="town/town.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud">
+  <div class="brand"><b>我的印刷工廠</b><span id="hcls"></span></div>
+  <div class="sp"></div>
+  <div class="pill coin" title="金幣"><i class="ic-coin"></i><b id="hcoin">0</b></div>
+  <div class="pill stamp" title="這次委託還能蓋的金色印章"><i class="ic-stamp"></i><b id="hstamp">3</b></div>
+  <button id="bhome">我的工作室</button>
+  <button id="bstar">本週明星</button>
+  <button id="bword" class="pri">進入 Word 工作</button>
+  <button id="bout" class="ghost">登出</button>
+</div>
+<div id="minimap"><canvas id="mm" width="180" height="180"></canvas></div>
+<div id="tip"></div>
+<div id="panel" class="hide"></div>
+<div id="toast"></div>
+<div id="loading"><div class="spin"></div><div id="ltext">小鎮蓋起來中…</div></div>
+<div id="ctrlhelp">拖曳畫面可以轉方向・滾輪放大縮小・點地面走過去・點工作室看作品</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="word/w3dcore.js"></script>
+<script src="word/models3d_lib.js"></script>
+<script src="town/town.js"></script>
+</body>
+</html>

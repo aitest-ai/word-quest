@@ -1,0 +1,66 @@
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;background:#bfe6ff;color:#2d2a26}
+button{font:inherit;cursor:pointer}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:fixed;left:12px;right:12px;top:10px;display:flex;align-items:center;gap:8px;z-index:5;pointer-events:none}
+#hud>*{pointer-events:auto}
+#hud .brand{background:#fff;border-radius:14px;padding:6px 14px;box-shadow:0 3px 10px rgba(0,0,0,.12);display:flex;align-items:baseline;gap:10px}
+#hud .brand b{font-size:20px;color:#c2410c;letter-spacing:1px}
+#hud .brand span{font-size:13px;color:#78716c}
+#hud .sp{flex:1}
+#hud .pill{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:5px 12px;box-shadow:0 3px 10px rgba(0,0,0,.12);font-size:16px}
+#hud button{border:0;border-radius:12px;padding:8px 14px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.12);font-size:14px}
+#hud button:hover{background:#fff7ed}
+#hud button.pri{background:#ea580c;color:#fff}#hud button.pri:hover{background:#c2410c}
+#hud button.ghost{background:rgba(255,255,255,.7)}
+.ic-coin{display:inline-block;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6b0,#f5b301 55%,#c98a00);box-shadow:inset 0 0 0 2px #e0a200}
+.ic-stamp{display:inline-block;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe28a,#e6a100 60%,#b37400);position:relative}
+.ic-stamp::after{content:"";position:absolute;inset:5px;border:2px solid #8a5a00;border-radius:50%}
+#minimap{position:fixed;right:12px;bottom:12px;z-index:5;background:rgba(255,255,255,.85);border-radius:14px;padding:6px;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+#minimap canvas{display:block;cursor:pointer}
+#tip{position:fixed;z-index:6;pointer-events:none;background:#2d2a26;color:#fff;padding:5px 10px;border-radius:8px;font-size:13px;display:none;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:20;background:#2d2a26;color:#fff;padding:10px 18px;border-radius:12px;font-size:15px;display:none;max-width:80vw;text-align:center}
+#ctrlhelp{position:fixed;left:12px;bottom:12px;z-index:4;background:rgba(255,255,255,.75);border-radius:10px;padding:6px 10px;font-size:12px;color:#57534e}
+#loading{position:fixed;inset:0;z-index:30;background:#bfe6ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:18px;color:#7c2d12}
+#loading .spin{width:46px;height:46px;border-radius:50%;border:6px solid #fed7aa;border-top-color:#ea580c;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#panel{position:fixed;right:12px;top:64px;bottom:210px;width:min(430px,calc(100vw - 24px));z-index:8;background:#fffdf8;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.2);display:flex;flex-direction:column;overflow:hidden}
+#panel.hide{display:none}
+#panel .ph{display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(135deg,#fed7aa,#fdba74);}
+#panel .ph b{font-size:18px;flex:1}
+#panel .ph .x{border:0;background:rgba(255,255,255,.7);width:32px;height:32px;border-radius:50%;font-size:16px}
+#panel .pb{flex:1;overflow:auto;padding:14px 16px}
+#panel h4{margin:14px 0 8px;font-size:15px;color:#9a3412}
+.works{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.work{background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.1);padding:8px;display:flex;flex-direction:column;gap:6px}
+.work img{width:100%;aspect-ratio:.707;object-fit:contain;background:#f5f5f4;border-radius:6px;cursor:zoom-in}
+.work .t{font-size:13px;font-weight:700}
+.work .meta{font-size:12px;color:#78716c;display:flex;justify-content:space-between;align-items:center}
+.stars{color:#f59e0b;letter-spacing:1px}
+.stampbtn{border:2px solid #e6a100;background:#fff;color:#8a5a00;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
+.stampbtn.on{background:linear-gradient(#ffe28a,#f2b705);border-color:#b37400}
+.stampbtn:disabled{opacity:.5;cursor:default}
+.empty{color:#a8a29e;text-align:center;padding:30px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.sw{width:30px;height:30px;border-radius:8px;border:3px solid #fff;box-shadow:0 0 0 1px #d6d3d1;cursor:pointer}
+.sw.on{box-shadow:0 0 0 3px #ea580c}
+.shop{display:grid;grid-template-columns:1fr;gap:8px}
+.shopit{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:8px 10px;box-shadow:0 1px 5px rgba(0,0,0,.08)}
+.shopit .nm{flex:1;font-size:14px}
+.shopit button,.btn{border:0;border-radius:10px;padding:7px 12px;background:#ea580c;color:#fff;font-size:13px}
+.shopit button:disabled{background:#d6d3d1}
+.btn.sec{background:#f5f5f4;color:#44403c}
+.avs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.avs button{border:2px solid #e7e5e4;background:#fff;border-radius:10px;padding:6px 2px;font-size:12px}
+.avs button.on{border-color:#ea580c;background:#fff7ed}
+.models{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:220px;overflow:auto}
+.models button{border:2px solid #e7e5e4;background:#fff;border-radius:10px;padding:4px 2px;font-size:11px}
+.models button.on{border-color:#ea580c}
+#zoom{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center}
+#zoom img{max-width:92vw;max-height:92vh;background:#fff;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#banner{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:7;background:#fff;border-radius:14px;padding:10px 18px;box-shadow:0 6px 18px rgba(0,0,0,.18);font-size:15px;display:none;text-align:center}
+#banner b{color:#c2410c}
+body.show #hud button,body.show #hud .pill,body.show #ctrlhelp{display:none}
+#ticker{position:fixed;left:12px;top:64px;z-index:6;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+#ticker div{background:#fff;border-radius:12px;padding:8px 12px;box-shadow:0 4px 12px rgba(0,0,0,.15);font-size:15px;animation:tin .4s ease}
+@keyframes tin{from{opacity:0;transform:translateX(-20px)}}

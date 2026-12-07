@@ -29,52 +29,7 @@ const loadScript=src=>new Promise((ok,no)=>{if([...document.scripts].some(s=>s.s
 let threeP=null;const ensure=()=>threeP||(threeP=loadScript(THREE_URL).then(()=>window.THREE));
 
 /* ---------- 模型庫 ---------- */
-const LIB=[];const W3D=window.W3D={add(id,name,cat,build){const m={id,name,cat,build};const i=LIB.findIndex(x=>x.id===id);if(i>=0)LIB[i]=m;else LIB.push(m)},lib:LIB};
-const mat=(T,c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.04,flatShading:false},o));
-/* 進階造型小工具：圓角方塊、旋轉體、管子、膠囊 */
-function rbox(T,w,h,d,r=.06,seg=4){r=Math.max(.001,Math.min(r,w/2-.001,h/2-.001,d/2-.001));const x=w/2-r,y=h/2-r;const sh=new T.Shape();sh.moveTo(-x,-y-r);sh.lineTo(x,-y-r);sh.quadraticCurveTo(x+r,-y-r,x+r,-y);sh.lineTo(x+r,y);sh.quadraticCurveTo(x+r,y+r,x,y+r);sh.lineTo(-x,y+r);sh.quadraticCurveTo(-x-r,y+r,-x-r,y);sh.lineTo(-x-r,-y);sh.quadraticCurveTo(-x-r,-y-r,-x,-y-r);const g=new T.ExtrudeGeometry(sh,{depth:Math.max(.001,d-2*r),bevelEnabled:true,bevelThickness:r,bevelSize:r*.999,bevelSegments:seg,curveSegments:seg*2});g.translate(0,0,-(d-2*r)/2);g.computeVertexNormals();return g}
-function lathe(T,pts,seg=32){return new T.LatheGeometry(pts.map(([x,y])=>new T.Vector2(x,y)),seg)}
-function tube(T,pts,r=.05,seg=48,rs=10,closed=false){return new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)),closed),seg,r,rs,closed)}
-function capsule(T,r,len,seg=20){const h=len/2;const pts=[];for(let i=0;i<=8;i++){const a=-Math.PI/2+i/8*Math.PI/2;pts.push([Math.cos(a)*r,-h+Math.sin(a)*r])}for(let i=0;i<=8;i++){const a=i/8*Math.PI/2;pts.push([Math.cos(a)*r,h+Math.sin(a)*r])}pts[0][0]=0;pts[pts.length-1][0]=0;return lathe(T,pts,seg)}
-function mk(T,g,c,p=[0,0,0],r=[0,0,0],s=[1,1,1],o){const m=new T.Mesh(g,typeof c==='object'&&c.isMaterial?c:mat(T,c,o));m.position.set(...p);m.rotation.set(...r);m.scale.set(...s);return m}
-const D=Math.PI/180;W3D.mk=mk;W3D.mat=mat;W3D.D=D;Object.assign(W3D,{rbox,lathe,tube,capsule});
-W3D.add('dino','恐龍','動物',T=>{const g=new T.Group(),G='#6cc04a',L='#a6e07a';
-  g.add(mk(T,new T.SphereGeometry(1,18,14),G,[0,1.25,0],[0,0,0],[1.35,.9,.82]));g.add(mk(T,new T.SphereGeometry(1,16,12),L,[.25,1.05,0],[0,0,0],[1,.62,.7]));
-  g.add(mk(T,new T.CylinderGeometry(.42,.55,1,12),G,[1.05,1.85,0],[0,0,-35*D]));g.add(mk(T,new T.SphereGeometry(.6,16,12),G,[1.45,2.35,0],[0,0,0],[1.1,.85,.85]));g.add(mk(T,new T.BoxGeometry(.6,.38,.55),G,[1.95,2.22,0]));
-  [-1,1].forEach(z=>{g.add(mk(T,new T.SphereGeometry(.13,10,8),'#fff',[1.68,2.55,.3*z]));g.add(mk(T,new T.SphereGeometry(.07,8,6),'#222',[1.77,2.56,.36*z]));g.add(mk(T,new T.CylinderGeometry(.22,.28,.9,10),G,[.45,.42,.45*z]));g.add(mk(T,new T.CylinderGeometry(.22,.28,.9,10),G,[-.55,.42,.45*z]));g.add(mk(T,new T.SphereGeometry(.3,10,8),G,[.55,.05,.45*z],[0,0,0],[1.3,.5,1]));g.add(mk(T,new T.SphereGeometry(.3,10,8),G,[-.45,.05,.45*z],[0,0,0],[1.3,.5,1]));g.add(mk(T,new T.CylinderGeometry(.09,.11,.55,8),G,[1.05,1.3,.55*z],[0,0,55*D]))});
-  g.add(mk(T,new T.ConeGeometry(.5,2,14),G,[-1.95,1.15,0],[0,0,100*D]));for(let i=0;i<6;i++){const x=-1.7+i*.55;g.add(mk(T,new T.ConeGeometry(.17,.42,4),'#ff9f43',[x,2.02-Math.abs(x+.2)*.28,0],[0,0,(x<0?18:-8)*D]))}return g});
-W3D.add('penguin','企鵝','動物',T=>{const g=new T.Group(),K='#2b2d42';
-  g.add(mk(T,new T.SphereGeometry(1,20,16),K,[0,1.25,0],[0,0,0],[.9,1.2,.85]));g.add(mk(T,new T.SphereGeometry(1,20,16),'#fafafa',[0,1.15,.38],[0,0,0],[.7,1,.5]));
-  g.add(mk(T,new T.SphereGeometry(.62,20,16),K,[0,2.45,0]));g.add(mk(T,new T.SphereGeometry(.48,16,12),'#fafafa',[0,2.4,.22],[0,0,0],[1,.9,.75]));
-  [-1,1].forEach(x=>{g.add(mk(T,new T.SphereGeometry(.12,10,8),'#fff',[.2*x,2.55,.55]));g.add(mk(T,new T.SphereGeometry(.07,8,6),'#111',[.2*x,2.56,.65]));g.add(mk(T,new T.SphereGeometry(.45,12,10),K,[.88*x,1.3,0],[0,0,-18*D*x],[.3,1,.6]));g.add(mk(T,new T.SphereGeometry(.3,12,8),'#ff9f1c',[.35*x,.07,.3],[0,0,0],[1,.35,1.5]));g.add(mk(T,new T.SphereGeometry(.13,10,8),'#ff8fab',[.35*x,2.35,.55],[0,0,0],[1,.6,.4]))});
-  g.add(mk(T,new T.ConeGeometry(.13,.38,10),'#ff9f1c',[0,2.4,.72],[90*D,0,0]));return g});
-W3D.add('globe','地球儀','學校與文具',T=>{const g=new T.Group();const cv=document.createElement('canvas');cv.width=512;cv.height=256;const x=cv.getContext('2d');x.fillStyle='#2f86d6';x.fillRect(0,0,512,256);let s=7;const r=()=>(s=(s*9301+49297)%233280)/233280;
-  x.fillStyle='#5cb85c';[[90,80,60,45],[130,170,30,50],[260,70,70,40],[290,150,35,55],[400,90,55,40],[430,190,30,20]].forEach(([cx,cy,rx,ry])=>{for(let i=0;i<18;i++){x.beginPath();x.ellipse(cx+(r()-.5)*rx,cy+(r()-.5)*ry,rx*.35*(.5+r()),ry*.35*(.5+r()),r()*3,0,7);x.fill()}});x.fillStyle='#f4f8fb';x.fillRect(0,0,512,14);x.fillRect(0,242,512,14);
-  const tex=new T.CanvasTexture(cv);const earth=new T.Group();earth.add(mk(T,new T.SphereGeometry(1,40,28),mat(T,'#fff',{map:tex,flatShading:false,roughness:.8})));earth.rotation.z=-23*D;earth.position.y=1.65;g.add(earth);
-  const ring=mk(T,new T.TorusGeometry(1.14,.045,8,48,Math.PI*1.25),'#d4a017',[0,1.65,0],[0,0,-23*D-(Math.PI*.12)],[1,1,1],{metalness:.6});ring.rotation.y=Math.PI/2;g.add(ring);
-  g.add(mk(T,new T.CylinderGeometry(.06,.08,.62,10),'#8d6e63',[0,.35,0]));g.add(mk(T,new T.CylinderGeometry(.55,.65,.15,24),'#6d4c41',[0,.07,0]));return g});
-W3D.add('rocket','火箭','交通工具',T=>{const g=new T.Group();g.add(mk(T,new T.CylinderGeometry(.5,.55,2,24),'#f5f6fa',[0,1.6,0]));g.add(mk(T,new T.ConeGeometry(.5,.95,24),'#e74c3c',[0,3.07,0]));
-  g.add(mk(T,new T.TorusGeometry(.22,.06,10,24),'#95a5a6',[0,2.05,.48],[0,0,0],[1,1,1],{metalness:.6}));g.add(mk(T,new T.CircleGeometry(.2,20),'#74b9ff',[0,2.05,.5]));g.add(mk(T,new T.CylinderGeometry(.56,.56,.12,24),'#e74c3c',[0,1.1,0]));
-  for(let i=0;i<3;i++){const sh=new T.Shape();sh.moveTo(0,0);sh.lineTo(.62,-.15);sh.lineTo(.58,-.95);sh.lineTo(0,-.6);sh.lineTo(0,0);const f=mk(T,new T.ExtrudeGeometry(sh,{depth:.08,bevelEnabled:false}),'#e74c3c',[.42,0,-.04]);const p=new T.Group();p.add(f);p.rotation.y=i*120*D;p.position.y=1.2;g.add(p)}
-  g.add(mk(T,new T.CylinderGeometry(.38,.3,.3,20),'#7f8c8d',[0,.5,0]));g.add(mk(T,new T.ConeGeometry(.32,.75,16),'#ff9f1c',[0,.05,0],[Math.PI,0,0],[1,1,1],{emissive:'#ff6b00',emissiveIntensity:.6}));return g});
-W3D.add('car','汽車','交通工具',T=>{const g=new T.Group(),R='#e74c3c';g.add(mk(T,new T.BoxGeometry(2.4,.6,1.15),R,[0,.62,0]));g.add(mk(T,new T.BoxGeometry(1.3,.55,1.05),R,[-.15,1.18,0]));
-  g.add(mk(T,new T.BoxGeometry(1.15,.42,1.08),'#74b9ff',[-.15,1.18,0]));g.add(mk(T,new T.BoxGeometry(.06,.4,.9),'#74b9ff',[.52,1.18,0],[0,0,-25*D]));
-  [[.78,.55],[-.78,.55],[.78,-.55],[-.78,-.55]].forEach(([x,z])=>{g.add(mk(T,new T.CylinderGeometry(.34,.34,.26,20),'#2d3436',[x,.34,z],[90*D,0,0]));g.add(mk(T,new T.CylinderGeometry(.17,.17,.28,14),'#b2bec3',[x,.34,z],[90*D,0,0],[1,1,1],{metalness:.6}))});
-  [-1,1].forEach(z=>{g.add(mk(T,new T.BoxGeometry(.06,.14,.22),'#ffeaa7',[1.21,.75,.38*z],[0,0,0],[1,1,1],{emissive:'#ffd32a',emissiveIntensity:.5}));g.add(mk(T,new T.BoxGeometry(.06,.12,.2),'#c0392b',[-1.21,.75,.38*z]))});return g});
-W3D.add('balloon','熱氣球','交通工具',T=>{const g=new T.Group();const pts=[];for(let i=0;i<=16;i++){const t=i/16;const y=-1.2+t*2.6;const r=t<.75?Math.sin(t/.75*Math.PI/2)*1.1:1.1*Math.cos((t-.75)/.25*Math.PI/2);pts.push(new T.Vector2(Math.max(.16,t<.15?.18+t*3:r),y))}
-  const cols=['#e74c3c','#ffd32a','#0984e3','#ffd32a'];for(let i=0;i<8;i++)g.add(mk(T,new T.LatheGeometry(pts,4,i*Math.PI/4,Math.PI/4),cols[i%4],[0,2.6,0],[0,0,0],[1,1,1],{side:2}));
-  g.add(mk(T,new T.BoxGeometry(.55,.4,.55),'#a0522d',[0,.2,0]));[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([x,z])=>{const c=mk(T,new T.CylinderGeometry(.015,.015,1.05,4),'#5d4037',[.2*x,.88,.2*z]);c.rotation.set(-.1*z,0,.1*x);g.add(c)});return g});
-W3D.add('house','小房子','建築與自然',T=>{const g=new T.Group();g.add(mk(T,new T.BoxGeometry(2,1.4,1.6),'#ffeaa7',[0,.7,0]));const sh=new T.Shape();sh.moveTo(-1,0);sh.lineTo(1,0);sh.lineTo(0,.95);sh.lineTo(-1,0);
-  const roof=mk(T,new T.ExtrudeGeometry(sh,{depth:2.3,bevelEnabled:false}),'#d63031',[-1.15,1.4,0]);roof.rotation.y=90*D;roof.scale.set(1.08,1,1);g.add(roof);
-  g.add(mk(T,new T.BoxGeometry(.45,.8,.06),'#8d5524',[.3,.4,.81]));g.add(mk(T,new T.SphereGeometry(.04,8,6),'#ffd32a',[.45,.42,.85]));[-.5].forEach(x=>{g.add(mk(T,new T.BoxGeometry(.45,.4,.06),'#74b9ff',[x,.85,.81]));g.add(mk(T,new T.BoxGeometry(.5,.06,.08),'#fff',[x,.85,.83]))});
-  [-1,1].forEach(x=>g.add(mk(T,new T.BoxGeometry(.06,.45,.45),'#74b9ff',[1.01*x,.85,0])));g.add(mk(T,new T.BoxGeometry(.3,.6,.3),'#b2bec3',[.6,2.0,-.3]));g.add(mk(T,new T.BoxGeometry(2.6,.06,2.1),'#78e08f',[0,-.03,0]));return g});
-W3D.add('tree','大樹','建築與自然',T=>{const g=new T.Group();g.add(mk(T,new T.CylinderGeometry(.18,.28,1.3,10),'#8d5524',[0,.65,0]));[[0,1.65,0,.85,'#2ecc71'],[.45,2.05,.2,.6,'#27ae60'],[-.4,2.1,-.15,.62,'#38d39f'],[0,2.55,0,.55,'#2ecc71']].forEach(([x,y,z,r,c])=>g.add(mk(T,new T.IcosahedronGeometry(r,0),c,[x,y,z])));
-  [[.35,1.5,.6],[-.3,2.0,.5],[.2,2.6,.45]].forEach(p=>g.add(mk(T,new T.SphereGeometry(.09,8,6),'#e74c3c',p)));return g});
-W3D.add('robot','機器人','運動與玩具',T=>{const g=new T.Group(),B='#74b9ff',Gr='#636e72';g.add(mk(T,new T.BoxGeometry(1.1,1.1,.75),B,[0,1.4,0]));g.add(mk(T,new T.BoxGeometry(.6,.45,.05),'#dfe6e9',[0,1.45,.39]));[[-.15,'#e17055'],[0,'#fdcb6e'],[.15,'#00b894']].forEach(([x,c])=>g.add(mk(T,new T.SphereGeometry(.06,8,6),c,[x,1.45,.43])));
-  g.add(mk(T,new T.BoxGeometry(.85,.65,.65),'#dfe6e9',[0,2.3,0]));[-1,1].forEach(x=>{g.add(mk(T,new T.SphereGeometry(.1,12,10),'#00cec9',[.2*x,2.35,.33],[0,0,0],[1,1,1],{emissive:'#00cec9',emissiveIntensity:.6}));g.add(mk(T,new T.CylinderGeometry(.1,.1,.75,10),Gr,[.68*x,1.4,0],[0,0,10*D*x]));g.add(mk(T,new T.SphereGeometry(.14,10,8),B,[.75*x,.98,0]));g.add(mk(T,new T.BoxGeometry(.32,.75,.38),Gr,[.27*x,.42,0]));g.add(mk(T,new T.BoxGeometry(.38,.14,.5),B,[.27*x,.05,.05]))});
-  g.add(mk(T,new T.BoxGeometry(.3,.06,.05),'#2d3436',[0,2.13,.33]));g.add(mk(T,new T.CylinderGeometry(.03,.03,.35,6),Gr,[0,2.8,0]));g.add(mk(T,new T.SphereGeometry(.09,10,8),'#d63031',[0,3.0,0]));return g});
-W3D.add('apple','蘋果','食物',T=>{const g=new T.Group();g.add(mk(T,new T.SphereGeometry(1,28,20),'#e74c3c',[0,1,0],[0,0,0],[1,.92,1],{flatShading:false,roughness:.35}));g.add(mk(T,new T.SphereGeometry(.35,12,10),'#c0392b',[0,1.85,0],[0,0,0],[1,.4,1]));
-  g.add(mk(T,new T.CylinderGeometry(.05,.07,.5,8),'#6d4c41',[.05,2.05,0],[0,0,-12*D]));g.add(mk(T,new T.SphereGeometry(.3,12,8),'#27ae60',[.3,2.05,0],[0,0,-35*D],[1,.25,.55]));return g});
+const W3D=window.W3D,LIB=W3D.lib;const {mat,rbox,lathe,tube,capsule,mk,D}=W3D;
 
 /* ---------- 共用的畫圖器 ---------- */
 let R=null,scene=null,cam=null,pivot=null;const cache=new Map();
