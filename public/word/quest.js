@@ -82,7 +82,8 @@ W.designCheck=designCheck;
 const css=`#mission.quest{width:270px;border-radius:12px;border:0;box-shadow:0 8px 24px rgba(0,0,0,.18);font-family:"Microsoft JhengHei",sans-serif}
 #mission.quest .qh{display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(135deg,#fed7aa,#fdba74);cursor:pointer}
 #mission.quest .qh b{flex:1;font-size:14px;color:#7c2d12}#mission.quest .qh small{color:#9a3412}
-#mission.quest .qh button{border:0;background:rgba(255,255,255,.7);border-radius:6px;width:24px;height:22px}#mission.quest .qh .qzy{margin-right:4px;font-weight:700;color:#9a3412}#mission.quest .qh .qzy.off{opacity:.5;text-decoration:line-through}
+#mission.quest .qh button{border:0;background:rgba(255,255,255,.7);border-radius:6px;width:24px;height:22px}#mission.quest .qdraft{margin:8px 12px 0;border:1px dashed #fdba74;border-radius:8px;background:#fffbf5}#mission.quest .qdraft summary{cursor:pointer;padding:6px 10px;color:#9a3412;font-weight:700}#mission.quest .qdraft>div{padding:2px 12px 10px;max-height:180px;overflow-y:auto;line-height:1.7;color:#44403c;user-select:none}
+#mission.quest .qh .qzy{margin-right:4px;font-weight:700;color:#9a3412}#mission.quest .qh .qzy.off{opacity:.5;text-decoration:line-through}
 #mission.quest .qc{display:flex;gap:8px;padding:10px;align-items:flex-start;background:#fffbf5}
 #mission.quest .qc img{width:60px;height:60px;border-radius:50%;object-fit:cover;object-position:50% 20%;background:#fff;border:2px solid #fdba74;flex:none}
 #mission.quest .qc .say{font-size:12.5px;line-height:1.5;color:#44403c;background:#fff;border:1px solid #fed7aa;border-radius:10px;padding:6px 8px;position:relative}
@@ -110,14 +111,15 @@ html.zy-on #mission.quest{zoom:1.3;max-height:calc((100vh - 230px) / 1.3);overfl
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 const mel=$('#mission');mel.classList.add('quest','zy');
 const ukey=()=>'wq.quest.'+((W.fs&&W.fs.user&&(W.fs.user.cls+'-'+W.fs.user.seat))||'local');
-let cur=null,teacherCur=null,qmin=false;
+let cur=null,teacherCur=null,qmin=false,draftOpen=false;
+const SHOW_PASTE=false; // 「貼上客戶的文字」按鈕：先關掉，讓學生自己打字
 const getCur=()=>{try{const v=localStorage.getItem(ukey());if(v&&Q.some(q=>q.id===v))return v}catch(e){}return teacherCur||'s1'};
 function setCur(id){cur=id;try{localStorage.setItem(ukey(),id)}catch(e){}render()}
 const quest=()=>Q.find(q=>q.id===(cur||getCur()))||Q[0];
 let lastSt=[];
 function render(){const q=quest();const stt=q.checks.map(c=>{try{return !!c.ok()}catch(e){return false}});lastSt=stt;const n=stt.filter(Boolean).length;
-  mel.innerHTML=`<div class="qh"><b>委託單・${esc(q.title)}</b><small>${n}/${q.checks.length}</small><button class="qzy ${window.ZY&&ZY.on()?'':'off'}" title="注音開關">ㄅ</button><button class="qmin" title="${qmin?'展開':'收合'}">${qmin?'▾':'▴'}</button></div><div class="qc"><img src="${G}${q.img}.webp" alt="${esc(q.client)}"><div class="say"><b>${esc(q.client)}：</b>${esc(q.story)}</div></div><ol>${q.checks.map((c,i)=>`<li class="${stt[i]?'ok':''}">${esc(c.t)}</li>`).join('')}</ol><div class="qf">${q.text?'<button data-q="text">貼上客戶的文字</button>':''}<button data-q="pick">換委託</button><button class="pri" data-q="send">交件</button></div>`;
-  mel.classList.toggle('min',qmin);mel.querySelector('.qh').onclick=()=>{qmin=!qmin;render()};const zb=mel.querySelector('.qzy');if(zb)zb.onclick=e=>{e.stopPropagation();if(window.ZY){ZY.toggle();render()}};
+  mel.innerHTML=`<div class="qh"><b>委託單・${esc(q.title)}</b><small>${n}/${q.checks.length}</small><button class="qzy ${window.ZY&&ZY.on()?'':'off'}" title="注音開關">ㄅ</button><button class="qmin" title="${qmin?'展開':'收合'}">${qmin?'▾':'▴'}</button></div><div class="qc"><img src="${G}${q.img}.webp" alt="${esc(q.client)}"><div class="say"><b>${esc(q.client)}：</b>${esc(q.story)}</div></div>${q.text?`<details class="qdraft"${draftOpen?' open':''}><summary>客戶給的稿子（請自己打進 Word）</summary><div>${q.text.split('\n').map(l=>esc(l)||'&nbsp;').join('<br>')}</div></details>`:''}<ol>${q.checks.map((c,i)=>`<li class="${stt[i]?'ok':''}">${esc(c.t)}</li>`).join('')}</ol><div class="qf">${SHOW_PASTE&&q.text?'<button data-q="text">貼上客戶的文字</button>':''}<button data-q="pick">換委託</button><button class="pri" data-q="send">交件</button></div>`;
+  mel.classList.toggle('min',qmin);mel.querySelector('.qh').onclick=()=>{qmin=!qmin;render()};const dr=mel.querySelector('.qdraft');if(dr){dr.ontoggle=()=>{draftOpen=dr.open};dr.onclick=e=>e.stopPropagation()}const zb=mel.querySelector('.qzy');if(zb)zb.onclick=e=>{e.stopPropagation();if(window.ZY){ZY.toggle();render()}};
   mel.querySelectorAll('[data-q]').forEach(b=>b.onclick=e=>{e.stopPropagation();({text:pasteText,pick:pickQuest,send:submit})[b.dataset.q]()});W.missionState=stt}
 W.checkMissions=render;
 let rT=0;document.addEventListener('wordsim',()=>{clearTimeout(rT);rT=setTimeout(render,350)});
