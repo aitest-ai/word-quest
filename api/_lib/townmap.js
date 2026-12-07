@@ -33,4 +33,5 @@ export const SHOP = {
 // 每份作品的獎勵：客戶滿意度（0～3 星）× 10 ＋ 設計分（0～100）÷ 5
 export const award = (client, design) => Math.max(0, Math.min(3, client | 0)) * 10 + Math.round(Math.max(0, Math.min(100, design | 0)) / 5);
 export const STAMP_COIN = 5;
+export const DRILL_COIN = 3; // 練功關每過一關
 export const STAMPS_PER_SESSION = 3;

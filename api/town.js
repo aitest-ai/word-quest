@@ -2,7 +2,7 @@
 import {getJson, putJson, getBuf, putBuf, list} from './_lib/store.js';
 import {who, roster, accounts, myClasses} from './_lib/auth.js';
 import {send, body, q} from './_lib/http.js';
-import {PLOTS, plotById, SHOP, award, STAMP_COIN, STAMPS_PER_SESSION, TIER_NAME} from './_lib/townmap.js';
+import {PLOTS, plotById, SHOP, award, STAMP_COIN, DRILL_COIN, STAMPS_PER_SESSION, TIER_NAME} from './_lib/townmap.js';
 export const config = {api: {bodyParser: {sizeLimit: '4.5mb'}}};
 
 const sPath = (cls, seat) => `town/${cls}/s/${seat}.json`;
@@ -35,8 +35,9 @@ async function gather(cls) {
     let got = 0;
     for (const sess in s.works) { const w = s.works[sess]; const st = stamps[seat + '-' + sess] || 0; got += st; works.push({sess, title: w.title || '', at: w.at, client: w.client, design: w.design, award: w.award || 0, stamps: st, img: !!imgs[seat + '-' + sess], ver: imgs[seat + '-' + sess] || 0, star: !!w.star, tips: w.tips || []}); }
     works.sort((a, b) => b.at - a.at);
-    const earned = works.reduce((a, w) => a + (w.award || 0), 0) + got * STAMP_COIN + (s.bonus || 0);
-    return {seat: +seat, name: names[seat], plot: taken[s.plot] === seat ? s.plot : null, look: s.look, avatar: s.avatar, deco: s.deco || [], owned: s.owned || [], works, coins: earned - (s.spent || 0), earned};
+    const dr = s.drills || {}; const drillN = Object.values(dr).reduce((a, v) => a + Math.min(8, (v || []).length), 0);
+    const earned = works.reduce((a, w) => a + (w.award || 0), 0) + got * STAMP_COIN + drillN * DRILL_COIN + (s.bonus || 0);
+    return {seat: +seat, name: names[seat], plot: taken[s.plot] === seat ? s.plot : null, look: s.look, avatar: s.avatar, deco: s.deco || [], owned: s.owned || [], works, drills: dr, coins: earned - (s.spent || 0), earned};
   }).sort((a, b) => a.seat - b.seat);
   return {studios, V, taken};
 }
@@ -64,7 +65,7 @@ export default async function handler(req, res) {
       const {studios, V} = await gather(cls);
       const curS = (await getJson(`town/${cls}/cur.json`)) || {};
       const out = {cls, studios, star: pickStar(studios), now: Date.now(), stampsPer: STAMPS_PER_SESSION, cur: curS.sess || null};
-      if (seat) { const me = studios.find(s => String(s.seat) === seat); out.me = {seat: +seat, name: au.name, coins: me ? me.coins : 0, stamps: (V[seat] && V[seat].stamps) || {}}; }
+      if (seat) { const me = studios.find(s => String(s.seat) === seat); out.me = {seat: +seat, name: au.name, coins: me ? me.coins : 0, drills: me ? me.drills : {}, stamps: (V[seat] && V[seat].stamps) || {}}; }
       return send(res, 200, out);
     }
     if (a === 'img') {
@@ -128,6 +129,12 @@ export default async function handler(req, res) {
       me.works[sess] = {title: String(b.title || '').slice(0, 40), at: Date.now(), client, design, award: Math.max(old.award || 0, aw), checks: Array.isArray(b.checks) ? b.checks.slice(0, 20).map(c => ({t: String(c.t || '').slice(0, 60), ok: !!c.ok})) : [], tips: Array.isArray(b.tips) ? b.tips.slice(0, 8).map(t => String(t).slice(0, 80)) : [], star: !!old.star, file: String(b.file || '').slice(0, 120)};
       await putBuf(iPath(cls, seat, sess), img, 'image/webp'); await putJson(SP, me);
       return send(res, 200, {ok: true, gained: Math.max(0, aw - (old.award || 0)), award: me.works[sess].award});
+    }
+    if (a === 'drill') { // 練功關過關（每關一次）
+      const sess = String(b.sess || ''), id = String(b.id || ''); if (!SESS.test(sess) || !/^[a-z0-9]{1,10}$/.test(id)) return send(res, 400, {error: '參數不對'});
+      me.drills = me.drills || {}; const arr = me.drills[sess] || []; let gained = 0;
+      if (!arr.includes(id) && arr.length < 8) { arr.push(id); gained = DRILL_COIN; me.drills[sess] = arr; await putJson(SP, me); }
+      return send(res, 200, {ok: true, drills: me.drills, gained});
     }
     if (a === 'stamp') { // 蓋或收回金色印章（匿名）
       const target = String(b.seat || ''), sess = String(b.sess || ''); if (!/^\d+$/.test(target) || !SESS.test(sess)) return send(res, 400, {error: '參數不對'});
