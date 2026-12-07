@@ -219,7 +219,7 @@ mm.onclick=e=>{if(SHOW)return;const r=mm.getBoundingClientRect();const x=(e.clie
 
 /* ---------- 按鈕 ---------- */
 $('#bhome').onclick=()=>{const st=mine();if(!st||!st.plot){startMove(true);return}const p=PLOT[st.plot];target=new T.Vector3(p.x+Math.sin(p.face)*5.5,0,p.z+Math.cos(p.face)*5.5);openStudio(st)};
-$('#bstar').onclick=showStar;$('#bword').onclick=()=>{location.href='index.html'};$('#bout').onclick=()=>{localStorage.removeItem('wq-tok');location.href='index.html'};
+$('#bstar').onclick=showStar;{const zb=$('#bzy');const upd=()=>zb.classList.toggle('off',!(window.ZY&&ZY.on()));upd();zb.onclick=()=>{window.ZY&&ZY.toggle();upd()}}$('#bword').onclick=()=>{location.href='index.html'};$('#bout').onclick=()=>{localStorage.removeItem('wq-tok');location.href='index.html'};
 
 /* ---------- 即時更新 ---------- */
 let busy=false;async function refresh(force){if(busy&&!force)return;busy=true;try{const old=town;town=await api('town');updHud();

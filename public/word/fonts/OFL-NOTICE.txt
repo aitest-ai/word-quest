@@ -1,0 +1,7 @@
+ㄅ注音芫荽（BpmfIansui）
+以芫荽（Iansui）為基礎加上注音的字型，作者 But Ko（ButTaiwan）。
+授權：SIL Open Font License 1.1（可免費商用、可嵌入網頁、可修改與重新散布）。
+授權全文：https://openfontlicense.org/open-font-license-official-text/
+原始專案：https://github.com/ButTaiwan/iansui
+
+本站使用的 bpmf-iansui.woff2 是子集化版本，只保留 Big5 常用字 5,401 字、注音符號與標點。

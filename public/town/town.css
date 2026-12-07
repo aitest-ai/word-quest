@@ -67,3 +67,6 @@ body.show #hud button,body.show #hud .pill,body.show #ctrlhelp{display:none}
 
 .stars{display:inline-flex;gap:2px}.stimg{width:18px;height:18px}.stc{display:inline-flex;align-items:center;gap:3px}.stc img{width:20px;height:20px}
 .stampbtn{display:inline-flex;align-items:center;gap:4px}.stampbtn img{width:20px;height:20px}
+
+#bzy{font-weight:700}#bzy.off{opacity:.55;text-decoration:line-through}
+html.zy-on #hud{zoom:1.18}html.zy-on #panel{zoom:1.25;bottom:165px}html.zy-on #ctrlhelp,html.zy-on #tip,html.zy-on #toast,html.zy-on #loading{zoom:1.3}

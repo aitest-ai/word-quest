@@ -1,6 +1,6 @@
 /* 我的印刷工廠 — Word 裡的「委託單」：每次上課一位客戶的委託，自動檢查、設計檢查員、交件到小鎮 */
 (function(){
-const {$,$$,esc}=W;const body=W.body,pages=W.pages;const toast=(...a)=>W.toast(...a);
+const {$,$$,esc}=W;const body=W.body,pages=W.pages;const toast=(...a)=>W.toast(...a);const zask=(t,m,b)=>W.ask(t,`<div class="zy">${m}</div>`,b);
 const G='word/pf/client_',PF='word/pf/';
 const starImgs=n=>[0,1,2].map(i=>`<img class="qstar" src="${PF}star_${i<n?'full':'empty'}.webp" alt="${i<n?'★':'☆'}">`).join('');
 /* ---------- 檢查小工具 ---------- */
@@ -82,7 +82,7 @@ W.designCheck=designCheck;
 const css=`#mission.quest{width:270px;border-radius:12px;border:0;box-shadow:0 8px 24px rgba(0,0,0,.18);font-family:"Microsoft JhengHei",sans-serif}
 #mission.quest .qh{display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(135deg,#fed7aa,#fdba74);cursor:pointer}
 #mission.quest .qh b{flex:1;font-size:14px;color:#7c2d12}#mission.quest .qh small{color:#9a3412}
-#mission.quest .qh button{border:0;background:rgba(255,255,255,.7);border-radius:6px;width:24px;height:22px}
+#mission.quest .qh button{border:0;background:rgba(255,255,255,.7);border-radius:6px;width:24px;height:22px}#mission.quest .qh .qzy{margin-right:4px;font-weight:700;color:#9a3412}#mission.quest .qh .qzy.off{opacity:.5;text-decoration:line-through}
 #mission.quest .qc{display:flex;gap:8px;padding:10px;align-items:flex-start;background:#fffbf5}
 #mission.quest .qc img{width:60px;height:60px;border-radius:50%;object-fit:cover;object-position:50% 20%;background:#fff;border:2px solid #fdba74;flex:none}
 #mission.quest .qc .say{font-size:12.5px;line-height:1.5;color:#44403c;background:#fff;border:1px solid #fed7aa;border-radius:10px;padding:6px 8px;position:relative}
@@ -105,9 +105,10 @@ const css=`#mission.quest{width:270px;border-radius:12px;border:0;box-shadow:0 8
 #qprint .pr::before{content:"";position:absolute;left:30px;right:30px;top:-40px;height:50px;background:#fff;border-radius:4px;animation:qin 1.2s infinite}
 #qprint .pr::after{content:"";position:absolute;left:24px;right:24px;bottom:-56px;height:60px;background:#fff;border-radius:2px;animation:qout 1.2s infinite}
 @keyframes qin{0%{transform:translateY(0)}100%{transform:translateY(30px)}}@keyframes qout{0%{transform:scaleY(0);transform-origin:top}100%{transform:scaleY(1);transform-origin:top}}
+html.zy-on #mission.quest{zoom:1.3;max-height:calc((100vh - 230px) / 1.3);overflow-y:auto}html.zy-on #qtown{zoom:1.3;right:300px}html.zy-on #mission.quest .qf{position:sticky;bottom:0;background:#fff;z-index:1}html.zy-on #qprint>div:last-child{font-size:26px}html.zy-on .dlg .db .zy{zoom:1.28}html.zy-on .dlg .db>div[style*="max-width:420px"]{max-width:560px!important}
 #qtown{position:absolute;right:296px;top:16px;z-index:30;border:0;border-radius:10px;padding:7px 12px;background:#ea580c;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.18);font:13px "Microsoft JhengHei",sans-serif;cursor:pointer}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
-const mel=$('#mission');mel.classList.add('quest');
+const mel=$('#mission');mel.classList.add('quest','zy');
 const ukey=()=>'wq.quest.'+((W.fs&&W.fs.user&&(W.fs.user.cls+'-'+W.fs.user.seat))||'local');
 let cur=null,teacherCur=null,qmin=false;
 const getCur=()=>{try{const v=localStorage.getItem(ukey());if(v&&Q.some(q=>q.id===v))return v}catch(e){}return teacherCur||'s1'};
@@ -115,14 +116,14 @@ function setCur(id){cur=id;try{localStorage.setItem(ukey(),id)}catch(e){}render(
 const quest=()=>Q.find(q=>q.id===(cur||getCur()))||Q[0];
 let lastSt=[];
 function render(){const q=quest();const stt=q.checks.map(c=>{try{return !!c.ok()}catch(e){return false}});lastSt=stt;const n=stt.filter(Boolean).length;
-  mel.innerHTML=`<div class="qh"><b>委託單・${esc(q.title)}</b><small>${n}/${q.checks.length}</small><button title="${qmin?'展開':'收合'}">${qmin?'▾':'▴'}</button></div><div class="qc"><img src="${G}${q.img}.webp" alt="${esc(q.client)}"><div class="say"><b>${esc(q.client)}：</b>${esc(q.story)}</div></div><ol>${q.checks.map((c,i)=>`<li class="${stt[i]?'ok':''}">${esc(c.t)}</li>`).join('')}</ol><div class="qf">${q.text?'<button data-q="text">貼上客戶的文字</button>':''}<button data-q="pick">換委託</button><button class="pri" data-q="send">交件</button></div>`;
-  mel.classList.toggle('min',qmin);mel.querySelector('.qh').onclick=()=>{qmin=!qmin;render()};
+  mel.innerHTML=`<div class="qh"><b>委託單・${esc(q.title)}</b><small>${n}/${q.checks.length}</small><button class="qzy ${window.ZY&&ZY.on()?'':'off'}" title="注音開關">ㄅ</button><button class="qmin" title="${qmin?'展開':'收合'}">${qmin?'▾':'▴'}</button></div><div class="qc"><img src="${G}${q.img}.webp" alt="${esc(q.client)}"><div class="say"><b>${esc(q.client)}：</b>${esc(q.story)}</div></div><ol>${q.checks.map((c,i)=>`<li class="${stt[i]?'ok':''}">${esc(c.t)}</li>`).join('')}</ol><div class="qf">${q.text?'<button data-q="text">貼上客戶的文字</button>':''}<button data-q="pick">換委託</button><button class="pri" data-q="send">交件</button></div>`;
+  mel.classList.toggle('min',qmin);mel.querySelector('.qh').onclick=()=>{qmin=!qmin;render()};const zb=mel.querySelector('.qzy');if(zb)zb.onclick=e=>{e.stopPropagation();if(window.ZY){ZY.toggle();render()}};
   mel.querySelectorAll('[data-q]').forEach(b=>b.onclick=e=>{e.stopPropagation();({text:pasteText,pick:pickQuest,send:submit})[b.dataset.q]()});W.missionState=stt}
 W.checkMissions=render;
 let rT=0;document.addEventListener('wordsim',()=>{clearTimeout(rT);rT=setTimeout(render,350)});
 function pasteText(){const q=quest();if(!q.text)return;const go=()=>{const html=q.text.split('\n').map(l=>`<p>${esc(l)||'<br>'}</p>`).join('');if(!txt().replace(/\s/g,'')){body.innerHTML=html}else body.insertAdjacentHTML('beforeend',html);W.changed('quest-text',q.id);toast('客戶的文字貼好了，開始排版吧！')};
-  if(txt().replace(/\s/g,'').length>10)W.ask('貼上客戶的文字','文件裡已經有字了，要把客戶的文字加在最後面嗎？',[['加在後面',go],['取消',null]]);else go()}
-function pickQuest(){const c=quest().id;W.dialog({title:'選擇委託單',width:560,ok:null,cancel:'關閉',html:`<div style="color:#605e5c;margin-bottom:8px">老師這週開的委託會有黃色外框。</div><div class="qpick">${Q.map(q=>`<button data-id="${q.id}" class="${q.id===c?'on':''} ${q.id===teacherCur?'cur':''}"><img src="${G}${q.img}.webp" alt=""><span><b>${esc(q.title)}</b><br><small style="color:#78716c">${esc(q.ch)}・${esc(q.client)}</small></span></button>`).join('')}</div>`,init:d=>{d.querySelector('.qpick').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;setCur(b.dataset.id);d.close();toast(`換成「${quest().title}」的委託了`)}}})}
+  if(txt().replace(/\s/g,'').length>10)zask('貼上客戶的文字','文件裡已經有字了，要把客戶的文字加在最後面嗎？',[['加在後面',go],['取消',null]]);else go()}
+function pickQuest(){const c=quest().id;W.dialog({title:'選擇委託單',width:window.ZY&&ZY.on()?700:560,ok:null,cancel:'關閉',html:`<div class="zy"><div style="color:#605e5c;margin-bottom:8px">老師這週開的委託會有黃色外框。</div><div class="qpick">${Q.map(q=>`<button data-id="${q.id}" class="${q.id===c?'on':''} ${q.id===teacherCur?'cur':''}"><img src="${G}${q.img}.webp" alt=""><span><b>${esc(q.title)}</b><br><small style="color:#78716c">${esc(q.ch)}・${esc(q.client)}</small></span></button>`).join('')}</div></div>`,init:d=>{d.querySelector('.qpick').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;setCur(b.dataset.id);d.close();toast(`換成「${quest().title}」的委託了`)}}})}
 
 /* ---------- 交件 ---------- */
 let h2c=null;const loadH2C=()=>h2c||(h2c=new Promise((ok,no)=>{if(window.html2canvas)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)}));
@@ -135,26 +136,26 @@ const tok=()=>localStorage.getItem('wq-tok');
 const SAY=[['嗯…好像還少了很多東西，可以再幫我加油一下嗎？'],['有做一些了，不過還有幾個地方要麻煩你補上喔！'],['做得不錯！還差一點點就完美了。'],['哇！跟我想的一模一樣，太謝謝你了！']];
 async function submit(){const q=quest();
   if(!W.online||!tok()||(W.fs&&W.fs.user&&W.fs.user.local))return toast('這是練習版，登入「Word 小作家」平台後才能交件到印刷工廠。',4000);
-  const sv=q.checks.find(c=>c.save);if(sv&&!sv.ok()){W.ask('交件前先存檔',`要先存到 D 槽自己的資料夾，檔名是「${sv.t.match(/「(.+)」$/)[1]}」。<br>存好之後再按一次「交件」。`,[['現在存檔',()=>W.save&&W.save()],['等一下',null]]);return}
-  if(W.dirty){W.ask('交件前先存檔','作品有改過還沒存，要先存檔嗎？',[['存檔後交件',async()=>{await (W.save&&W.save());setTimeout(()=>{if(!W.dirty)submit()},800)}],['直接交件',()=>doSubmit(q)],['取消',null]]);return}
+  const sv=q.checks.find(c=>c.save);if(sv&&!sv.ok()){zask('交件前先存檔',`要先存到 D 槽自己的資料夾，檔名是「${sv.t.match(/「(.+)」$/)[1]}」。<br>存好之後再按一次「交件」。`,[['現在存檔',()=>W.save&&W.save()],['等一下',null]]);return}
+  if(W.dirty){zask('交件前先存檔','作品有改過還沒存，要先存檔嗎？',[['存檔後交件',async()=>{await (W.save&&W.save());setTimeout(()=>{if(!W.dirty)submit()},800)}],['直接交件',()=>doSubmit(q)],['取消',null]]);return}
   doSubmit(q)}
 async function doSubmit(q){render();const stt=lastSt.slice();const n=stt.filter(Boolean).length,total=q.checks.length;const client=n===total?3:n>=Math.ceil(total*2/3)?2:n>=Math.ceil(total/3)?1:0;const dc=designCheck();
-  const ov=document.createElement('div');ov.id='qprint';ov.innerHTML='<div class="pr"></div><div style="margin-top:60px">印刷機正在印你的作品…</div>';document.body.appendChild(ov);
+  const ov=document.createElement('div');ov.id='qprint';ov.className='zy';ov.innerHTML='<div class="pr"></div><div style="margin-top:60px">印刷機正在印你的作品…</div>';document.body.appendChild(ov);
   try{const img=await pageImage(0,600);const r=await fetch('/api/town?a=publish',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok()},body:JSON.stringify({sess:q.id,title:q.title,img,client,design:dc.score,tips:dc.tips,checks:q.checks.map((c,i)=>({t:c.t,ok:stt[i]})),file:W.fileName||''})});
     const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'交件失敗，請再試一次');ov.remove();W.emit('quest-submit',{id:q.id,client,design:dc.score});
-    W.dialog({title:'交件完成！',width:440,okText:'去小鎮看看',cancel:'留在 Word',html:`<div class="qres"><div class="qhero"><img class="full" src="${G}${q.img}_full.webp" alt=""><div class="qside"><div class="stars">${starImgs(client)}</div><div class="bub"><b>${esc(q.client)}：</b>${esc(SAY[client][0])}</div></div></div>${n<total?`<div style="text-align:left;font-size:13px"><b>還沒完成的：</b><ul>${q.checks.filter((c,i)=>!stt[i]).map(c=>`<li>${esc(c.t)}</li>`).join('')}</ul></div>`:''}<div style="text-align:left;font-size:13px"><b>設計檢查員（${dc.score} 分）：</b><ul>${dc.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div><div class="coin"><img src="${PF}coin.webp" alt="">${j.gained>0?`得到 ${j.gained} 金幣！`:'這次沒有比上次更高分，金幣不變。改好再交一次就能拿更多！'}</div><div style="font-size:12px;color:#78716c;margin-top:4px">你的作品已經放到小鎮工作室的櫥窗裡，同學可以來蓋金色印章。</div></div>`,ok:()=>{location.href='town.html'}})}
+    W.dialog({title:'交件完成！',width:window.ZY&&ZY.on()?560:440,okText:'去小鎮看看',cancel:'留在 Word',html:`<div class="qres zy"><div class="qhero"><img class="full" src="${G}${q.img}_full.webp" alt=""><div class="qside"><div class="stars">${starImgs(client)}</div><div class="bub"><b>${esc(q.client)}：</b>${esc(SAY[client][0])}</div></div></div>${n<total?`<div style="text-align:left;font-size:13px"><b>還沒完成的：</b><ul>${q.checks.filter((c,i)=>!stt[i]).map(c=>`<li>${esc(c.t)}</li>`).join('')}</ul></div>`:''}<div style="text-align:left;font-size:13px"><b>設計檢查員（${dc.score} 分）：</b><ul>${dc.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div><div class="coin"><img src="${PF}coin.webp" alt="">${j.gained>0?`得到 ${j.gained} 金幣！`:'這次沒有比上次更高分，金幣不變。改好再交一次就能拿更多！'}</div><div style="font-size:12px;color:#78716c;margin-top:4px">你的作品已經放到小鎮工作室的櫥窗裡，同學可以來蓋金色印章。</div></div>`,ok:()=>{location.href='town.html'}})}
   catch(e){ov.remove();toast(e.message,4000)}}
 
 /* ---------- 匯出 PDF（真的下載） ---------- */
 let jsp=null;const loadPDF=()=>jsp||(jsp=new Promise((ok,no)=>{if(window.jspdf)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)}));
-W.exportPDF=async()=>{const ov=document.createElement('div');ov.id='qprint';ov.innerHTML='<div class="pr"></div><div style="margin-top:60px">正在做成 PDF…</div>';document.body.appendChild(ov);
+W.exportPDF=async()=>{const ov=document.createElement('div');ov.id='qprint';ov.className='zy';ov.innerHTML='<div class="pr"></div><div style="margin-top:60px">正在做成 PDF…</div>';document.body.appendChild(ov);
   try{await loadPDF();const d=W.dims;const n=W.npages||1;const pdf=new window.jspdf.jsPDF({unit:'px',format:[d.pw,d.ph],orientation:d.pw>d.ph?'l':'p',hotfixes:['px_scaling']});
     for(let i=0;i<n;i++){const img=await pageImage(i,Math.round(d.pw*1.6),'image/jpeg');if(i)pdf.addPage([d.pw,d.ph],d.pw>d.ph?'l':'p');pdf.addImage(img,'JPEG',0,0,d.pw,d.ph)}
     pdf.save((W.docName||'文件')+'.pdf');W.emit('export-pdf',n);toast('PDF 做好了，已經下載。')}catch(e){toast('PDF 做不出來：'+e.message,4000)}finally{ov.remove()}};
 document.addEventListener('click',e=>{const it=e.target.closest('.fi');if(it&&/建立 PDF\/XPS 文件/.test(it.textContent)){e.stopPropagation();W.exportPDF()}},true);
 
 /* ---------- 回小鎮按鈕、老師這週的委託 ---------- */
-const tb=document.createElement('button');tb.id='qtown';tb.textContent='回到印刷工廠小鎮';tb.onclick=()=>{const go=()=>{location.href='town.html'};if(W.dirty&&txt().trim())W.ask('離開 Word','作品還沒存，確定要回小鎮嗎？沒存的部分會不見。',[['先存檔',()=>W.save&&W.save()],['直接離開',go],['取消',null]]);else go()};
+const tb=document.createElement('button');tb.id='qtown';tb.className='zy';tb.textContent='回到印刷工廠小鎮';tb.onclick=()=>{const go=()=>{location.href='town.html'};if(W.dirty&&txt().trim())zask('離開 Word','作品還沒存，確定要回小鎮嗎？沒存的部分會不見。',[['先存檔',()=>W.save&&W.save()],['直接離開',go],['取消',null]]);else go()};
 mel.parentNode.appendChild(tb);
 async function loadTeacherCur(){if(!W.online||!tok())return;try{const r=await fetch('/api/town?a=town',{headers:{Authorization:'Bearer '+tok()}});const j=await r.json();if(j.cur){teacherCur=j.cur}}catch(e){}cur=getCur();render()}
 const _ss=W.startSession;W.startSession=function(){_ss.apply(this,arguments);tb.style.display=W.online?'':'none';cur=getCur();render();loadTeacherCur()};
