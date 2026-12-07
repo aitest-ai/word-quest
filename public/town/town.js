@@ -14,6 +14,8 @@ let toastT=0;const toast=(m,ms=2600)=>{const t=$('#toast');t.textContent=m;t.sty
 let MAP,town;
 try{MAP=await api('map');town=await api('town')}catch(e){$('#ltext').textContent=e.message;return}
 const PLOT={};MAP.plots.forEach(p=>PLOT[p.id]=p);
+const PF='word/pf/';const loadImg=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
+const [IMG_WOOD,IMG_NEON,IMG_BOARD]=await Promise.all(['sign_wood','sign_neon','board_star'].map(k=>loadImg(PF+k+'.webp')));
 $('#hcls').textContent=town.cls+(SHOW?'・投影模式':'');
 
 /* ---------- 場景 ---------- */
@@ -43,11 +45,12 @@ const ring=new T.Mesh(new T.RingGeometry(16.2,17,48),M('#d6c3a0'));ring.rotation
   const jet=new T.Mesh(new T.SphereGeometry(.7,16,12),M('#93c5fd',{transparent:true,opacity:.75,roughness:.1}));jet.position.y=3.5;jet.scale.y=1.4;g.add(jet);g.userData.jet=jet;
   g.position.set(-7,0,-7);scene.add(g);anims.push(t=>{jet.scale.y=1.3+Math.sin(t*4)*.15})})();
 // 本週明星看板
-const board=new T.Group();(()=>{const post=(x)=>box(.5,7,.5,'#7c2d12',x,3.5,0);board.add(post(-4.2),post(4.2));board.add(box(9.4,7.4,.5,'#fbbf24',0,8.6,0));
+const board=new T.Group();(()=>{const post=(x)=>box(.5,7,.5,'#7c2d12',x,3.5,0);board.add(post(-4.2),post(4.2));board.add(box(9.4,7.4,.5,'#fdf6e3',0,8.6,0));
   const headTex=canvasTex(900,150,(x,w,h)=>{x.fillStyle='#b91c1c';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='bold 88px Microsoft JhengHei,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('本週明星作品',w/2,h/2+4)});board.userData.pics=[];board.userData.caps=[];
-  [1,-1].forEach(sg=>{const f=new T.Group();if(sg<0)f.rotation.y=Math.PI;const head=new T.Mesh(new T.PlaneGeometry(9,1.5),new T.MeshBasicMaterial({map:headTex}));head.position.set(0,11.3,.27);f.add(head);
-    const pic=new T.Mesh(new T.PlaneGeometry(4.4,6.2),new T.MeshBasicMaterial({color:0xffffff}));pic.position.set(-2,8,.27);f.add(pic);board.userData.pics.push(pic);
-    const cap=new T.Mesh(new T.PlaneGeometry(4.2,5.6),new T.MeshBasicMaterial({map:canvasTex(420,560,()=>{}),transparent:true}));cap.position.set(2.3,8,.27);f.add(cap);board.userData.caps.push(cap);board.add(f)});
+  [1,-1].forEach(sg=>{const f=new T.Group();if(sg<0)f.rotation.y=Math.PI;const head=new T.Mesh(new T.PlaneGeometry(9,1.5),new T.MeshBasicMaterial({map:headTex}));head.position.set(0,11.55,.27);f.add(head);
+    const pic=new T.Mesh(new T.PlaneGeometry(3.7,5.2),new T.MeshBasicMaterial({color:0xffffff}));pic.position.set(-1.95,7.6,.27);f.add(pic);board.userData.pics.push(pic);
+    const cap=new T.Mesh(new T.PlaneGeometry(3.6,4.8),new T.MeshBasicMaterial({map:canvasTex(420,560,()=>{}),transparent:true}));cap.position.set(2.05,7.6,.27);f.add(cap);board.userData.caps.push(cap);board.add(f)});
+  if(IMG_BOARD){const ft=canvasTex(1280,800,(x,w,h)=>x.drawImage(IMG_BOARD,0,0,w,h));[1,-1].forEach(sg=>{const fr=new T.Mesh(new T.PlaneGeometry(9.9,6.2),new T.MeshBasicMaterial({map:ft,transparent:true}));fr.position.set(0,7.6,.3*sg);if(sg<0)fr.rotation.y=Math.PI;board.add(fr)})}
   board.position.set(7.5,0,7.5);board.rotation.y=-Math.PI*3/4;board.userData.isBoard=true;board.traverse(o=>o.userData.isBoard=true);scene.add(board)})();
 // 小鎮入口拱門
 (()=>{const g=new T.Group();g.add(box(.8,7,.8,'#b45309',-6,3.5,0),box(.8,7,.8,'#b45309',6,3.5,0),box(13.6,1.6,.9,'#ea580c',0,7.6,0));
@@ -77,13 +80,15 @@ const plotObj={};const imgCache=new Map();
 async function workTex(seat,sess,ver){const k=`${seat}-${sess}-${ver}`;if(imgCache.has(k))return imgCache.get(k);
   const p=fetch(`/api/town?a=img&seat=${seat}&sess=${sess}${SHOW?'&cls='+encodeURIComponent(CLS):''}`,{headers:{Authorization:'Bearer '+tok}}).then(r=>r.ok?r.blob():null).then(b=>b?URL.createObjectURL(b):null);imgCache.set(k,p);return p}
 function texFromURL(url){return new Promise(ok=>new T.TextureLoader().load(url,t=>{t.encoding=T.sRGBEncoding;t.anisotropy=4;ok(t)},undefined,()=>ok(null)))}
-function nameTex(name,neon){return canvasTex(512,96,(x,w,h)=>{if(neon){x.fillStyle='#1e1b4b';x.fillRect(0,0,w,h);x.shadowColor='#f0abfc';x.shadowBlur=18;x.fillStyle='#fdf4ff'}else{x.fillStyle='#fffbeb';x.fillRect(0,0,w,h);x.strokeStyle='#92400e';x.lineWidth=8;x.strokeRect(4,4,w-8,h-8);x.fillStyle='#7c2d12'}
-  x.font='bold 50px Microsoft JhengHei,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(`${name}的印刷工作室`.slice(0,12),w/2,h/2+3)})}
+function nameTex(name,neon){return canvasTex(768,190,(x,w,h)=>{const bg=neon?IMG_NEON:IMG_WOOD;if(bg)x.drawImage(bg,0,0,w,h);else{x.fillStyle=neon?'#1e1b4b':'#fffbeb';x.fillRect(0,0,w,h)}
+  if(neon){x.shadowColor='#f0abfc';x.shadowBlur=22;x.fillStyle='#fdf4ff'}else x.fillStyle='#5b2a0e';
+  const t=`${name}的印刷工作室`.slice(0,12);let fs=80;x.font=`bold ${fs}px Microsoft JhengHei,sans-serif`;while(x.measureText(t).width>w*.8&&fs>40){fs-=4;x.font=`bold ${fs}px Microsoft JhengHei,sans-serif`}
+  x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,h/2+4)})}
 function labelSprite(text,bg='#ffffff',fg='#7c2d12'){const t=canvasTex(512,128,(x,w,h)=>{x.font='bold 54px Microsoft JhengHei,sans-serif';const tw=Math.min(w-20,x.measureText(text).width+50);x.fillStyle=bg;const r=40;const X=(w-tw)/2;x.beginPath();x.moveTo(X+r,14);x.arcTo(X+tw,14,X+tw,h-14,r);x.arcTo(X+tw,h-14,X,h-14,r);x.arcTo(X,h-14,X,14,r);x.arcTo(X,14,X+tw,14,r);x.fill();x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.fillText(text,w/2,h/2+3)});
   const s=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(6,1.5,1);s.renderOrder=10;return s}
 function emptyPlot(p){const g=new T.Group();const tierC={gold:'#fde68a',mid:'#fed7aa',free:'#d6d3d1'}[p.tier];
   const pad=box(7.6,.12,6.8,'#c8a27a',0,.06,0);pad.userData.ground=true;g.add(pad);const edge=box(7.9,.08,7.1,tierC,0,.03,0);g.add(edge);
-  const post=box(.18,1.6,.18,'#7c2d12',2.8,.8,2.6);g.add(post);const sg=new T.Mesh(new T.PlaneGeometry(2.2,1.1),new T.MeshBasicMaterial({map:canvasTex(220,110,(x,w,h)=>{x.fillStyle='#fffbeb';x.fillRect(0,0,w,h);x.strokeStyle='#92400e';x.lineWidth=6;x.strokeRect(3,3,w-6,h-6);x.fillStyle='#7c2d12';x.textAlign='center';x.font='bold 30px Microsoft JhengHei,sans-serif';x.fillText('空地',w/2,40);x.font='24px Microsoft JhengHei,sans-serif';x.fillText(p.price?`${p.price} 金幣`:'免費',w/2,80)}),side:T.DoubleSide}));sg.position.set(2.8,1.7,2.65);g.add(sg);
+  const post=box(.18,1.6,.18,'#7c2d12',2.8,.8,2.6);g.add(post);const sg=new T.Mesh(new T.PlaneGeometry(2.2,1.1),new T.MeshBasicMaterial({map:canvasTex(220,110,(x,w,h)=>{x.fillStyle='#fffbeb';x.fillRect(0,0,w,h);x.strokeStyle='#92400e';x.lineWidth=6;x.strokeRect(3,3,w-6,h-6);x.fillStyle='#7c2d12';x.textAlign='center';x.font='bold 30px Microsoft JhengHei,sans-serif';x.fillText('空地',w/2,40);x.font='24px Microsoft JhengHei,sans-serif';x.fillText(p.price?`${p.price} 金幣`:'免費',w/2,80)})}));sg.position.set(2.8,1.7,2.65);g.add(sg);const sb=sg.clone();sb.rotation.y=Math.PI;sb.position.z=2.55;g.add(sb);
   return g}
 function gableRoof(w,d,h,c){const sh=new T.Shape();sh.moveTo(-w/2-.3,0);sh.lineTo(w/2+.3,0);sh.lineTo(0,h);sh.lineTo(-w/2-.3,0);const ge=new T.ExtrudeGeometry(sh,{depth:d+.6,bevelEnabled:false});ge.translate(0,0,-(d+.6)/2);const m=new T.Mesh(ge,M(c,{roughness:.6}));m.castShadow=true;return m}
 async function studio(st,p){const g=new T.Group();const lv=st.look.level||1;const W_=lv>=3?7.4:6,D_=4.6,H=lv>=2?6.4:3.8,zc=-.9,front=zc+D_/2;
@@ -97,7 +102,7 @@ async function studio(st,p){const g=new T.Group();const lv=st.look.level||1;cons
   g.add(box(2.3,2.9,.18,'#ffffff',-1,1.95,front+.07));const win=new T.Mesh(new T.PlaneGeometry(2,2.6),new T.MeshBasicMaterial({color:0xf5f5f4}));win.position.set(-1,1.95,front+.17);g.add(win);g.userData.win=win;
   const aw=new T.Mesh(new T.PlaneGeometry(W_-.2,1),M('#ffffff',{map:canvasTex(256,64,(x,w,h)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?'#ffffff':st.look.roof;x.fillRect(i*w/8,0,w/8,h)}}),side:T.DoubleSide}));aw.position.set(0,3.55,front+.45);aw.rotation.x=-Math.PI/5;g.add(aw);
   if(lv>=2){[-1.6,1.6].forEach(x=>{g.add(box(1.5,1.4,.15,'#ffffff',x,5,front+.06));const w2=new T.Mesh(new T.PlaneGeometry(1.25,1.15),M('#fef3c7',{emissive:lin('#fde68a'),emissiveIntensity:.35}));w2.position.set(x,5,front+.15);g.add(w2)})}
-  const neon=(st.owned||[]).includes('sign2');const sign=new T.Mesh(new T.PlaneGeometry(W_-.6,1),neon?new T.MeshBasicMaterial({map:nameTex(st.name,true)}):M('#ffffff',{map:nameTex(st.name,false)}));sign.position.set(0,lv>=2?3.95+2.9:3.3,front+.12);if(lv<2)sign.position.y=H-.42;g.add(sign);
+  const neon=(st.owned||[]).includes('sign2');const sign=new T.Mesh(new T.PlaneGeometry(W_-.6,1.3),neon?new T.MeshBasicMaterial({map:nameTex(st.name,true)}):M('#ffffff',{map:nameTex(st.name,false)}));if(lv>=2)sign.position.set(0,H-.8,front+.12);else sign.position.set(0,H+.55,front+.65);g.add(sign);
   g.add(box(.7,1.6,.7,'#9ca3af',W_/2-1,H+1.1,zc-1));g.userData.chim=new T.Vector3(W_/2-1,H+2,zc-1);
   if((st.owned||[]).includes('flag')){g.add(box(.1,2.6,.1,'#e5e7eb',-W_/2+.6,H+1.3,zc));const fl=new T.Mesh(new T.PlaneGeometry(1.4,.8,8,1),M('#ef4444',{side:T.DoubleSide}));fl.position.set(-W_/2+1.3,H+2.2,zc);g.add(fl);const base=fl.geometry.attributes.position.array.slice();anims.push(t=>{const a=fl.geometry.attributes.position;for(let i=0;i<a.count;i++){const x=base[i*3];a.array[i*3+2]=Math.sin(t*5+x*3)*.12*(x+.7)}a.needsUpdate=true})}
   if((st.owned||[]).includes('fence')){for(let i=-3.6;i<=3.6;i+=.6){if(i>1&&i<2.4)continue;g.add(box(.12,.7,.08,'#ffffff',i,.35,3.25))}g.add(box(2.6,.08,.08,'#ffffff',-2.3,.55,3.25),box(1.3,.08,.08,'#ffffff',3,.55,3.25));
@@ -170,14 +175,14 @@ function showStar(){const s=town.star;if(!s){toast('還沒有人交件，第一�
 
 /* ---------- 面板 ---------- */
 const panel=$('#panel');const closePanel=()=>{panel.classList.add('hide');panel.innerHTML=''};
-const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const starStr=n=>[0,1,2].map(i=>`<img class="stimg" src="${PF}star_${i<n?'full':'empty'}.webp" alt="${i<n?'★':'☆'}">`).join('');
 const SESS_NAME=window.WQ_SESS||{};const sessName=s=>(SESS_NAME[s]||'委託 '+s.replace(/\D/g,''))+(s.endsWith('x')?'（挑戰）':'');
 const curSess=()=>{if(town.cur)return town.cur;let best=null;town.studios.forEach(s=>s.works.forEach(w=>{if(!best||w.at>best.at)best=w}));return best?best.sess:null};
 const myStamps=sess=>((town.me&&town.me.stamps[sess])||[]);
 function updHud(){if(town.me){$('#hcoin').textContent=town.me.coins;const cs=curSess();$('#hstamp').textContent=cs?town.stampsPer-myStamps(cs).length:town.stampsPer}}updHud();
 async function openStudio(st,focusSess){const isMe=st.seat===meSeat;const p=PLOT[st.plot];
   panel.innerHTML=`<div class="ph"><b>${esc(st.name)}的印刷工作室</b><span style="font-size:13px;color:#7c2d12">${p?esc(p.street+' '+p.no+' 號'):''}</span><button class="x">✕</button></div><div class="pb">${isMe?`<div class="row"><button class="btn" data-go="deco">裝修工作室</button><button class="btn" data-go="shop">商店</button><button class="btn sec" data-go="move">搬家</button></div>`:''}<h4>作品（${st.works.length}）</h4><div class="works">${st.works.length?'':'<div class="empty" style="grid-column:1/-1">還沒有交件的作品</div>'}${st.works.map(w=>{const mineOn=myStamps(w.sess).includes(st.seat);const left=town.stampsPer-myStamps(w.sess).length;
-    return `<div class="work" data-sess="${w.sess}"><img alt="" data-img="${w.sess}">${''}<div class="t">${esc(w.title||sessName(w.sess))}</div><div class="meta"><span class="stars" title="客戶滿意度">${starStr(w.client)}</span><span>設計 ${w.design}</span></div><div class="meta"><span>金色印章 ${w.stamps} 個</span>${isMe||SHOW?'':`<button class="stampbtn ${mineOn?'on':''}" data-stamp="${w.sess}" ${!mineOn&&left<=0?'disabled':''}>${mineOn?'已蓋印章':'蓋印章'}</button>`}</div>${isMe&&w.tips&&w.tips.length?`<div style="font-size:12px;color:#9a3412">設計小提醒：${w.tips.map(esc).join('；')}</div>`:''}</div>`}).join('')}</div></div>`;
+    return `<div class="work" data-sess="${w.sess}"><img alt="" data-img="${w.sess}">${''}<div class="t">${esc(w.title||sessName(w.sess))}</div><div class="meta"><span class="stars" title="客戶滿意度">${starStr(w.client)}</span><span>設計 ${w.design}</span></div><div class="meta"><span class="stc"><img src="${PF}stamp_gold.webp" alt="金色印章">× ${w.stamps}</span>${isMe||SHOW?'':`<button class="stampbtn ${mineOn?'on':''}" data-stamp="${w.sess}" ${!mineOn&&left<=0?'disabled':''}><img src="${PF}stamp_gold.webp" alt="">${mineOn?'已蓋印章':'蓋印章'}</button>`}</div>${isMe&&w.tips&&w.tips.length?`<div style="font-size:12px;color:#9a3412">設計小提醒：${w.tips.map(esc).join('；')}</div>`:''}</div>`}).join('')}</div></div>`;
   panel.classList.remove('hide');panel.querySelector('.x').onclick=closePanel;
   panel.querySelectorAll('[data-img]').forEach(async im=>{const w=st.works.find(x=>x.sess===im.dataset.img);if(!w||!w.img)return;const u=await workTex(st.seat,w.sess,w.ver);if(u){im.src=u;im.onclick=()=>zoom(u)}});
   panel.querySelectorAll('[data-stamp]').forEach(b=>b.onclick=async()=>{try{const r=await api('stamp',{method:'POST',body:{seat:st.seat,sess:b.dataset.stamp}});town.me.stamps[b.dataset.stamp]=r.mine;await refresh(true);const s2=town.studios.find(x=>x.seat===st.seat);if(s2)openStudio(s2);toast(r.mine.includes(st.seat)?'蓋上金色印章了！（匿名）':'收回印章了')}catch(e){toast(e.message)}});
@@ -227,5 +232,5 @@ let busy=false;async function refresh(force){if(busy&&!force)return;busy=true;tr
   if(!SHOW&&meAv&&mine()&&old.studios.find(s=>s.seat===meSeat)&&old.studios.find(s=>s.seat===meSeat).avatar!==mine().avatar)buildMe()}catch(e){}busy=false}
 setInterval(refresh,SHOW?5000:9000);
 if(!SHOW&&!(mine()&&mine().plot))setTimeout(()=>startMove(true),600);
-window.__town={get town(){return town},refresh,openStudio,celebrate,get meAv(){return meAv},get pos(){return pos},scene};
+window.__town={PLOT,view(y,p,d){yaw=y;pitch=p;dist=d},get town(){return town},refresh,openStudio,celebrate,get meAv(){return meAv},get pos(){return pos},scene};
 })();

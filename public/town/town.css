@@ -13,9 +13,9 @@ button{font:inherit;cursor:pointer}
 #hud button:hover{background:#fff7ed}
 #hud button.pri{background:#ea580c;color:#fff}#hud button.pri:hover{background:#c2410c}
 #hud button.ghost{background:rgba(255,255,255,.7)}
-.ic-coin{display:inline-block;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6b0,#f5b301 55%,#c98a00);box-shadow:inset 0 0 0 2px #e0a200}
-.ic-stamp{display:inline-block;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe28a,#e6a100 60%,#b37400);position:relative}
-.ic-stamp::after{content:"";position:absolute;inset:5px;border:2px solid #8a5a00;border-radius:50%}
+.ic-coin{display:inline-block;width:22px;height:22px;background:url(../word/pf/coin.webp) center/contain no-repeat}
+.ic-stamp{display:inline-block;width:24px;height:24px;background:url(../word/pf/stamp_gold.webp) center/contain no-repeat}
+
 #minimap{position:fixed;right:12px;bottom:12px;z-index:5;background:rgba(255,255,255,.85);border-radius:14px;padding:6px;box-shadow:0 3px 10px rgba(0,0,0,.12)}
 #minimap canvas{display:block;cursor:pointer}
 #tip{position:fixed;z-index:6;pointer-events:none;background:#2d2a26;color:#fff;padding:5px 10px;border-radius:8px;font-size:13px;display:none;white-space:nowrap}
@@ -33,7 +33,7 @@ button{font:inherit;cursor:pointer}
 #panel h4{margin:14px 0 8px;font-size:15px;color:#9a3412}
 .works{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .work{background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.1);padding:8px;display:flex;flex-direction:column;gap:6px}
-.work img{width:100%;aspect-ratio:.707;object-fit:contain;background:#f5f5f4;border-radius:6px;cursor:zoom-in}
+.work img[data-img]{width:100%;aspect-ratio:.707;object-fit:contain;background:#f5f5f4;border-radius:6px;cursor:zoom-in}
 .work .t{font-size:13px;font-weight:700}
 .work .meta{font-size:12px;color:#78716c;display:flex;justify-content:space-between;align-items:center}
 .stars{color:#f59e0b;letter-spacing:1px}
@@ -64,3 +64,6 @@ body.show #hud button,body.show #hud .pill,body.show #ctrlhelp{display:none}
 #ticker{position:fixed;left:12px;top:64px;z-index:6;display:flex;flex-direction:column;gap:6px;pointer-events:none}
 #ticker div{background:#fff;border-radius:12px;padding:8px 12px;box-shadow:0 4px 12px rgba(0,0,0,.15);font-size:15px;animation:tin .4s ease}
 @keyframes tin{from{opacity:0;transform:translateX(-20px)}}
+
+.stars{display:inline-flex;gap:2px}.stimg{width:18px;height:18px}.stc{display:inline-flex;align-items:center;gap:3px}.stc img{width:20px;height:20px}
+.stampbtn{display:inline-flex;align-items:center;gap:4px}.stampbtn img{width:20px;height:20px}
