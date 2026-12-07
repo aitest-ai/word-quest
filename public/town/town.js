@@ -47,10 +47,10 @@ const ring=new T.Mesh(new T.RingGeometry(16.2,17,48),M('#d6c3a0'));ring.rotation
 // 本週明星看板
 const board=new T.Group();(()=>{const post=(x)=>box(.5,7,.5,'#7c2d12',x,3.5,0);board.add(post(-4.2),post(4.2));board.add(box(9.4,7.4,.5,'#fdf6e3',0,8.6,0));
   const headTex=canvasTex(900,150,(x,w,h)=>{x.fillStyle='#b91c1c';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='bold 88px Microsoft JhengHei,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('本週明星作品',w/2,h/2+4)});board.userData.pics=[];board.userData.caps=[];
-  [1,-1].forEach(sg=>{const f=new T.Group();if(sg<0)f.rotation.y=Math.PI;const head=new T.Mesh(new T.PlaneGeometry(9,1.5),new T.MeshBasicMaterial({map:headTex}));head.position.set(0,11.55,.27);f.add(head);
-    const pic=new T.Mesh(new T.PlaneGeometry(3.7,5.2),new T.MeshBasicMaterial({color:0xffffff}));pic.position.set(-1.95,7.6,.27);f.add(pic);board.userData.pics.push(pic);
-    const cap=new T.Mesh(new T.PlaneGeometry(3.6,4.8),new T.MeshBasicMaterial({map:canvasTex(420,560,()=>{}),transparent:true}));cap.position.set(2.05,7.6,.27);f.add(cap);board.userData.caps.push(cap);board.add(f)});
-  if(IMG_BOARD){const ft=canvasTex(1280,800,(x,w,h)=>x.drawImage(IMG_BOARD,0,0,w,h));[1,-1].forEach(sg=>{const fr=new T.Mesh(new T.PlaneGeometry(9.9,6.2),new T.MeshBasicMaterial({map:ft,transparent:true}));fr.position.set(0,7.6,.3*sg);if(sg<0)fr.rotation.y=Math.PI;board.add(fr)})}
+  [1,-1].forEach(sg=>{const f=new T.Group();if(sg<0)f.rotation.y=Math.PI;const head=new T.Mesh(new T.PlaneGeometry(9,1.5),new T.MeshBasicMaterial({map:headTex}));head.position.set(0,11.55,.32);head.renderOrder=1;f.add(head);
+    const pic=new T.Mesh(new T.PlaneGeometry(3.7,5.2),new T.MeshBasicMaterial({color:0xffffff}));pic.position.set(-1.95,7.6,.32);pic.renderOrder=1;f.add(pic);board.userData.pics.push(pic);
+    const cap=new T.Mesh(new T.PlaneGeometry(3.6,4.8),new T.MeshBasicMaterial({map:canvasTex(420,560,()=>{}),transparent:true,depthWrite:false}));cap.position.set(2.05,7.6,.36);cap.renderOrder=2;f.add(cap);board.userData.caps.push(cap);board.add(f)});
+  if(IMG_BOARD){const ft=canvasTex(1280,800,(x,w,h)=>x.drawImage(IMG_BOARD,0,0,w,h));[1,-1].forEach(sg=>{const fr=new T.Mesh(new T.PlaneGeometry(9.9,6.2),new T.MeshBasicMaterial({map:ft,transparent:true,depthWrite:false}));fr.position.set(0,7.6,.44*sg);fr.renderOrder=3;if(sg<0)fr.rotation.y=Math.PI;board.add(fr)})}
   board.position.set(7.5,0,7.5);board.rotation.y=-Math.PI*3/4;board.userData.isBoard=true;board.traverse(o=>o.userData.isBoard=true);scene.add(board)})();
 // 小鎮入口拱門
 (()=>{const g=new T.Group();g.add(box(.8,7,.8,'#b45309',-6,3.5,0),box(.8,7,.8,'#b45309',6,3.5,0),box(13.6,1.6,.9,'#ea580c',0,7.6,0));
@@ -99,9 +99,9 @@ async function studio(st,p){const g=new T.Group();const lv=st.look.level||1;cons
     const pr=new T.Group();pr.add(box(2.2,1,1.4,'#64748b',0,.5,0),box(1.6,.3,1,'#e2e8f0',0,1.15,0));pr.position.set(1.6,H+.2,zc-.5);g.add(pr)}
   // 門、櫥窗、遮陽棚
   g.add(box(1.3,2.3,.15,'#7c4a1e',1.7,1.15,front+.06));g.add(box(.12,.12,.1,'#fde047',2.15,1.15,front+.16));
-  g.add(box(2.3,2.9,.18,'#ffffff',-1,1.95,front+.07));const win=new T.Mesh(new T.PlaneGeometry(2,2.6),new T.MeshBasicMaterial({color:0xf5f5f4}));win.position.set(-1,1.95,front+.17);g.add(win);g.userData.win=win;
+  g.add(box(2.3,2.9,.18,'#ffffff',-1,1.95,front+.07));const win=new T.Mesh(new T.PlaneGeometry(2,2.6),new T.MeshBasicMaterial({color:0xf5f5f4}));win.position.set(-1,1.95,front+.22);g.add(win);g.userData.win=win;
   const aw=new T.Mesh(new T.PlaneGeometry(W_-.2,1),M('#ffffff',{map:canvasTex(256,64,(x,w,h)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?'#ffffff':st.look.roof;x.fillRect(i*w/8,0,w/8,h)}}),side:T.DoubleSide}));aw.position.set(0,3.55,front+.45);aw.rotation.x=-Math.PI/5;g.add(aw);
-  if(lv>=2){[-1.6,1.6].forEach(x=>{g.add(box(1.5,1.4,.15,'#ffffff',x,5,front+.06));const w2=new T.Mesh(new T.PlaneGeometry(1.25,1.15),M('#fef3c7',{emissive:lin('#fde68a'),emissiveIntensity:.35}));w2.position.set(x,5,front+.15);g.add(w2)})}
+  if(lv>=2){[-1.6,1.6].forEach(x=>{g.add(box(1.5,1.4,.15,'#ffffff',x,5,front+.06));const w2=new T.Mesh(new T.PlaneGeometry(1.25,1.15),M('#fef3c7',{emissive:lin('#fde68a'),emissiveIntensity:.35}));w2.position.set(x,5,front+.2);g.add(w2)})}
   const neon=(st.owned||[]).includes('sign2');const sign=new T.Mesh(new T.PlaneGeometry(W_-.6,1.3),neon?new T.MeshBasicMaterial({map:nameTex(st.name,true)}):M('#ffffff',{map:nameTex(st.name,false)}));if(lv>=2)sign.position.set(0,H-.8,front+.12);else sign.position.set(0,H+.55,front+.65);g.add(sign);
   g.add(box(.7,1.6,.7,'#9ca3af',W_/2-1,H+1.1,zc-1));g.userData.chim=new T.Vector3(W_/2-1,H+2,zc-1);
   if((st.owned||[]).includes('flag')){g.add(box(.1,2.6,.1,'#e5e7eb',-W_/2+.6,H+1.3,zc));const fl=new T.Mesh(new T.PlaneGeometry(1.4,.8,8,1),M('#ef4444',{side:T.DoubleSide}));fl.position.set(-W_/2+1.3,H+2.2,zc);g.add(fl);const base=fl.geometry.attributes.position.array.slice();anims.push(t=>{const a=fl.geometry.attributes.position;for(let i=0;i<a.count;i++){const x=base[i*3];a.array[i*3+2]=Math.sin(t*5+x*3)*.12*(x+.7)}a.needsUpdate=true})}
